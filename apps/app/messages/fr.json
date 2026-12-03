@@ -1,11 +1,12 @@
 {
   "Metadata": {
-    "title": "Bun Turbo Starter",
-    "description": "Un monorepo simple avec un backend partagé pour les applications web et mobiles",
+    "title": "TheStariva — Tutoriels macramé en vidéo & patrons PDF",
+    "description": "Apprenez le macramé moderne avec des masterclass vidéo HD pas à pas et des patrons PDF imprimables. Accès à vie, mesures en pouces et millimètres.",
+    "keywords": "tutoriels macramé, cours vidéo macramé, patrons macramé, apprendre le macramé, tenture murale macramé, macramé débutant, calculateur de corde macramé",
     "loginTitle": "Connexion",
-    "loginDescription": "Connectez-vous à votre compte",
+    "loginDescription": "Connectez-vous à votre compte studio TheStariva",
     "signupTitle": "Inscription",
-    "signupDescription": "Créez un nouveau compte",
+    "signupDescription": "Créez votre compte TheStariva pour accéder aux masterclass vidéo",
     "forgotPasswordTitle": "Mot de passe oublié",
     "forgotPasswordDescription": "Réinitialisez votre mot de passe",
     "otpTitle": "Vérification du code",
@@ -13,7 +14,9 @@
     "resetPasswordTitle": "Réinitialiser le mot de passe",
     "resetPasswordDescription": "Définissez un nouveau mot de passe pour votre compte"
   },
-  "LocaleSwitcher": { "label": "Langue" },
+  "LocaleSwitcher": {
+    "label": "Langue"
+  },
   "Theme": {
     "toggle": "Changer de thème",
     "light": "Clair",

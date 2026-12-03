@@ -7,8 +7,8 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "~/components/locale-switcher";
-import { env } from "~/env";
 import { routing } from "~/i18n/routing";
+import { baseUrl, buildMetadata } from "~/lib/seo";
 import { ORPCReactProvider } from "~/orpc/react";
 
 import "~/app/styles.css";
@@ -26,21 +26,27 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const t = await getTranslations({ locale, namespace: "Metadata" });
+  const keywords = t("keywords")
+    .split(",")
+    .map((keyword) => keyword.trim());
 
   return {
-    metadataBase: new URL(
-      env.VERCEL_ENV === "production"
-        ? APP_CONFIG.url
-        : "http://localhost:3000",
-    ),
-    title: t("title"),
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: t("title"),
+      template: `%s | ${APP_CONFIG.name}`,
+    },
     description: t("description"),
-    openGraph: {
+    applicationName: APP_CONFIG.name,
+    generator: "Next.js",
+    formatDetection: { telephone: false },
+    ...buildMetadata({
+      locale,
+      path: "",
       title: t("title"),
       description: t("description"),
-      url: APP_CONFIG.url,
-      siteName: t("title"),
-    },
+      keywords,
+    }),
   };
 }
 
@@ -70,6 +76,28 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: APP_CONFIG.name,
+        url: baseUrl,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${baseUrl}/#website`,
+        name: t("title"),
+        description: t("description"),
+        url: baseUrl,
+        inLanguage: locale,
+        publisher: { "@id": `${baseUrl}/#organization` },
+      },
+    ],
+  };
+
   return (
     <html lang={locale} suppressHydrationWarning>
       <body
@@ -79,6 +107,11 @@ export default async function LocaleLayout({
           geistMono.variable,
         )}
       >
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <ThemeProvider>
           <NextIntlClientProvider>
             <ORPCReactProvider>{children}</ORPCReactProvider>

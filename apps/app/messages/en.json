@@ -1,11 +1,12 @@
 {
   "Metadata": {
-    "title": "Bun Turbo Starter",
-    "description": "A simple monorepo with a shared backend for web and mobile applications",
+    "title": "TheStariva — Modern Macramé Video Tutorials & Patterns",
+    "description": "Learn modern macramé with step-by-step HD video masterclasses and printable PDF patterns. Lifetime access, measurements in inches and millimeters.",
+    "keywords": "macramé tutorials, macrame video lessons, macramé patterns, learn macramé, macramé wall hanging, diy macramé, macramé for beginners, macramé cord calculator",
     "loginTitle": "Sign in",
-    "loginDescription": "Sign in to your account",
+    "loginDescription": "Sign in to your TheStariva studio account",
     "signupTitle": "Sign up",
-    "signupDescription": "Create a new account",
+    "signupDescription": "Create your TheStariva account to access video masterclasses",
     "forgotPasswordTitle": "Forgot password",
     "forgotPasswordDescription": "Reset your password",
     "otpTitle": "Code verification",
@@ -13,7 +14,9 @@
     "resetPasswordTitle": "Reset password",
     "resetPasswordDescription": "Set a new password for your account"
   },
-  "LocaleSwitcher": { "label": "Language" },
+  "LocaleSwitcher": {
+    "label": "Language"
+  },
   "Theme": {
     "toggle": "Change theme",
     "light": "Light",
