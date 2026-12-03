@@ -29,6 +29,7 @@ export const env = createEnv({
       .default("development"),
   },
   server: {
+    APP_URL: z.string().url(),
     PORT: z.coerce.number().default(3001),
     /** Exact browser origins allowed to call the web API cross-origin. */
     WEB_API_ALLOWED_ORIGINS: commaSeparatedOrigins,
