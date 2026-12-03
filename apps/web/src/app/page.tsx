@@ -57,8 +57,7 @@ const steps = [
   {
     icon: BookOpen,
     title: "Choose your masterclass",
-    description:
-      "Browse detailed previews, finished dimensions, and exact cord lists before you buy.",
+    description: "Browse detailed previews before you buy.",
   },
   {
     icon: CreditCard,
@@ -151,7 +150,7 @@ export default function Page() {
             <ul className="studio-trust">
               <li>
                 <Check aria-hidden="true" />
-                Instant Lifetime Access
+                Lifetime Access
               </li>
               <li>
                 <Check aria-hidden="true" />

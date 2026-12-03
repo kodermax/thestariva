@@ -52,6 +52,7 @@
 .studio-outline { border-color: var(--border); }
 .studio-outline:hover { background: var(--muted); }
 .studio-dark { background: var(--foreground); color: var(--background); }
+.studio a.studio-dark:focus-visible { outline-color: var(--ring); }
 .studio-dark:hover { background: #41443d; }
 .studio-primary { background: var(--clay); color: #22130f; }
 .studio-primary:hover { background: var(--clay-hover); color: #fff; }
