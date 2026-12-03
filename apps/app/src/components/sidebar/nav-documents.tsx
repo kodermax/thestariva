@@ -21,6 +21,8 @@ import {
   IconShare3,
   IconTrash,
 } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
+import { Link } from "~/i18n/navigation";
 
 export function NavDocuments({
   items,
@@ -32,14 +34,15 @@ export function NavDocuments({
   }[];
 }) {
   const { isMobile } = useSidebar();
+  const t = useTranslations("Navigation");
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Документы</SidebarGroupLabel>
+      <SidebarGroupLabel>{t("documents")}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.name}>
-            <SidebarMenuButton render={<a href={item.url} />}>
+            <SidebarMenuButton render={<Link href={item.url} />}>
               <item.icon />
               <span>{item.name}</span>
             </SidebarMenuButton>
@@ -53,7 +56,7 @@ export function NavDocuments({
                 }
               >
                 <IconDots />
-                <span className="sr-only">Ещё</span>
+                <span className="sr-only">{t("more")}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 className="w-36 rounded-lg"
@@ -62,16 +65,16 @@ export function NavDocuments({
               >
                 <DropdownMenuItem>
                   <IconFolder />
-                  <span>Открыть</span>
+                  <span>{t("open")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <IconShare3 />
-                  <span>Поделиться</span>
+                  <span>{t("share")}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive">
                   <IconTrash />
-                  <span>Удалить</span>
+                  <span>{t("delete")}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -80,7 +83,7 @@ export function NavDocuments({
         <SidebarMenuItem>
           <SidebarMenuButton className="text-sidebar-foreground/70">
             <IconDots className="text-sidebar-foreground/70" />
-            <span>Ещё</span>
+            <span>{t("more")}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

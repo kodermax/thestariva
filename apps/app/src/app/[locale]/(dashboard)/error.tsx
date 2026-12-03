@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@acme/ui";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 export default function DashboardError({
@@ -10,6 +11,7 @@ export default function DashboardError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("Common");
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -18,15 +20,14 @@ export default function DashboardError({
     <div className="flex flex-1 flex-col items-center justify-center gap-4 p-10">
       <div className="text-center space-y-2">
         <h2 className="text-xl font-semibold tracking-tight">
-          Что-то пошло не так
+          {t("errorTitle")}
         </h2>
         <p className="text-muted-foreground text-sm max-w-sm">
-          {error.message ||
-            "Произошла непредвиденная ошибка. Попробуйте ещё раз."}
+          {error.message || t("unexpectedError")}
         </p>
         {error.digest && (
           <p className="text-muted-foreground/60 font-mono text-xs">
-            ID ошибки:&nbsp;{error.digest}
+            {t("errorId")}&nbsp;{error.digest}
           </p>
         )}
       </div>

@@ -20,10 +20,11 @@ import {
   ToggleGroupItem,
 } from "@acme/ui";
 import { useIsMobile } from "@acme/ui/hooks";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
-export const description = "Интерактивный график с областями";
+export const description = "Interactive area chart";
 
 const chartData = [
   { date: "2024-04-01", desktop: 222, mobile: 150 },
@@ -121,19 +122,20 @@ const chartData = [
 
 const chartConfig = {
   visitors: {
-    label: "Посетители",
+    label: "Visitors",
   },
   desktop: {
-    label: "Компьютер",
+    label: "Desktop",
     color: "var(--primary)",
   },
   mobile: {
-    label: "Телефон",
+    label: "Mobile",
     color: "var(--primary)",
   },
 } satisfies ChartConfig;
 
 export function ChartAreaInteractive() {
+  const t = useTranslations("Dashboard.chart");
   const isMobile = useIsMobile();
   const [timeRange, setTimeRange] = React.useState("90d");
 
@@ -160,12 +162,12 @@ export function ChartAreaInteractive() {
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>Всего посетителей</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <CardDescription>
           <span className="hidden @[540px]/card:block">
-            Всего за последние 3 месяца
+            {t("lastThreeMonths")}
           </span>
-          <span className="@[540px]/card:hidden">За 3 месяца</span>
+          <span className="@[540px]/card:hidden">{t("threeMonths")}</span>
         </CardDescription>
         <CardAction>
           <ToggleGroup
@@ -176,9 +178,9 @@ export function ChartAreaInteractive() {
             variant="outline"
             className="hidden *:data-[slot=toggle-group-item]:!px-4 @[767px]/card:flex"
           >
-            <ToggleGroupItem value="90d">За 3 месяца</ToggleGroupItem>
-            <ToggleGroupItem value="30d">За 30 дней</ToggleGroupItem>
-            <ToggleGroupItem value="7d">За 7 дней</ToggleGroupItem>
+            <ToggleGroupItem value="90d">{t("threeMonths")}</ToggleGroupItem>
+            <ToggleGroupItem value="30d">{t("thirtyDays")}</ToggleGroupItem>
+            <ToggleGroupItem value="7d">{t("sevenDays")}</ToggleGroupItem>
           </ToggleGroup>
           <Select
             value={timeRange}
@@ -189,19 +191,19 @@ export function ChartAreaInteractive() {
             <SelectTrigger
               className="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
-              aria-label="Выберите период"
+              aria-label={t("selectPeriod")}
             >
-              <SelectValue placeholder="За 3 месяца" />
+              <SelectValue placeholder={t("threeMonths")} />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               <SelectItem value="90d" className="rounded-lg">
-                За 3 месяца
+                {t("threeMonths")}
               </SelectItem>
               <SelectItem value="30d" className="rounded-lg">
-                За 30 дней
+                {t("thirtyDays")}
               </SelectItem>
               <SelectItem value="7d" className="rounded-lg">
-                За 7 дней
+                {t("sevenDays")}
               </SelectItem>
             </SelectContent>
           </Select>

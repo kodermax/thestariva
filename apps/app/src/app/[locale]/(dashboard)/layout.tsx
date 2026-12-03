@@ -6,10 +6,11 @@ import {
   SidebarProvider,
   Skeleton,
 } from "@acme/ui";
-import { redirect } from "next/navigation";
+import { locale as rootLocale } from "next/root-params";
 import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { AppSidebar } from "~/components/sidebar";
+import { redirect } from "~/i18n/navigation";
 
 /**
  * The shell (sidebar frame, page slot) is static and prerendered; only the
@@ -30,15 +31,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
 async function SessionSidebar() {
   const session = await getSession();
+  const user = session?.user;
   // proxy.ts already redirects without a session cookie; this enforces it.
-  if (!session?.user) redirect(paths.auth.login);
+  if (!user) {
+    return redirect({ href: paths.auth.login, locale: await rootLocale() });
+  }
 
   return (
     <AppSidebar
       user={{
-        name: session.user.name,
-        email: session.user.email,
-        avatar: session.user.image || "",
+        name: user.name,
+        email: user.email,
+        avatar: user.image || "",
       }}
     />
   );

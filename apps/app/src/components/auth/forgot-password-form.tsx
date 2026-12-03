@@ -17,15 +17,16 @@ import {
   Input,
 } from "@acme/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { authClient } from "~/auth/client";
+import { Link } from "~/i18n/navigation";
 
 const forgotPasswordSchema = z.object({
-  email: z.string().email("Некорректный адрес электронной почты"),
+  email: z.string().email("Invalid email address"),
 });
 
 type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
@@ -34,6 +35,8 @@ export function ForgotPasswordForm({
   ...props
 }: React.ComponentProps<typeof Card>) {
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("Auth");
+  const tc = useTranslations("Common");
   const [sent, setSent] = useState(false);
 
   const form = useForm<ForgotPasswordFormData>({
@@ -51,9 +54,9 @@ export function ForgotPasswordForm({
         redirectTo: paths.auth.resetPassword,
       });
       setSent(true);
-      toast.success("Ссылка для сброса пароля отправлена! Проверьте почту.");
+      toast.success(t("forgot.linkSent"));
     } catch (_error) {
-      toast.error("Не удалось отправить ссылку. Попробуйте ещё раз.");
+      toast.error(t("forgot.linkSendFailed"));
     } finally {
       setLoading(false);
     }
@@ -63,24 +66,22 @@ export function ForgotPasswordForm({
     return (
       <Card {...props}>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Проверьте почту</CardTitle>
-          <CardDescription>
-            Мы отправили ссылку для сброса пароля на ваш адрес электронной
-            почты.
-          </CardDescription>
+          <CardTitle className="text-xl">
+            {t("forgot.checkEmailTitle")}
+          </CardTitle>
+          <CardDescription>{t("forgot.checkEmailDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground text-center">
-              Перейдите по ссылке из письма, чтобы сбросить пароль. Ссылка
-              действительна в течение 1 часа.
+              {t("forgot.checkEmailInstructions")}
             </p>
             <Button
               render={<Link href={paths.auth.login} />}
               className="w-full"
               variant="outline"
             >
-              Вернуться ко входу
+              {t("forgot.backToLogin")}
             </Button>
           </div>
         </CardContent>
@@ -91,11 +92,8 @@ export function ForgotPasswordForm({
   return (
     <Card {...props}>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Забыли пароль?</CardTitle>
-        <CardDescription>
-          Введите адрес электронной почты, и мы отправим вам ссылку для сброса
-          пароля.
-        </CardDescription>
+        <CardTitle className="text-xl">{t("forgot.title")}</CardTitle>
+        <CardDescription>{t("forgot.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -105,7 +103,7 @@ export function ForgotPasswordForm({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Электронная почта</FormLabel>
+                  <FormLabel>{tc("email")}</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
@@ -120,14 +118,14 @@ export function ForgotPasswordForm({
               )}
             />
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Отправка…" : "Отправить ссылку"}
+              {loading ? t("forgot.sending") : t("forgot.sendLink")}
             </Button>
             <Button
               render={<Link href={paths.auth.login} />}
               className="w-full"
               variant="outline"
             >
-              Вернуться ко входу
+              {t("forgot.backToLogin")}
             </Button>
           </form>
         </Form>

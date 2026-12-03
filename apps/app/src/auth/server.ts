@@ -60,7 +60,7 @@ export const auth = initAuth({
       await dispatchEmail({
         template: "reset-password",
         to: [email],
-        subject: "Сброс пароля",
+        subject: "Password reset",
         props: { resetLink: url },
       });
     } else {
@@ -73,8 +73,8 @@ export const auth = initAuth({
         to: [email],
         subject:
           type === "sign-in"
-            ? "Ваш код для входа"
-            : "Подтвердите адрес электронной почты",
+            ? "Your sign-in code"
+            : "Confirm your email address",
         props: { otp, isSignUp: type !== "sign-in" },
       });
     }

@@ -19,17 +19,20 @@ import {
 } from "@acme/ui";
 import { type LoginFormData, loginFormSchema } from "@acme/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { authClient } from "~/auth/client";
+import { useRouter } from "~/i18n/navigation";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("Auth");
+  const tc = useTranslations("Common");
   const router = useRouter();
 
   const form = useForm<LoginFormData>({
@@ -48,10 +51,10 @@ export function LoginForm({
       });
       // Store email in localStorage or URL to pre-fill OTP form
       localStorage.setItem("otp_email", data.email);
-      toast.success("Код отправлен! Проверьте почту.");
+      toast.success(t("otpSent"));
       router.push(paths.auth.otp);
     } catch (_error) {
-      toast.error("Не удалось отправить код. Попробуйте ещё раз.");
+      toast.error(t("otpSendFailed"));
     } finally {
       setLoading(false);
     }
@@ -61,8 +64,8 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">С возвращением</CardTitle>
-          <CardDescription>Войдите по адресу электронной почты</CardDescription>
+          <CardTitle className="text-xl">{t("welcomeBack")}</CardTitle>
+          <CardDescription>{t("emailSignInDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -72,7 +75,7 @@ export function LoginForm({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Электронная почта</FormLabel>
+                    <FormLabel>{tc("email")}</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
@@ -85,7 +88,7 @@ export function LoginForm({
                 )}
               />
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Отправка кода…" : "Отправить код для входа"}
+                {loading ? t("sendingCode") : t("sendSignInCode")}
               </Button>
             </form>
           </Form>
@@ -95,7 +98,7 @@ export function LoginForm({
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-background px-2 text-muted-foreground">
-                Или продолжите через
+                {t("orContinueWith")}
               </span>
             </div>
           </div>
@@ -127,7 +130,7 @@ export function LoginForm({
                 fill="#EA4335"
               />
             </svg>
-            Войти через Google
+            {t("signInWithGoogle")}
           </Button>
         </CardContent>
       </Card>

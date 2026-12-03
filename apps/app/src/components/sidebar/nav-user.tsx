@@ -24,9 +24,9 @@ import {
   IconNotification,
   IconUserCircle,
 } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
-
+import { useTranslations } from "next-intl";
 import { authClient } from "~/auth/client";
+import { useRouter } from "~/i18n/navigation";
 
 function getInitials(name: string): string {
   return name
@@ -47,6 +47,7 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
+  const t = useTranslations("Navigation");
   const router = useRouter();
   const initials = getInitials(user.name);
 
@@ -107,21 +108,21 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <IconUserCircle />
-                Аккаунт
+                {t("account")}
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconCreditCard />
-                Оплата
+                {t("billing")}
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconNotification />
-                Уведомления
+                {t("notifications")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <IconLogout />
-              Выйти
+              {t("logout")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -18,17 +18,17 @@ import {
   PasswordInput,
 } from "@acme/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { authClient } from "~/auth/client";
+import { Link, useRouter } from "~/i18n/navigation";
 
 const signInSchema = z.object({
-  email: z.string().email("Некорректный адрес электронной почты"),
-  password: z.string().min(8, "Пароль должен содержать не менее 8 символов"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 type SignInFormData = z.infer<typeof signInSchema>;
@@ -40,6 +40,8 @@ export function EmailPasswordForm({
   mode?: "signin" | "signup";
 }) {
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("Auth");
+  const tc = useTranslations("Common");
   const router = useRouter();
 
   const form = useForm<SignInFormData>({
@@ -57,22 +59,20 @@ export function EmailPasswordForm({
         await authClient.signUp.email({
           email: data.email,
           password: data.password,
-          name: data.email.split("@")[0] ?? "Пользователь",
+          name: data.email.split("@")[0] ?? tc("userFallback"),
         });
-        toast.success("Аккаунт успешно создан!");
+        toast.success(t("accountCreated"));
       } else {
         await authClient.signIn.email({
           email: data.email,
           password: data.password,
         });
-        toast.success("Вы успешно вошли!");
+        toast.success(t("signedIn"));
       }
       router.push(paths.dashboard.root);
     } catch (_error) {
       toast.error(
-        mode === "signup"
-          ? "Не удалось создать аккаунт. Попробуйте ещё раз."
-          : "Неверный адрес почты или пароль.",
+        mode === "signup" ? t("signUpFailed") : t("invalidCredentials"),
       );
     } finally {
       setLoading(false);
@@ -83,12 +83,12 @@ export function EmailPasswordForm({
     <Card {...props}>
       <CardHeader className="text-center">
         <CardTitle className="text-xl">
-          {mode === "signup" ? "Создать аккаунт" : "С возвращением"}
+          {mode === "signup" ? t("createAccount") : t("welcomeBack")}
         </CardTitle>
         <CardDescription>
           {mode === "signup"
-            ? "Введите адрес почты и пароль для создания аккаунта"
-            : "Введите адрес почты и пароль для входа"}
+            ? t("emailPasswordSignUpDescription")
+            : t("emailPasswordSignInDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -99,7 +99,7 @@ export function EmailPasswordForm({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Электронная почта</FormLabel>
+                  <FormLabel>{tc("email")}</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
@@ -118,7 +118,7 @@ export function EmailPasswordForm({
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Пароль</FormLabel>
+                  <FormLabel>{tc("password")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       placeholder="••••••••"
@@ -138,18 +138,18 @@ export function EmailPasswordForm({
                   href={paths.auth.forgotPassword}
                   className="text-sm text-primary underline-offset-4 hover:underline"
                 >
-                  Забыли пароль?
+                  {t("forgotPassword")}
                 </Link>
               </div>
             )}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading
                 ? mode === "signup"
-                  ? "Создание аккаунта…"
-                  : "Вход…"
+                  ? t("creatingAccount")
+                  : t("signingIn")
                 : mode === "signup"
-                  ? "Создать аккаунт"
-                  : "Войти"}
+                  ? t("createAccount")
+                  : t("signIn")}
             </Button>
           </form>
         </Form>

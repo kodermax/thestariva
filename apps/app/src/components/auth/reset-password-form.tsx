@@ -17,21 +17,22 @@ import {
   PasswordInput,
 } from "@acme/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { authClient } from "~/auth/client";
+import { Link, useRouter } from "~/i18n/navigation";
 
 const resetPasswordSchema = z
   .object({
-    password: z.string().min(8, "Пароль должен содержать не менее 8 символов"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Пароли не совпадают",
+    message: "Passwords do not match",
     path: ["confirmPassword"],
   });
 
@@ -41,6 +42,8 @@ export function ResetPasswordForm({
   ...props
 }: React.ComponentProps<typeof Card>) {
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("Auth");
+  const tc = useTranslations("Common");
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -55,7 +58,7 @@ export function ResetPasswordForm({
 
   const onSubmit = async (data: ResetPasswordFormData) => {
     if (!token) {
-      toast.error("Недействительная ссылка для сброса пароля");
+      toast.error(t("reset.invalidLink"));
       return;
     }
 
@@ -65,12 +68,10 @@ export function ResetPasswordForm({
         newPassword: data.password,
         token,
       });
-      toast.success("Пароль успешно сброшен!");
+      toast.success(t("reset.passwordReset"));
       router.push(paths.auth.login);
     } catch (_error) {
-      toast.error(
-        "Не удалось сбросить пароль. Возможно, срок действия ссылки истёк.",
-      );
+      toast.error(t("reset.resetFailed"));
     } finally {
       setLoading(false);
     }
@@ -81,19 +82,16 @@ export function ResetPasswordForm({
       <Card {...props}>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">
-            Недействительная ссылка для сброса
+            {t("reset.invalidLinkTitle")}
           </CardTitle>
-          <CardDescription>
-            Эта ссылка для сброса пароля недействительна или срок её действия
-            истёк.
-          </CardDescription>
+          <CardDescription>{t("reset.invalidLinkDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button
             render={<Link href={paths.auth.forgotPassword} />}
             className="w-full"
           >
-            Запросить новую ссылку
+            {t("reset.requestNewLink")}
           </Button>
         </CardContent>
       </Card>
@@ -103,8 +101,8 @@ export function ResetPasswordForm({
   return (
     <Card {...props}>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Сброс пароля</CardTitle>
-        <CardDescription>Введите новый пароль ниже.</CardDescription>
+        <CardTitle className="text-xl">{t("reset.title")}</CardTitle>
+        <CardDescription>{t("reset.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -114,7 +112,7 @@ export function ResetPasswordForm({
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Новый пароль</FormLabel>
+                  <FormLabel>{tc("newPassword")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       placeholder="••••••••"
@@ -131,7 +129,7 @@ export function ResetPasswordForm({
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Подтвердите пароль</FormLabel>
+                  <FormLabel>{tc("confirmPassword")}</FormLabel>
                   <FormControl>
                     <PasswordInput
                       placeholder="••••••••"
@@ -144,7 +142,7 @@ export function ResetPasswordForm({
               )}
             />
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Сброс пароля…" : "Сбросить пароль"}
+              {loading ? t("reset.resetting") : t("reset.submit")}
             </Button>
           </form>
         </Form>

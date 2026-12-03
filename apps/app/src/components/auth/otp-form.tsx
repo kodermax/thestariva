@@ -21,14 +21,16 @@ import {
 } from "@acme/ui";
 import { type OTPFormData, otpFormSchema } from "@acme/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { authClient } from "~/auth/client";
+import { useRouter } from "~/i18n/navigation";
 
 export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("Auth");
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const router = useRouter();
@@ -66,18 +68,18 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
           otp: data.otp,
         });
         if (error) {
-          toast.error(error.message || "Неверный код. Попробуйте ещё раз.");
+          toast.error(error.message || t("otp.invalidCode"));
           return;
         }
-        toast.success("Код подтверждён!");
+        toast.success(t("otp.codeVerified"));
         router.push(paths.dashboard.root);
       } catch (_error) {
-        toast.error("Неверный код. Попробуйте ещё раз.");
+        toast.error(t("otp.invalidCode"));
       } finally {
         setLoading(false);
       }
     },
-    [email, router],
+    [email, router, t],
   );
 
   useEffect(() => {
@@ -97,10 +99,10 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
         email,
         type: "sign-in",
       });
-      toast.success("Код отправлен! Проверьте почту.");
+      toast.success(t("otpSent"));
       setCountdown(60); // 60 second cooldown
     } catch (_error) {
-      toast.error("Не удалось отправить код. Попробуйте ещё раз.");
+      toast.error(t("otpSendFailed"));
     } finally {
       setResending(false);
     }
@@ -109,10 +111,8 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
   return (
     <Card {...props}>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Введите код подтверждения</CardTitle>
-        <CardDescription>
-          Мы отправили 6-значный код на {email}.
-        </CardDescription>
+        <CardTitle className="text-xl">{t("otp.title")}</CardTitle>
+        <CardDescription>{t("otp.description", { email })}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -123,7 +123,7 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel htmlFor="otp" className="sr-only">
-                    Код подтверждения
+                    {t("otp.label")}
                   </FormLabel>
                   <FormControl>
                     <InputOTP maxLength={6} id="otp" {...field}>
@@ -138,17 +138,17 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
                     </InputOTP>
                   </FormControl>
                   <FormDescription className="text-center">
-                    Введите 6-значный код, отправленный на вашу почту.
+                    {t("otp.help")}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Проверка…" : "Подтвердить"}
+              {loading ? t("otp.verifying") : t("otp.verify")}
             </Button>
             <FormDescription className="text-center">
-              Не получили код?{" "}
+              {t("otp.noCode")}{" "}
               <button
                 type="button"
                 onClick={handleResend}
@@ -156,10 +156,10 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
                 className="text-primary underline-offset-4 hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
               >
                 {resending
-                  ? "Отправка…"
+                  ? t("otp.resending")
                   : countdown > 0
-                    ? `Отправить повторно (${countdown} с)`
-                    : "Отправить повторно"}
+                    ? t("otp.resendIn", { seconds: countdown })
+                    : t("otp.resend")}
               </button>
             </FormDescription>
           </form>

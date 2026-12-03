@@ -1,19 +1,29 @@
 import { APP_CONFIG, paths } from "@acme/config";
 import { GalleryVerticalEnd } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ResetPasswordForm } from "~/components/auth";
+import { Link } from "~/i18n/navigation";
 
-export const metadata: Metadata = {
-  title: "Сброс пароля",
-  description: "Задайте новый пароль для своего аккаунта",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return {
+    title: t("resetPasswordTitle"),
+    description: t("resetPasswordDescription"),
+  };
+}
 
 export default function ResetPasswordPage() {
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <a
+        <Link
           href={paths.dashboard.root}
           className="flex items-center gap-2 self-center font-medium"
         >
@@ -21,8 +31,8 @@ export default function ResetPasswordPage() {
             <GalleryVerticalEnd className="size-4" aria-label="Company logo" />
           </div>
           {APP_CONFIG.name}
-        </a>
-        <Suspense fallback={<div>Загрузка…</div>}>
+        </Link>
+        <Suspense fallback={<div>Loading…</div>}>
           <ResetPasswordForm />
         </Suspense>
       </div>

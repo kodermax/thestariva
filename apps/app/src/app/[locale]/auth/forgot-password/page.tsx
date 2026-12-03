@@ -1,18 +1,28 @@
 import { APP_CONFIG, paths } from "@acme/config";
 import { GalleryVerticalEnd } from "lucide-react";
 import type { Metadata } from "next";
-import { UnifiedAuthForm } from "~/components/auth";
+import { getTranslations } from "next-intl/server";
+import { ForgotPasswordForm } from "~/components/auth";
+import { Link } from "~/i18n/navigation";
 
-export const metadata: Metadata = {
-  title: "Регистрация",
-  description: "Создайте новый аккаунт",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return {
+    title: t("forgotPasswordTitle"),
+    description: t("forgotPasswordDescription"),
+  };
+}
 
-export default function SignUpPage() {
+export default function ForgotPasswordPage() {
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <a
+        <Link
           href={paths.dashboard.root}
           className="flex items-center gap-2 self-center font-medium"
         >
@@ -20,8 +30,8 @@ export default function SignUpPage() {
             <GalleryVerticalEnd className="size-4" aria-label="Company logo" />
           </div>
           {APP_CONFIG.name}
-        </a>
-        <UnifiedAuthForm mode="signup" />
+        </Link>
+        <ForgotPasswordForm />
       </div>
     </div>
   );

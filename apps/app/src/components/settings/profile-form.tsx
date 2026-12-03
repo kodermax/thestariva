@@ -7,6 +7,7 @@ import { isDefinedError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { User } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -18,6 +19,7 @@ export function ProfileForm({
   initialData?: ProfileFormValues;
 }) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const t = useTranslations("Settings.profileForm");
   const queryClient = useQueryClient();
 
   const form = useForm<ProfileFormValues>({
@@ -34,7 +36,7 @@ export function ProfileForm({
   const updateProfile = useMutation({
     ...orpc.user.updateProfile.mutationOptions(),
     onSuccess: async () => {
-      toast.success("Профиль успешно обновлён");
+      toast.success(t("updated"));
       await queryClient.invalidateQueries({
         queryKey: orpc.user.key(),
       });
@@ -45,7 +47,7 @@ export function ProfileForm({
         form.setError(error.data.field, { message: error.message });
         return;
       }
-      toast.error(error.message || "Не удалось обновить профиль");
+      toast.error(error.message || t("updateFailed"));
     },
   });
 
@@ -61,7 +63,7 @@ export function ProfileForm({
           {avatarUrl ? (
             <Image
               src={avatarUrl || "/placeholder.svg"}
-              alt="Аватар"
+              alt={t("avatar")}
               width={64}
               height={64}
               className="h-16 w-16 rounded-full object-cover"
@@ -75,7 +77,7 @@ export function ProfileForm({
           className="bg-foreground text-background hover:bg-foreground/90"
           onClick={() => document.getElementById("avatar-upload")?.click()}
         >
-          Загрузить изображение
+          {t("uploadImage")}
         </Button>
         <input
           id="avatar-upload"
@@ -94,7 +96,7 @@ export function ProfileForm({
 
       {/* Username */}
       <div className="space-y-2">
-        <Label htmlFor="username">Имя пользователя</Label>
+        <Label htmlFor="username">{t("username")}</Label>
         <Input
           id="username"
           placeholder="shadcn"
@@ -111,15 +113,12 @@ export function ProfileForm({
             {errors.username.message}
           </p>
         )}
-        <p className="text-sm text-amber-700/70">
-          Это ваше публичное имя. Это может быть настоящее имя или псевдоним.
-          Менять его можно не чаще одного раза в 30 дней.
-        </p>
+        <p className="text-sm text-amber-700/70">{t("usernameDescription")}</p>
       </div>
 
       {/* Email */}
       <div className="space-y-2">
-        <Label htmlFor="email">Электронная почта</Label>
+        <Label htmlFor="email">{useTranslations("Common")("email")}</Label>
         <Input
           id="email"
           type="email"
@@ -133,18 +132,15 @@ export function ProfileForm({
             {errors.email.message}
           </p>
         )}
-        <p className="text-sm text-muted-foreground">
-          Подтверждённые адреса электронной почты можно изменить в настройках
-          почты.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("emailDescription")}</p>
       </div>
 
       {/* Bio */}
       <div className="space-y-2">
-        <Label htmlFor="bio">О себе</Label>
+        <Label htmlFor="bio">{t("bio")}</Label>
         <Textarea
           id="bio"
-          placeholder="Расскажите немного о себе"
+          placeholder={t("bioPlaceholder")}
           className="resize-none"
           aria-invalid={!!errors.bio}
           aria-describedby={errors.bio ? "bio-error" : undefined}
@@ -155,10 +151,7 @@ export function ProfileForm({
             {errors.bio.message}
           </p>
         )}
-        <p className="text-sm text-muted-foreground">
-          Упоминайте других пользователей и организации через @, чтобы добавить
-          ссылку на них.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("bioDescription")}</p>
       </div>
 
       <Button
@@ -166,7 +159,7 @@ export function ProfileForm({
         className="bg-foreground text-background hover:bg-foreground/90"
         disabled={updateProfile.isPending}
       >
-        {updateProfile.isPending ? "Обновление…" : "Обновить профиль"}
+        {updateProfile.isPending ? t("updating") : t("update")}
       </Button>
     </form>
   );
