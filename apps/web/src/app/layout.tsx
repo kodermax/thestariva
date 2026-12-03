@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { ORPCReactProvider } from "~/orpc/react";
 
 import "~/app/styles.css";
 
 export const metadata: Metadata = {
-  title: "Acme Web",
-  description: "Базовая заглушка веб-приложения с типизированным oRPC API",
+  title: "TheStariva",
+  description:
+    "Step-by-step macramé video tutorials and printable PDF patterns.",
 };
 
 export const viewport: Viewport = {
@@ -26,11 +27,17 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 });
 
+const studioSerif = Cormorant_Garamond({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-studio-serif",
+});
+
 export default function RootLayout(props: { children: ReactNode }) {
   return (
-    <html lang="ru">
+    <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${studioSerif.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
         <ORPCReactProvider>{props.children}</ORPCReactProvider>
       </body>
