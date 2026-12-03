@@ -26,17 +26,26 @@ import { z } from "zod";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
 
-const resetPasswordSchema = z
-  .object({
-    password: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+const createResetPasswordSchema = ({
+  passwordMin,
+  passwordsDoNotMatch,
+}: {
+  passwordMin: string;
+  passwordsDoNotMatch: string;
+}) =>
+  z
+    .object({
+      password: z.string().min(8, passwordMin),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: passwordsDoNotMatch,
+      path: ["confirmPassword"],
+    });
 
-type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+type ResetPasswordFormData = z.infer<
+  ReturnType<typeof createResetPasswordSchema>
+>;
 
 export function ResetPasswordForm({
   ...props
@@ -44,12 +53,18 @@ export function ResetPasswordForm({
   const [loading, setLoading] = useState(false);
   const t = useTranslations("Auth");
   const tc = useTranslations("Common");
+  const tv = useTranslations("Validation");
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
 
   const form = useForm<ResetPasswordFormData>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(
+      createResetPasswordSchema({
+        passwordMin: tv("passwordMin", { min: 8 }),
+        passwordsDoNotMatch: tv("passwordsDoNotMatch"),
+      }),
+    ),
     defaultValues: {
       password: "",
       confirmPassword: "",

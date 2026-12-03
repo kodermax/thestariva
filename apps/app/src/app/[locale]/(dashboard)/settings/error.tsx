@@ -36,7 +36,7 @@ export default function SettingsError({
             </p>
           )}
           <Button onClick={reset} variant="outline" size="sm">
-            Повторить
+            {t("retry")}
           </Button>
         </div>
       </div>

@@ -10,22 +10,41 @@ import {
 } from "@acme/ui";
 import { Badge } from "@acme/ui/reui/badge";
 import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+
+const metrics = {
+  totalRevenue: { value: 1250, change: 0.125 },
+  newCustomers: { value: 1234, change: -0.2 },
+  activeAccounts: { value: 45678, change: 0.125 },
+  growthRate: { value: 0.045, change: 0.045 },
+} as const;
 
 export function SectionCards() {
   const t = useTranslations("Dashboard.cards");
+  const format = useFormatter();
+  const formatRevenue = (value: number) =>
+    format.number(value, { style: "currency", currency: "RUB" });
+  const formatChange = (value: number) =>
+    format.number(value, {
+      style: "percent",
+      maximumFractionDigits: 1,
+      signDisplay: "always",
+    });
+  const formatPercent = (value: number) =>
+    format.number(value, { style: "percent", maximumFractionDigits: 1 });
+
   return (
     <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       <Card className="@container/card">
         <CardHeader>
           <CardDescription>{t("totalRevenue")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            1 250,00 ₽
+            {formatRevenue(metrics.totalRevenue.value)}
           </CardTitle>
           <CardAction>
             <Badge variant="success-light">
               <IconTrendingUp />
-              +12,5%
+              {formatChange(metrics.totalRevenue.change)}
             </Badge>
           </CardAction>
         </CardHeader>
@@ -42,12 +61,12 @@ export function SectionCards() {
         <CardHeader>
           <CardDescription>{t("newCustomers")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            1 234
+            {format.number(metrics.newCustomers.value)}
           </CardTitle>
           <CardAction>
             <Badge variant="destructive-light">
               <IconTrendingDown />
-              -20%
+              {formatChange(metrics.newCustomers.change)}
             </Badge>
           </CardAction>
         </CardHeader>
@@ -64,12 +83,12 @@ export function SectionCards() {
         <CardHeader>
           <CardDescription>{t("activeAccounts")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            45 678
+            {format.number(metrics.activeAccounts.value)}
           </CardTitle>
           <CardAction>
             <Badge variant="success-light">
               <IconTrendingUp />
-              +12,5%
+              {formatChange(metrics.activeAccounts.change)}
             </Badge>
           </CardAction>
         </CardHeader>
@@ -86,12 +105,12 @@ export function SectionCards() {
         <CardHeader>
           <CardDescription>{t("growthRate")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            4,5%
+            {formatPercent(metrics.growthRate.value)}
           </CardTitle>
           <CardAction>
             <Badge variant="success-light">
               <IconTrendingUp />
-              +4,5%
+              {formatChange(metrics.growthRate.change)}
             </Badge>
           </CardAction>
         </CardHeader>

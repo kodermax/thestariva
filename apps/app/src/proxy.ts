@@ -1,23 +1,50 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { routing } from "~/i18n/routing";
+import { type Locale, routing } from "~/i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
+const middlewareLocaleHeader = "x-middleware-request-x-next-intl-locale";
+
+function getPathLocale(pathname: string): Locale | undefined {
+  return routing.locales.find(
+    (option) => pathname === `/${option}` || pathname.startsWith(`/${option}/`),
+  );
+}
+
+function isLocale(value: string | null): value is Locale {
+  return routing.locales.some((option) => option === value);
+}
+
+function getI18nLocale(
+  request: NextRequest,
+  response: NextResponse,
+  pathname: string,
+): Locale {
+  const pathLocale = getPathLocale(pathname);
+  if (pathLocale) return pathLocale;
+
+  const location = response.headers.get("location");
+  if (location) {
+    const redirectLocale = getPathLocale(
+      new URL(location, request.url).pathname,
+    );
+    if (redirectLocale) return redirectLocale;
+  }
+
+  const headerLocale = response.headers.get(middlewareLocaleHeader);
+  if (isLocale(headerLocale)) return headerLocale;
+
+  return routing.defaultLocale;
+}
 
 export function proxy(request: NextRequest) {
+  const i18nResponse = handleI18nRouting(request);
   const sessionCookie = getSessionCookie(request);
   const { pathname } = request.nextUrl;
-  const locale =
-    routing.locales.find(
-      (option) =>
-        pathname === `/${option}` || pathname.startsWith(`/${option}/`),
-    ) ?? routing.defaultLocale;
-  const hasLocalePrefix = locale
-    ? pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
-    : false;
-  const pathnameWithoutLocale = hasLocalePrefix
-    ? pathname.slice(`/${locale}`.length) || "/"
+  const pathLocale = getPathLocale(pathname);
+  const pathnameWithoutLocale = pathLocale
+    ? pathname.slice(`/${pathLocale}`.length) || "/"
     : pathname;
   const isAuthPath =
     pathnameWithoutLocale === "/auth" ||
@@ -27,12 +54,13 @@ export function proxy(request: NextRequest) {
   // This is the recommended approach to optimistically redirect users.
   // Auth is still enforced in each protected page/route.
   if (!sessionCookie && !isAuthPath) {
+    const locale = getI18nLocale(request, i18nResponse, pathname);
     return NextResponse.redirect(new URL(`/${locale}/auth/login`, request.url));
   }
 
-  return handleI18nRouting(request);
+  return i18nResponse;
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };

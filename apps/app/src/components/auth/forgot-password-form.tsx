@@ -25,11 +25,14 @@ import { z } from "zod";
 import { authClient } from "~/auth/client";
 import { Link } from "~/i18n/navigation";
 
-const forgotPasswordSchema = z.object({
-  email: z.string().email("Invalid email address"),
-});
+const createForgotPasswordSchema = (emailInvalid: string) =>
+  z.object({
+    email: z.email(emailInvalid),
+  });
 
-type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+type ForgotPasswordFormData = z.infer<
+  ReturnType<typeof createForgotPasswordSchema>
+>;
 
 export function ForgotPasswordForm({
   ...props
@@ -37,10 +40,11 @@ export function ForgotPasswordForm({
   const [loading, setLoading] = useState(false);
   const t = useTranslations("Auth");
   const tc = useTranslations("Common");
+  const tv = useTranslations("Validation");
   const [sent, setSent] = useState(false);
 
   const form = useForm<ForgotPasswordFormData>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(createForgotPasswordSchema(tv("emailInvalid"))),
     defaultValues: {
       email: "",
     },

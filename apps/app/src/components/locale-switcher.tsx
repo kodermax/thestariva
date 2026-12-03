@@ -27,7 +27,10 @@ export function LocaleSwitcher() {
     <Select
       value={locale}
       onValueChange={(value) => {
-        router.replace(pathname, { locale: value as Locale });
+        router.replace(
+          { pathname, query: window.location.search },
+          { locale: value as Locale },
+        );
       }}
     >
       <SelectTrigger

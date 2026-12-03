@@ -19,7 +19,9 @@ export async function generateMetadata({
   };
 }
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  const t = await getTranslations("Common");
+
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
@@ -32,7 +34,7 @@ export default function ResetPasswordPage() {
           </div>
           {APP_CONFIG.name}
         </Link>
-        <Suspense fallback={<div>Loading…</div>}>
+        <Suspense fallback={<div>{t("loading")}</div>}>
           <ResetPasswordForm />
         </Suspense>
       </div>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { accountFormSchema } from "./account";
+import { accountFormSchema, createAccountFormSchema } from "./account";
 import { loginFormSchema } from "./login";
 import { otpFormSchema } from "./otp";
 import { changePasswordFormSchema } from "./password";
@@ -58,6 +58,16 @@ describe("accountFormSchema", () => {
   test("rejects a too-short name", () => {
     const result = accountFormSchema.safeParse({ name: "J" });
     expect(result.success).toBe(false);
+  });
+
+  test("uses provided validation messages", () => {
+    const schema = createAccountFormSchema({
+      nameMin: "Name is too short",
+      nameMax: "Name is too long",
+      languageRequired: "Language is required",
+    });
+    const result = schema.safeParse({ name: "J" });
+    expect(result.error?.issues[0]?.message).toBe("Name is too short");
   });
 });
 

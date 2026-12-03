@@ -20,7 +20,7 @@ import {
   ToggleGroupItem,
 } from "@acme/ui";
 import { useIsMobile } from "@acme/ui/hooks";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
@@ -120,23 +120,23 @@ const chartData = [
   { date: "2024-06-30", desktop: 446, mobile: 400 },
 ];
 
-const chartConfig = {
-  visitors: {
-    label: "Visitors",
-  },
-  desktop: {
-    label: "Desktop",
-    color: "var(--primary)",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "var(--primary)",
-  },
-} satisfies ChartConfig;
-
 export function ChartAreaInteractive() {
   const t = useTranslations("Dashboard.chart");
+  const format = useFormatter();
   const isMobile = useIsMobile();
+  const chartConfig = {
+    visitors: {
+      label: t("visitors"),
+    },
+    desktop: {
+      label: t("desktop"),
+      color: "var(--primary)",
+    },
+    mobile: {
+      label: t("mobile"),
+      color: "var(--primary)",
+    },
+  } satisfies ChartConfig;
   const [timeRange, setTimeRange] = React.useState("90d");
 
   React.useEffect(() => {
@@ -251,7 +251,7 @@ export function ChartAreaInteractive() {
               minTickGap={32}
               tickFormatter={(value) => {
                 const date = new Date(value);
-                return date.toLocaleDateString("ru-RU", {
+                return format.dateTime(date, {
                   month: "short",
                   day: "numeric",
                 });
@@ -269,7 +269,7 @@ export function ChartAreaInteractive() {
                       return value;
                     }
 
-                    return new Date(value).toLocaleDateString("ru-RU", {
+                    return format.dateTime(new Date(value), {
                       month: "short",
                       day: "numeric",
                     });

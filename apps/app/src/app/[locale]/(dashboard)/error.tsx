@@ -32,7 +32,7 @@ export default function DashboardError({
         )}
       </div>
       <Button onClick={reset} variant="outline" size="sm">
-        Повторить
+        {t("retry")}
       </Button>
     </div>
   );

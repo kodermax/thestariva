@@ -30,17 +30,19 @@ import { z } from "zod";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
 
-const emailPasswordSchema = z.object({
-  email: z.email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-});
+const createEmailPasswordSchema = (emailInvalid: string, passwordMin: string) =>
+  z.object({
+    email: z.email(emailInvalid),
+    password: z.string().min(8, passwordMin),
+  });
 
-const emailOtpSchema = z.object({
-  email: z.email("Invalid email address"),
-});
+const createEmailOtpSchema = (emailInvalid: string) =>
+  z.object({
+    email: z.email(emailInvalid),
+  });
 
-type EmailPasswordData = z.infer<typeof emailPasswordSchema>;
-type EmailOtpData = z.infer<typeof emailOtpSchema>;
+type EmailPasswordData = z.infer<ReturnType<typeof createEmailPasswordSchema>>;
+type EmailOtpData = z.infer<ReturnType<typeof createEmailOtpSchema>>;
 
 export function UnifiedAuthForm({
   mode = "signin",
@@ -51,15 +53,21 @@ export function UnifiedAuthForm({
   const [loading, setLoading] = useState(false);
   const t = useTranslations("Auth");
   const tc = useTranslations("Common");
+  const tv = useTranslations("Validation");
   const router = useRouter();
 
   const passwordForm = useForm<EmailPasswordData>({
-    resolver: zodResolver(emailPasswordSchema),
+    resolver: zodResolver(
+      createEmailPasswordSchema(
+        tv("emailInvalid"),
+        tv("passwordMin", { min: 8 }),
+      ),
+    ),
     defaultValues: { email: "", password: "" },
   });
 
   const otpForm = useForm<EmailOtpData>({
-    resolver: zodResolver(emailOtpSchema),
+    resolver: zodResolver(createEmailOtpSchema(tv("emailInvalid"))),
     defaultValues: { email: "" },
   });
 

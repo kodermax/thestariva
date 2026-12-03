@@ -15,7 +15,10 @@ import {
   SelectValue,
   toast,
 } from "@acme/ui";
-import { type AccountFormValues, accountFormSchema } from "@acme/validators";
+import {
+  type AccountFormValues,
+  createAccountFormSchema,
+} from "@acme/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -25,19 +28,34 @@ import { orpc } from "~/orpc/react";
 
 const languageValues = ["en", "fr", "es"] as const;
 
+const normalizeLanguage = (language?: string | null) =>
+  languageValues.find((option) => option === language);
+
 export function AccountForm({
   initialData,
 }: {
   initialData?: Partial<AccountFormValues>;
 }) {
   const t = useTranslations("Settings.accountForm");
+  const tv = useTranslations("Validation");
   const queryClient = useQueryClient();
 
   const form = useForm<AccountFormValues>({
-    resolver: zodResolver(accountFormSchema),
-    defaultValues: initialData || {
-      name: "",
-    },
+    resolver: zodResolver(
+      createAccountFormSchema({
+        nameMin: tv("nameMin"),
+        nameMax: tv("nameMax"),
+        languageRequired: tv("languageRequired"),
+      }),
+    ),
+    defaultValues: initialData
+      ? {
+          ...initialData,
+          language: normalizeLanguage(initialData.language),
+        }
+      : {
+          name: "",
+        },
   });
 
   const updateAccount = useMutation({
