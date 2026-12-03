@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 import "./src/env";
 
@@ -41,39 +42,39 @@ const securityHeaders = [
   },
 ];
 
-export default async function createNextConfig(): Promise<NextConfig> {
-  const config: NextConfig = {
-    output: "standalone",
-    /**
-     * Workspace packages consumed as TypeScript source (`exports` → src/).
-     * Packages that ship a built `dist/` (@acme/config, @acme/emails,
-     * @acme/storage) don't belong here.
-     */
-    transpilePackages: [
-      "@acme/api",
-      "@acme/auth",
-      "@acme/db",
-      "@acme/jobs",
-      "@acme/ui",
-      "@acme/validators",
-    ],
-    /** `Link href` / `router.push` are checked against the app's routes. */
-    typedRoutes: true,
-    /** Automatic memoization; no hand-written useMemo/useCallback needed. */
-    reactCompiler: true,
-    /**
-     * Partial Prerendering: each route gets a static shell; request-time
-     * reads (session, headers) stream in behind <Suspense>. Cache with
-     * "use cache" instead of route segment configs (`dynamic`, `revalidate`).
-     * @see https://nextjs.org/docs/app/guides/authentication-with-cache-components
-     */
-    cacheComponents: true,
-    partialPrefetching: true,
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
-    async headers() {
-      return [{ source: "/:path*", headers: securityHeaders }];
-    },
-  };
+const config: NextConfig = {
+  output: "standalone",
+  /**
+   * Workspace packages consumed as TypeScript source (`exports` → src/).
+   * Packages that ship a built `dist/` (@acme/config, @acme/emails,
+   * @acme/storage) don't belong here.
+   */
+  transpilePackages: [
+    "@acme/api",
+    "@acme/auth",
+    "@acme/db",
+    "@acme/jobs",
+    "@acme/ui",
+    "@acme/validators",
+  ],
+  /** `Link href` / `router.push` are checked against the app's routes. */
+  typedRoutes: true,
+  /** Automatic memoization; no hand-written useMemo/useCallback needed. */
+  reactCompiler: true,
+  /**
+   * Partial Prerendering: each route gets a static shell; request-time
+   * reads (session, headers) stream in behind <Suspense>. Cache with
+   * "use cache" instead of route segment configs (`dynamic`, `revalidate`).
+   * @see https://nextjs.org/docs/app/guides/authentication-with-cache-components
+   */
+  cacheComponents: true,
+  partialPrefetching: true,
 
-  return config;
-}
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+};
+
+export default withNextIntl(config);

@@ -3,28 +3,29 @@
 import { paths } from "@acme/config";
 import { cn } from "@acme/ui";
 import { Circle, KeyRound, User } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "~/i18n/navigation";
 
 const sidebarNavItems = [
   {
-    title: "Профиль",
+    key: "profile",
     href: paths.settings.profile,
     icon: User,
   },
   {
-    title: "Аккаунт",
+    key: "account",
     href: paths.settings.root,
     icon: Circle,
   },
   {
-    title: "Безопасность",
+    key: "security",
     href: paths.settings.security,
     icon: KeyRound,
   },
 ];
 
 export function SettingsSidebar() {
+  const t = useTranslations("Settings");
   const pathname = usePathname();
 
   return (
@@ -41,7 +42,7 @@ export function SettingsSidebar() {
           )}
         >
           <item.icon className="h-4 w-4" />
-          {item.title}
+          {t(item.key)}
         </Link>
       ))}
     </nav>

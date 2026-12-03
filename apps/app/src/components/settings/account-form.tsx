@@ -18,27 +18,19 @@ import {
 import { type AccountFormValues, accountFormSchema } from "@acme/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 
 import { orpc } from "~/orpc/react";
 
-const languages = [
-  { label: "Русский", value: "ru" },
-  { label: "Английский", value: "en" },
-  { label: "Французский", value: "fr" },
-  { label: "Немецкий", value: "de" },
-  { label: "Испанский", value: "es" },
-  { label: "Португальский", value: "pt" },
-  { label: "Японский", value: "ja" },
-  { label: "Корейский", value: "ko" },
-  { label: "Китайский", value: "zh" },
-];
+const languageValues = ["en", "fr", "es"] as const;
 
 export function AccountForm({
   initialData,
 }: {
   initialData?: Partial<AccountFormValues>;
 }) {
+  const t = useTranslations("Settings.accountForm");
   const queryClient = useQueryClient();
 
   const form = useForm<AccountFormValues>({
@@ -51,13 +43,13 @@ export function AccountForm({
   const updateAccount = useMutation({
     ...orpc.user.updateAccount.mutationOptions(),
     onSuccess: async () => {
-      toast.success("Аккаунт успешно обновлён");
+      toast.success(t("updated"));
       await queryClient.invalidateQueries({
         queryKey: orpc.user.key(),
       });
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Не удалось обновить аккаунт");
+      toast.error(err.message || t("updateFailed"));
     },
   });
 
@@ -74,10 +66,12 @@ export function AccountForm({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-foreground font-medium">Имя</FormLabel>
-              <Input placeholder="Ваше имя" {...field} />
+              <FormLabel className="text-foreground font-medium">
+                {t("name")}
+              </FormLabel>
+              <Input placeholder={t("namePlaceholder")} {...field} />
               <p className="text-sm text-amber-700/70">
-                Это имя будет отображаться в вашем профиле и в письмах.
+                {t("nameDescription")}
               </p>
               <FormMessage />
             </FormItem>
@@ -91,22 +85,22 @@ export function AccountForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-foreground font-medium">
-                Язык
+                {t("language")}
               </FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Выберите язык" />
+                  <SelectValue placeholder={t("languagePlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {languages.map((language) => (
-                    <SelectItem key={language.value} value={language.value}>
-                      {language.label}
+                  {languageValues.map((language) => (
+                    <SelectItem key={language} value={language}>
+                      {t(`languages.${language}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <p className="text-sm text-amber-700/70">
-                Этот язык будет использоваться в панели управления.
+                {t("languageDescription")}
               </p>
               <FormMessage />
             </FormItem>
@@ -118,7 +112,7 @@ export function AccountForm({
           className="bg-foreground text-background hover:bg-foreground/90"
           disabled={updateAccount.isPending}
         >
-          {updateAccount.isPending ? "Обновление…" : "Обновить аккаунт"}
+          {updateAccount.isPending ? t("updating") : t("update")}
         </Button>
       </form>
     </Form>

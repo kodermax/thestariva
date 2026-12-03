@@ -15,6 +15,8 @@ import {
 } from "@acme/ui";
 import type { Icon } from "@tabler/icons-react";
 import { IconChevronRight } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
+import { Link } from "~/i18n/navigation";
 
 export function NavMain({
   items,
@@ -30,9 +32,10 @@ export function NavMain({
     }[];
   }[];
 }) {
+  const t = useTranslations("Navigation");
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Платформа</SidebarGroupLabel>
+      <SidebarGroupLabel>{t("platform")}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
@@ -53,7 +56,9 @@ export function NavMain({
                 <SidebarMenuSub>
                   {item.items?.map((subItem) => (
                     <SidebarMenuSubItem key={subItem.title}>
-                      <SidebarMenuSubButton render={<a href={subItem.url} />}>
+                      <SidebarMenuSubButton
+                        render={<Link href={subItem.url} />}
+                      >
                         <span>{subItem.title}</span>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>

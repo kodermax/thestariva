@@ -23,6 +23,7 @@ import {
   IconSettings,
   IconUsers,
 } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 import type * as React from "react";
 import {
   NavDocuments,
@@ -30,66 +31,69 @@ import {
   NavSecondary,
   NavUser,
 } from "~/components/sidebar";
+import { Link } from "~/i18n/navigation";
 
-const data = {
-  navMain: [
-    {
-      title: "Панель управления",
-      url: paths.dashboard.root,
-      icon: IconDashboard,
-      isActive: true,
-      items: [
-        { title: "Обзор", url: paths.dashboard.root },
-        { title: "Аналитика", url: "#" },
-        { title: "Отчёты", url: "#" },
-      ],
-    },
-    {
-      title: "Жизненный цикл",
-      url: "#",
-      icon: IconListDetails,
-      items: [
-        { title: "Активные", url: "#" },
-        { title: "Архив", url: "#" },
-      ],
-    },
-    {
-      title: "Аналитика",
-      url: "#",
-      icon: IconChartBar,
-      items: [
-        { title: "Обзор", url: "#" },
-        { title: "Тренды", url: "#" },
-      ],
-    },
-    {
-      title: "Проекты",
-      url: "#",
-      icon: IconFolder,
-      items: [
-        { title: "Активные проекты", url: "#" },
-        { title: "Архив", url: "#" },
-      ],
-    },
-    {
-      title: "Команда",
-      url: "#",
-      icon: IconUsers,
-      items: [
-        { title: "Участники", url: "#" },
-        { title: "Роли", url: "#" },
-      ],
-    },
-  ],
-  navSecondary: [
-    { title: "Настройки", url: paths.settings.root, icon: IconSettings },
-  ],
-  documents: [
-    { name: "Библиотека данных", url: "#", icon: IconDatabase },
-    { name: "Отчёты", url: "#", icon: IconReport },
-    { name: "Помощник по Word", url: "#", icon: IconFileWord },
-  ],
-};
+function getData(t: ReturnType<typeof useTranslations>) {
+  return {
+    navMain: [
+      {
+        title: t("dashboard"),
+        url: paths.dashboard.root,
+        icon: IconDashboard,
+        isActive: true,
+        items: [
+          { title: t("overview"), url: paths.dashboard.root },
+          { title: t("analytics"), url: "#" },
+          { title: t("reports"), url: "#" },
+        ],
+      },
+      {
+        title: t("lifecycle"),
+        url: "#",
+        icon: IconListDetails,
+        items: [
+          { title: t("active"), url: "#" },
+          { title: t("archive"), url: "#" },
+        ],
+      },
+      {
+        title: t("analytics"),
+        url: "#",
+        icon: IconChartBar,
+        items: [
+          { title: t("overview"), url: "#" },
+          { title: t("trends"), url: "#" },
+        ],
+      },
+      {
+        title: t("projects"),
+        url: "#",
+        icon: IconFolder,
+        items: [
+          { title: t("activeProjects"), url: "#" },
+          { title: t("archive"), url: "#" },
+        ],
+      },
+      {
+        title: t("team"),
+        url: "#",
+        icon: IconUsers,
+        items: [
+          { title: t("members"), url: "#" },
+          { title: t("roles"), url: "#" },
+        ],
+      },
+    ],
+    navSecondary: [
+      { title: t("settings"), url: paths.settings.root, icon: IconSettings },
+    ],
+    documents: [
+      { name: t("dataLibrary"), url: "#", icon: IconDatabase },
+      { name: t("reports"), url: "#", icon: IconReport },
+      { name: t("wordAssistant"), url: "#", icon: IconFileWord },
+    ],
+  };
+}
 
 export function AppSidebar({
   user,
@@ -97,6 +101,8 @@ export function AppSidebar({
 }: React.ComponentProps<typeof Sidebar> & {
   user: { name: string; email: string; avatar: string };
 }) {
+  const t = useTranslations("Navigation");
+  const data = getData(t);
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -104,7 +110,7 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              render={<a href={paths.dashboard.root} />}
+              render={<Link href={paths.dashboard.root} />}
             >
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                 <IconInnerShadowTop className="size-4" />

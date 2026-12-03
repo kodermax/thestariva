@@ -22,21 +22,21 @@ import {
   TabsTrigger,
 } from "@acme/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { authClient } from "~/auth/client";
+import { Link, useRouter } from "~/i18n/navigation";
 
 const emailPasswordSchema = z.object({
-  email: z.email("Некорректный адрес электронной почты"),
-  password: z.string().min(8, "Пароль должен содержать не менее 8 символов"),
+  email: z.email("Invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 const emailOtpSchema = z.object({
-  email: z.email("Некорректный адрес электронной почты"),
+  email: z.email("Invalid email address"),
 });
 
 type EmailPasswordData = z.infer<typeof emailPasswordSchema>;
@@ -49,6 +49,8 @@ export function UnifiedAuthForm({
   mode?: "signin" | "signup";
 }) {
   const [loading, setLoading] = useState(false);
+  const t = useTranslations("Auth");
+  const tc = useTranslations("Common");
   const router = useRouter();
 
   const passwordForm = useForm<EmailPasswordData>({
@@ -68,39 +70,32 @@ export function UnifiedAuthForm({
         const { error } = await authClient.signUp.email({
           email: data.email,
           password: data.password,
-          name: data.email.split("@")[0] ?? "Пользователь",
+          name: data.email.split("@")[0] ?? tc("userFallback"),
         });
         if (error) {
           if (error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
-            toast.error(
-              "Пользователь уже существует. Используйте другой адрес почты.",
-            );
+            toast.error(t("userExists"));
           } else {
-            toast.error(
-              error.message ||
-                "Не удалось создать аккаунт. Попробуйте ещё раз.",
-            );
+            toast.error(error.message || t("signUpFailed"));
           }
           return;
         }
-        toast.success("Аккаунт успешно создан!");
+        toast.success(t("accountCreated"));
       } else {
         const { error } = await authClient.signIn.email({
           email: data.email,
           password: data.password,
         });
         if (error) {
-          toast.error(error.message || "Неверный адрес почты или пароль.");
+          toast.error(error.message || t("invalidCredentials"));
           return;
         }
-        toast.success("Вы успешно вошли!");
+        toast.success(t("signedIn"));
       }
       router.push(paths.dashboard.root);
     } catch (_error) {
       toast.error(
-        mode === "signup"
-          ? "Не удалось создать аккаунт. Попробуйте ещё раз."
-          : "Неверный адрес почты или пароль.",
+        mode === "signup" ? t("signUpFailed") : t("invalidCredentials"),
       );
     } finally {
       setLoading(false);
@@ -115,16 +110,14 @@ export function UnifiedAuthForm({
         type: "sign-in",
       });
       if (error) {
-        toast.error(
-          error.message || "Не удалось отправить код. Попробуйте ещё раз.",
-        );
+        toast.error(error.message || t("otpSendFailed"));
         return;
       }
       localStorage.setItem("otp_email", data.email);
-      toast.success("Код отправлен! Проверьте почту.");
+      toast.success(t("otpSent"));
       router.push(paths.auth.otp);
     } catch (_error) {
-      toast.error("Не удалось отправить код. Попробуйте ещё раз.");
+      toast.error(t("otpSendFailed"));
     } finally {
       setLoading(false);
     }
@@ -138,12 +131,10 @@ export function UnifiedAuthForm({
     <Card {...props}>
       <CardHeader className="text-center">
         <CardTitle className="text-xl">
-          {mode === "signup" ? "Создать аккаунт" : "С возвращением"}
+          {mode === "signup" ? t("createAccount") : t("welcomeBack")}
         </CardTitle>
         <CardDescription>
-          {mode === "signup"
-            ? "Выберите удобный способ регистрации"
-            : "Выберите удобный способ входа"}
+          {mode === "signup" ? t("signUpDescription") : t("signInDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -176,7 +167,7 @@ export function UnifiedAuthForm({
                 fill="#EA4335"
               />
             </svg>
-            Продолжить через Google
+            {t("continueWithGoogle")}
           </Button>
 
           <div className="relative">
@@ -185,15 +176,15 @@ export function UnifiedAuthForm({
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-background px-2 text-muted-foreground">
-                Или
+                {t("or")}
               </span>
             </div>
           </div>
 
           <Tabs defaultValue="password" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="password">Пароль</TabsTrigger>
-              <TabsTrigger value="otp">Код из письма</TabsTrigger>
+              <TabsTrigger value="password">{t("passwordTab")}</TabsTrigger>
+              <TabsTrigger value="otp">{t("otpTab")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="password" className="space-y-4">
@@ -207,7 +198,7 @@ export function UnifiedAuthForm({
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Электронная почта</FormLabel>
+                        <FormLabel>{tc("email")}</FormLabel>
                         <FormControl>
                           <Input
                             type="email"
@@ -226,7 +217,7 @@ export function UnifiedAuthForm({
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Пароль</FormLabel>
+                        <FormLabel>{t("passwordTab")}</FormLabel>
                         <FormControl>
                           <PasswordInput
                             placeholder="••••••••"
@@ -248,18 +239,18 @@ export function UnifiedAuthForm({
                         href={paths.auth.forgotPassword}
                         className="text-sm text-primary underline-offset-4 hover:underline"
                       >
-                        Забыли пароль?
+                        {t("forgotPassword")}
                       </Link>
                     </div>
                   )}
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading
                       ? mode === "signup"
-                        ? "Создание аккаунта…"
-                        : "Вход…"
+                        ? t("creatingAccount")
+                        : t("signingIn")
                       : mode === "signup"
-                        ? "Создать аккаунт"
-                        : "Войти"}
+                        ? t("createAccount")
+                        : t("signIn")}
                   </Button>
                 </form>
               </Form>
@@ -276,7 +267,7 @@ export function UnifiedAuthForm({
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Электронная почта</FormLabel>
+                        <FormLabel>{tc("email")}</FormLabel>
                         <FormControl>
                           <Input
                             type="email"
@@ -291,7 +282,7 @@ export function UnifiedAuthForm({
                     )}
                   />
                   <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? "Отправка кода…" : "Отправить код"}
+                    {loading ? t("sendingCode") : t("sendCode")}
                   </Button>
                 </form>
               </Form>
@@ -301,22 +292,22 @@ export function UnifiedAuthForm({
           <div className="text-center text-sm">
             {mode === "signup" ? (
               <>
-                Уже есть аккаунт?{" "}
+                {t("haveAccount")}{" "}
                 <Link
                   href={paths.auth.login}
                   className="text-primary underline-offset-4 hover:underline"
                 >
-                  Войти
+                  {t("signIn")}
                 </Link>
               </>
             ) : (
               <>
-                Нет аккаунта?{" "}
+                {t("noAccount")}{" "}
                 <Link
                   href={paths.auth.signup}
                   className="text-primary underline-offset-4 hover:underline"
                 >
-                  Зарегистрироваться
+                  {t("signUp")}
                 </Link>
               </>
             )}

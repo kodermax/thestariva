@@ -9,6 +9,7 @@ import {
 } from "@acme/ui";
 import type { Icon } from "@tabler/icons-react";
 import type * as React from "react";
+import { Link } from "~/i18n/navigation";
 
 export function NavSecondary({
   items,
@@ -28,7 +29,7 @@ export function NavSecondary({
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 tooltip={item.title}
-                render={<a href={item.url} />}
+                render={<Link href={item.url} />}
               >
                 <item.icon />
                 <span>{item.title}</span>

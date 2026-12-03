@@ -21,6 +21,7 @@ import {
 } from "@acme/validators";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -34,6 +35,8 @@ const defaultValues: ChangePasswordFormValues = {
 };
 
 export function PasswordForm() {
+  const t = useTranslations("Settings.passwordForm");
+  const tc = useTranslations("Common");
   const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<ChangePasswordFormValues>({
@@ -52,11 +55,11 @@ export function PasswordForm() {
     });
 
     if (error) {
-      setServerError(error.message || "Не удалось изменить пароль");
+      setServerError(error.message || t("changeFailed"));
       return;
     }
 
-    toast.success("Пароль успешно изменён");
+    toast.success(t("changed"));
     form.reset(defaultValues);
   }
 
@@ -71,7 +74,7 @@ export function PasswordForm() {
         {serverError && (
           <Alert variant="destructive">
             <CircleAlert />
-            <AlertTitle>Не удалось изменить пароль</AlertTitle>
+            <AlertTitle>{t("changeFailed")}</AlertTitle>
             <AlertDescription>{serverError}</AlertDescription>
           </Alert>
         )}
@@ -82,7 +85,7 @@ export function PasswordForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-foreground font-medium">
-                Текущий пароль
+                {t("currentPassword")}
               </FormLabel>
               <FormControl>
                 <PasswordInput
@@ -102,7 +105,7 @@ export function PasswordForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-foreground font-medium">
-                Новый пароль
+                {tc("newPassword")}
               </FormLabel>
               <FormControl>
                 <PasswordInput
@@ -112,7 +115,7 @@ export function PasswordForm() {
                 />
               </FormControl>
               <FormDescription>
-                Используйте не менее {PASSWORD_MIN_LENGTH} символов.
+                {t("passwordHelp", { min: PASSWORD_MIN_LENGTH })}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -125,7 +128,7 @@ export function PasswordForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-foreground font-medium">
-                Подтвердите новый пароль
+                {t("confirmNewPassword")}
               </FormLabel>
               <FormControl>
                 <PasswordInput
@@ -155,11 +158,10 @@ export function PasswordForm() {
                   htmlFor="revoke-other-sessions"
                   className="text-foreground font-medium"
                 >
-                  Выйти на других устройствах
+                  {t("revokeOtherSessions")}
                 </FormLabel>
                 <FormDescription>
-                  Завершает все остальные сеансы, чтобы вход остался только на
-                  этом устройстве.
+                  {t("revokeOtherSessionsDescription")}
                 </FormDescription>
               </div>
             </FormItem>
@@ -168,7 +170,7 @@ export function PasswordForm() {
 
         <div>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Изменение пароля…" : "Изменить пароль"}
+            {isSubmitting ? t("changing") : t("change")}
           </Button>
         </div>
       </form>

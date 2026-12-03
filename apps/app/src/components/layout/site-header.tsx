@@ -10,12 +10,15 @@ import {
   Separator,
   SidebarTrigger,
 } from "@acme/ui";
+import { useTranslations } from "next-intl";
 
 interface SiteHeaderProps {
   title?: string;
 }
 
-export function SiteHeader({ title = "Документы" }: SiteHeaderProps) {
+export function SiteHeader({ title }: SiteHeaderProps) {
+  const t = useTranslations("Navigation");
+  const td = useTranslations("Dashboard");
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
       <div className="flex items-center gap-2 px-4">
@@ -27,11 +30,11 @@ export function SiteHeader({ title = "Документы" }: SiteHeaderProps) {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink href="#">Панель управления</BreadcrumbLink>
+              <BreadcrumbLink href="#">{t("dashboard")}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem>
-              <BreadcrumbPage>{title}</BreadcrumbPage>
+              <BreadcrumbPage>{title ?? td("documents")}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>

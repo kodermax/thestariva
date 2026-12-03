@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardAction,
@@ -8,13 +10,15 @@ import {
 } from "@acme/ui";
 import { Badge } from "@acme/ui/reui/badge";
 import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 
 export function SectionCards() {
+  const t = useTranslations("Dashboard.cards");
   return (
     <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Общая выручка</CardDescription>
+          <CardDescription>{t("totalRevenue")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             1 250,00 ₽
           </CardTitle>
@@ -27,16 +31,16 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            Рост в этом месяце <IconTrendingUp className="size-4" />
+            {t("growthThisMonth")} <IconTrendingUp className="size-4" />
           </div>
           <div className="text-muted-foreground">
-            Посетители за последние 6 месяцев
+            {t("visitorsLastSixMonths")}
           </div>
         </CardFooter>
       </Card>
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Новые клиенты</CardDescription>
+          <CardDescription>{t("newCustomers")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             1 234
           </CardTitle>
@@ -49,16 +53,16 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            Снижение на 20% за период <IconTrendingDown className="size-4" />
+            {t("downForPeriod")} <IconTrendingDown className="size-4" />
           </div>
           <div className="text-muted-foreground">
-            Привлечение требует внимания
+            {t("acquisitionNeedsAttention")}
           </div>
         </CardFooter>
       </Card>
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Активные аккаунты</CardDescription>
+          <CardDescription>{t("activeAccounts")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             45 678
           </CardTitle>
@@ -71,17 +75,16 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            Высокое удержание пользователей{" "}
-            <IconTrendingUp className="size-4" />
+            {t("strongUserRetention")} <IconTrendingUp className="size-4" />
           </div>
           <div className="text-muted-foreground">
-            Вовлечённость превышает цели
+            {t("engagementExceedsTargets")}
           </div>
         </CardFooter>
       </Card>
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Темп роста</CardDescription>
+          <CardDescription>{t("growthRate")}</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             4,5%
           </CardTitle>
@@ -94,10 +97,11 @@ export function SectionCards() {
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 flex gap-2 font-medium">
-            Стабильный рост показателей <IconTrendingUp className="size-4" />
+            {t("steadyPerformanceIncrease")}{" "}
+            <IconTrendingUp className="size-4" />
           </div>
           <div className="text-muted-foreground">
-            Соответствует прогнозам роста
+            {t("meetsGrowthProjections")}
           </div>
         </CardFooter>
       </Card>

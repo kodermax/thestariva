@@ -1,6 +1,7 @@
 import { Skeleton } from "@acme/ui";
 import { Frame, FramePanel } from "@acme/ui/reui/frame";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 /**
@@ -34,12 +35,11 @@ export function SettingsShell({
 }
 
 export function SettingsHeader() {
+  const t = useTranslations("Settings");
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight">Настройки</h1>
-      <p className="text-muted-foreground">
-        Управляйте настройками аккаунта и параметрами уведомлений по почте.
-      </p>
+      <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+      <p className="text-muted-foreground">{t("description")}</p>
     </>
   );
 }
