@@ -5,7 +5,7 @@ import { routing } from "~/i18n/routing";
 export const baseUrl = APP_CONFIG.url.replace(/\/$/, "");
 
 /** OpenGraph locale codes (language_TERRITORY) for each app locale. */
-export const ogLocales: Record<string, string> = {
+const ogLocales: Record<string, string> = {
   en: "en_US",
   fr: "fr_FR",
   es: "es_ES",
@@ -19,7 +19,7 @@ function localizedPath(locale: string, path: string) {
  * hreflang map for a path: every locale plus x-default pointing at the
  * default locale.
  */
-export function languageAlternates(path: string) {
+function languageAlternates(path: string) {
   return Object.fromEntries([
     ...routing.locales.map((locale) => [locale, localizedPath(locale, path)]),
     ["x-default", localizedPath(routing.defaultLocale, path)],
@@ -53,7 +53,9 @@ export function buildMetadata({
 
   return {
     description,
-    keywords,
+    // Only set keywords when a page passes its own list — an explicit
+    // `undefined` would otherwise override the localized layout keywords.
+    ...(keywords ? { keywords } : {}),
     alternates: {
       canonical: localizedPath(locale, path),
       languages: languageAlternates(path),

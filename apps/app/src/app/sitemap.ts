@@ -7,8 +7,12 @@ const baseUrl = APP_CONFIG.url.replace(/\/$/, "");
 /**
  * Public, indexable routes (auth and dashboard pages are noindex and
  * intentionally excluded).
+ *
+ * Empty until a public landing page ships: the current root redirects
+ * unauthenticated visitors to the (noindex) login page, so it must not
+ * appear in the sitemap. Add "" here once the home page is public.
  */
-const publicRoutes = [""];
+const publicRoutes: string[] = [];
 
 function localizedUrl(locale: string, path: string) {
   return `${baseUrl}/${locale}${path}`;
