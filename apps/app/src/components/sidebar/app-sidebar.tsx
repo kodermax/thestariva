@@ -22,6 +22,7 @@ import {
   IconReport,
   IconSettings,
   IconUsers,
+  IconVideo,
 } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import type * as React from "react";
@@ -99,7 +100,7 @@ export function AppSidebar({
   user,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
-  user: { name: string; email: string; avatar: string };
+  user: { name: string; email: string; avatar: string; isAdmin?: boolean };
 }) {
   const t = useTranslations("Navigation");
   const data = getData(t);
@@ -127,7 +128,21 @@ export function AppSidebar({
       <SidebarContent>
         <NavMain items={data.navMain} />
         <NavDocuments items={data.documents} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavSecondary
+          items={
+            user.isAdmin
+              ? [
+                  {
+                    title: t("adminPanel"),
+                    url: paths.admin.masterclasses,
+                    icon: IconVideo,
+                  },
+                  ...data.navSecondary,
+                ]
+              : data.navSecondary
+          }
+          className="mt-auto"
+        />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

@@ -16,6 +16,12 @@ export const paths = {
     forgotPassword: `${ROOTS.AUTH}/forgot-password`,
     resetPassword: `${ROOTS.AUTH}/reset-password`,
   },
+  admin: {
+    root: "/admin",
+    masterclasses: "/admin/masterclasses",
+    masterclassNew: "/admin/masterclasses/new",
+    masterclass: (id: string) => `/admin/masterclasses/${id}` as const,
+  },
   settings: {
     root: ROOTS.SETTINGS,
     profile: `${ROOTS.SETTINGS}/profile`,

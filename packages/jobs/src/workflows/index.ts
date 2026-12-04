@@ -11,3 +11,5 @@ export type { ProcessDocumentInput } from "./multi-step";
 export { processDocumentWorkflow } from "./multi-step";
 export { scheduledWorkflow } from "./scheduled";
 export { sendEmailTask } from "./send-email";
+export type { TranscodeVideoInput } from "./transcode-video";
+export { transcodeVideoTask } from "./transcode-video";

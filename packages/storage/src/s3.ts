@@ -2,24 +2,28 @@ import { randomUUID } from "node:crypto";
 
 import { env, logger } from "@acme/config";
 import {
+  AbortMultipartUploadCommand,
+  CompleteMultipartUploadCommand,
+  CreateMultipartUploadCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
+  UploadPartCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
  * Object storage.
  *
- * Primary provider: Yandex Cloud Object Storage (S3-compatible, static access
+ * Primary provider: Cloudflare R2 (S3-compatible, static access
  * keys). Fallback: any S3-compatible endpoint (MinIO locally, AWS S3) from the
  * `AWS_*` variables, so local development keeps working without cloud keys.
  *
  * Both speak the S3 API, so the whole package stays on `@aws-sdk/client-s3`.
  */
 
-export type StorageProvider = "yandex" | "s3";
+export type StorageProvider = "r2" | "s3";
 
 export interface StorageConfig {
   provider: StorageProvider;
@@ -27,7 +31,7 @@ export interface StorageConfig {
   region: string;
   accessKeyId: string;
   secretAccessKey: string;
-  /** Custom endpoint (Yandex Cloud, MinIO). Unset: AWS S3. */
+  /** Custom endpoint (Cloudflare R2, MinIO). Unset: AWS S3. */
   endpoint?: string;
   /** Path-style addressing (`endpoint/bucket/key`), needed by MinIO. */
   forcePathStyle: boolean;
@@ -65,20 +69,22 @@ export interface UploadResult {
 
 const DEFAULT_EXPIRES_IN = 3600; // 1 hour
 
-function readYandexConfig(): StorageConfig | null {
-  const accessKeyId = env.YANDEX_STORAGE_ACCESS_KEY_ID;
-  const secretAccessKey = env.YANDEX_STORAGE_SECRET_ACCESS_KEY;
-  if (!accessKeyId || !secretAccessKey) return null;
+function readR2Config(): StorageConfig | null {
+  const accountId = env.R2_ACCOUNT_ID;
+  const accessKeyId = env.R2_ACCESS_KEY_ID;
+  const secretAccessKey = env.R2_SECRET_ACCESS_KEY;
+  if (!accountId || !accessKeyId || !secretAccessKey) return null;
 
   return {
-    provider: "yandex",
-    bucket: env.YANDEX_STORAGE_BUCKET ?? env.AWS_S3_BUCKET,
-    region: env.YANDEX_STORAGE_REGION,
+    provider: "r2",
+    bucket: env.R2_BUCKET ?? env.AWS_S3_BUCKET,
+    // R2 ignores the region but requires a valid SigV4 one; "auto" is the
+    // documented value.
+    region: "auto",
     accessKeyId,
     secretAccessKey,
-    endpoint: env.YANDEX_STORAGE_ENDPOINT,
-    // Yandex serves buckets as <bucket>.storage.yandexcloud.net.
-    forcePathStyle: false,
+    endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+    forcePathStyle: true,
   };
 }
 
@@ -100,11 +106,11 @@ function readGenericS3Config(): StorageConfig | null {
 }
 
 /**
- * Resolve the active backend: Yandex Cloud when its keys are present,
+ * Resolve the active backend: Cloudflare R2 when its keys are present,
  * otherwise the generic S3 configuration. `null` when nothing is configured.
  */
 export function resolveStorageConfig(): StorageConfig | null {
-  return readYandexConfig() ?? readGenericS3Config();
+  return readR2Config() ?? readGenericS3Config();
 }
 
 export function isStorageConfigured(): boolean {
@@ -115,8 +121,8 @@ export function getStorageConfig(): StorageConfig {
   const config = resolveStorageConfig();
   if (!config) {
     throw new Error(
-      "Object storage is not configured. Set YANDEX_STORAGE_ACCESS_KEY_ID and " +
-        "YANDEX_STORAGE_SECRET_ACCESS_KEY (Yandex Cloud Object Storage), or " +
+      "Object storage is not configured. Set R2_ACCOUNT_ID, " +
+        "R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (Cloudflare R2), or " +
         "AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY for any S3-compatible " +
         "endpoint (MinIO locally).",
     );
@@ -136,7 +142,7 @@ function getClient(): S3Client {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
     },
-    // Yandex Cloud Object Storage and MinIO reject the optional AWS SDK v3
+    // R2 and MinIO reject the optional AWS SDK v3
     // CRC32 trailer, so only send checksums when the operation requires them.
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
@@ -303,4 +309,117 @@ export async function deleteObject(key: string): Promise<void> {
       }`,
     );
   }
+}
+
+/**
+ * Multipart upload helpers — for large objects (lesson videos up to several
+ * GB) the browser uploads straight to R2 in parts, so nothing but presign
+ * requests ever hits the app server.
+ *
+ * Flow: `createMultipartUpload` → `presignUploadPart` per part (5 MiB–5 GiB
+ * each, only the last may be smaller) → `completeMultipartUpload` with the
+ * etags the browser collected, or `abortMultipartUpload` to give up.
+ */
+export interface MultipartUpload {
+  key: string;
+  uploadId: string;
+}
+
+export interface CompletedPart {
+  partNumber: number;
+  etag: string;
+}
+
+export async function createMultipartUpload(
+  key: string,
+  contentType = "application/octet-stream",
+): Promise<MultipartUpload> {
+  const config = getStorageConfig();
+  const command = new CreateMultipartUploadCommand({
+    Bucket: config.bucket,
+    Key: key,
+    ContentType: contentType,
+  });
+
+  const res = await getClient().send(command);
+  if (!res.UploadId) {
+    throw new Error(`Multipart upload for '${key}' returned no UploadId`);
+  }
+  return { key, uploadId: res.UploadId };
+}
+
+/** Presigned URL for PUT-ing one part of a multipart upload. */
+export async function presignUploadPart(
+  key: string,
+  uploadId: string,
+  partNumber: number,
+  expiresIn?: number,
+): Promise<string> {
+  const command = new UploadPartCommand({
+    Bucket: getStorageConfig().bucket,
+    Key: key,
+    UploadId: uploadId,
+    PartNumber: partNumber,
+  });
+
+  return getSignedUrl(getClient(), command, {
+    expiresIn: expiresIn ?? DEFAULT_EXPIRES_IN,
+  });
+}
+
+export async function completeMultipartUpload(
+  key: string,
+  uploadId: string,
+  parts: CompletedPart[],
+): Promise<void> {
+  const command = new CompleteMultipartUploadCommand({
+    Bucket: getStorageConfig().bucket,
+    Key: key,
+    UploadId: uploadId,
+    MultipartUpload: {
+      Parts: [...parts]
+        .sort((a, b) => a.partNumber - b.partNumber)
+        .map((part) => ({ PartNumber: part.partNumber, ETag: part.etag })),
+    },
+  });
+
+  await getClient().send(command);
+}
+
+export async function abortMultipartUpload(
+  key: string,
+  uploadId: string,
+): Promise<void> {
+  const command = new AbortMultipartUploadCommand({
+    Bucket: getStorageConfig().bucket,
+    Key: key,
+    UploadId: uploadId,
+  });
+
+  await getClient().send(command);
+}
+
+/**
+ * Stream an object to a local file — used by the video transcode worker for
+ * multi-GB sources that must never be buffered in memory.
+ */
+export async function downloadObjectToFile(
+  key: string,
+  filePath: string,
+): Promise<void> {
+  const config = getStorageConfig();
+  const command = new GetObjectCommand({ Bucket: config.bucket, Key: key });
+  const res = await getClient().send(command);
+
+  if (!res.Body) {
+    throw new Error(`Object '${key}' returned no body`);
+  }
+
+  const { createWriteStream } = await import("node:fs");
+  const { pipeline } = await import("node:stream/promises");
+  // In Node.js the SDK body is already a Readable.
+  await pipeline(
+    res.Body as NodeJS.ReadableStream as never,
+    createWriteStream(filePath),
+  );
 }

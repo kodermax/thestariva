@@ -1,0 +1,260 @@
+"use client";
+
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Input,
+  Textarea,
+  toast,
+} from "@acme/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { useState } from "react";
+
+import { useRouter } from "~/i18n/navigation";
+import { orpc } from "~/orpc/react";
+import { VideoUpload } from "./video-upload";
+
+export interface LessonItem {
+  id: string;
+  title: string;
+  description: string;
+  sortOrder: number;
+  videoStatus: "none" | "uploading" | "processing" | "ready" | "failed";
+  durationSec: number | null;
+  fileSizeBytes: number | null;
+}
+
+const STATUS_LABELS: Record<LessonItem["videoStatus"], string> = {
+  none: "нет видео",
+  uploading: "загружается",
+  processing: "обрабатывается",
+  ready: "готово",
+  failed: "ошибка",
+};
+
+const STATUS_VARIANTS: Record<
+  LessonItem["videoStatus"],
+  "secondary" | "default" | "destructive" | "outline"
+> = {
+  none: "outline",
+  uploading: "secondary",
+  processing: "secondary",
+  ready: "default",
+  failed: "destructive",
+};
+
+function formatDuration(sec: number | null): string | null {
+  if (!sec) return null;
+  const minutes = Math.floor(sec / 60);
+  const seconds = sec % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function formatSize(bytes: number | null): string | null {
+  if (!bytes) return null;
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} ГБ`;
+}
+
+/**
+ * Lesson list of one masterclass: add, rename, reorder (up/down), delete,
+ * and the video upload widget per lesson. All state lives server-side; the
+ * parent re-renders through react-query invalidation + router.refresh().
+ */
+export function LessonsManager({
+  masterclassId,
+  lessons,
+}: {
+  masterclassId: string;
+  lessons: LessonItem[];
+}) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [newTitle, setNewTitle] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
+    // Lesson data is server-rendered into this page — refresh the RSC payload.
+    router.refresh();
+  };
+
+  const create = useMutation({
+    ...orpc.admin.lessons.create.mutationOptions(),
+    onSuccess: async () => {
+      setNewTitle("");
+      await invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const update = useMutation({
+    ...orpc.admin.lessons.update.mutationOptions(),
+    onSuccess: async () => {
+      setEditingId(null);
+      await invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const deleteLesson = useMutation({
+    ...orpc.admin.lessons.delete.mutationOptions(),
+    onSuccess: invalidate,
+    onError: (e) => toast.error(e.message),
+  });
+
+  const reorder = useMutation({
+    ...orpc.admin.lessons.reorder.mutationOptions(),
+    onSuccess: invalidate,
+    onError: (e) => toast.error(e.message),
+  });
+
+  function move(index: number, direction: -1 | 1) {
+    const ids = lessons.map((l) => l.id);
+    const target = index + direction;
+    if (target < 0 || target >= ids.length) return;
+    [ids[index], ids[target]] = [ids[target]!, ids[index]!];
+    reorder.mutate({ masterclassId, lessonIds: ids });
+  }
+
+  return (
+    <div className="space-y-3">
+      {lessons.map((lesson, index) => (
+        <Card key={lesson.id}>
+          <CardContent className="space-y-3 p-4">
+            {editingId === lesson.id ? (
+              <form
+                className="space-y-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  update.mutate({
+                    id: lesson.id,
+                    title: editTitle,
+                    description: editDescription,
+                  });
+                }}
+              >
+                <Input
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  placeholder="Название урока"
+                  required
+                />
+                <Textarea
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  placeholder="Описание (необязательно)"
+                  rows={2}
+                />
+                <div className="flex gap-2">
+                  <Button type="submit" size="sm" disabled={update.isPending}>
+                    Сохранить
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setEditingId(null)}
+                  >
+                    Отмена
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground text-sm">
+                      {index + 1}.
+                    </span>
+                    <button
+                      type="button"
+                      className="truncate font-medium text-left hover:underline"
+                      onClick={() => {
+                        setEditingId(lesson.id);
+                        setEditTitle(lesson.title);
+                        setEditDescription(lesson.description);
+                      }}
+                    >
+                      {lesson.title}
+                    </button>
+                    <Badge variant={STATUS_VARIANTS[lesson.videoStatus]}>
+                      {STATUS_LABELS[lesson.videoStatus]}
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground text-xs">
+                    {[
+                      formatDuration(lesson.durationSec),
+                      formatSize(lesson.fileSizeBytes),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    disabled={index === 0 || reorder.isPending}
+                    onClick={() => move(index, -1)}
+                  >
+                    <ChevronUp className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    disabled={index === lessons.length - 1 || reorder.isPending}
+                    onClick={() => move(index, 1)}
+                  >
+                    <ChevronDown className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    disabled={deleteLesson.isPending}
+                    onClick={() => {
+                      if (confirm(`Удалить урок «${lesson.title}»?`)) {
+                        deleteLesson.mutate({ id: lesson.id });
+                      }
+                    }}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+            {lesson.videoStatus !== "uploading" &&
+              lesson.videoStatus !== "processing" && (
+                <VideoUpload lessonId={lesson.id} />
+              )}
+          </CardContent>
+        </Card>
+      ))}
+
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!newTitle.trim()) return;
+          create.mutate({ masterclassId, title: newTitle.trim() });
+        }}
+      >
+        <Input
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+          placeholder="Название нового урока"
+        />
+        <Button type="submit" disabled={create.isPending || !newTitle.trim()}>
+          Добавить урок
+        </Button>
+      </form>
+    </div>
+  );
+}

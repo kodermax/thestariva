@@ -32,3 +32,43 @@ export async function dispatchEmail(message: TemplateEmail): Promise<void> {
 
   await sendTemplateEmail(message);
 }
+
+export interface TranscodeVideoInput {
+  lessonId: string;
+}
+
+/**
+ * Queues the HLS transcode of an uploaded lesson video via Hatchet, or —
+ * without HATCHET_CLIENT_TOKEN — runs it in this process in the background
+ * (local development). Fire-and-forget either way: transcoding takes minutes.
+ */
+export async function dispatchVideoTranscode(
+  input: TranscodeVideoInput,
+): Promise<void> {
+  if (jobsEnabled) {
+    try {
+      const { transcodeVideoTask } = await import(
+        "./workflows/transcode-video"
+      );
+      await transcodeVideoTask.runNoWait({ ...input });
+      return;
+    } catch (error) {
+      logger.warn("jobs.enqueue_failed", {
+        task: "transcode-video",
+        lessonId: input.lessonId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const { transcodeLessonVideo } = await import(
+    "./workflows/transcode-pipeline"
+  );
+  // Inline fallback: deliberately not awaited — the upload request must not
+  // block on a multi-minute ffmpeg run.
+  void transcodeLessonVideo(input.lessonId).catch((error) =>
+    logger.error("jobs.transcode_inline_failed", error, {
+      lessonId: input.lessonId,
+    }),
+  );
+}

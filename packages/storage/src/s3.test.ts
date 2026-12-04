@@ -2,14 +2,14 @@ import { describe, expect, test } from "bun:test";
 
 import { buildObjectUrl, generateS3Key, type StorageConfig } from "./s3";
 
-const yandex: StorageConfig = {
-  provider: "yandex",
+const r2: StorageConfig = {
+  provider: "r2",
   bucket: "acme-files",
-  region: "ru-central1",
+  region: "auto",
   accessKeyId: "key",
   secretAccessKey: "secret",
-  endpoint: "https://storage.yandexcloud.net",
-  forcePathStyle: false,
+  endpoint: "https://abc123.r2.cloudflarestorage.com",
+  forcePathStyle: true,
 };
 
 const minio: StorageConfig = {
@@ -32,9 +32,9 @@ const aws: StorageConfig = {
 };
 
 describe("buildObjectUrl", () => {
-  test("Yandex Cloud uses virtual-hosted style", () => {
-    expect(buildObjectUrl(yandex, "uploads/photo 1.png")).toBe(
-      "https://acme-files.storage.yandexcloud.net/uploads/photo%201.png",
+  test("R2 uses path style on the account endpoint", () => {
+    expect(buildObjectUrl(r2, "uploads/photo 1.png")).toBe(
+      "https://abc123.r2.cloudflarestorage.com/acme-files/uploads/photo%201.png",
     );
   });
 
