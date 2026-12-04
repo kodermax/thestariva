@@ -2,6 +2,7 @@
   "name": "@acme/ui",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/components/index.ts",
     "./hooks": "./src/hooks/index.ts",

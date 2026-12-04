@@ -1,8 +1,9 @@
 import { ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 export function Wordmark() {
   return (
-    <a
+    <Link
       className="inline-flex w-fit items-center gap-2 font-serif text-[1.63rem] leading-none font-bold tracking-[0.075em] whitespace-nowrap max-sm:gap-1.5 max-sm:text-[1.28rem]"
       href="/"
       aria-label="TheStariva home"
@@ -12,7 +13,7 @@ export function Wordmark() {
         className="size-[1.15rem] text-primary max-sm:size-3.5"
       />
       THESTARIVA
-    </a>
+    </Link>
   );
 }
 
@@ -21,7 +22,7 @@ const navigation = [
   ["Cord Calculator", "/#calculator"],
   ["How It Works", "/#how-it-works"],
   ["About", "/#about"],
-];
+] as const;
 
 export function StudioHeader() {
   return (
@@ -33,22 +34,23 @@ export function StudioHeader() {
           className="flex flex-wrap items-center justify-center gap-x-[clamp(0.8rem,2.1vw,1.8rem)] gap-y-1 max-[1000px]:col-span-2 max-[1000px]:row-start-2 max-[350px]:row-start-3"
         >
           {navigation.map(([label, href]) => (
-            <a
+            <Link
               key={href}
               href={href}
               className="text-[0.83rem] font-medium underline-offset-[0.3em] hover:text-primary hover:underline max-sm:text-[0.74rem]"
             >
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a
+          <Link
             className="studio-button studio-button-sm studio-outline max-sm:px-2 max-sm:text-[0.68rem] max-sm:[&_svg]:hidden"
             href="/dashboard"
           >
             Redeem Code
-          </a>
+          </Link>
+          {/* Hands off to the account app, so it stays a plain link. */}
           <a
             className="studio-button studio-button-sm studio-dark max-sm:px-2 max-sm:text-[0.68rem] max-sm:[&_svg]:hidden"
             href="/login"

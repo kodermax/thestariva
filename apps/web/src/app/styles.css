@@ -1,7 +1,12 @@
 @import "tailwindcss";
 @import "@acme/tailwind-config/theme";
 
-@source "../../../../packages/ui/src/**/*.{ts,tsx}";
+/*
+ * Only the kit components this app renders. Scanning the whole kit would ship
+ * styles for data grids, drawers, charts and toasts that no page uses here.
+ * Add a file when another kit component is used.
+ */
+@source "../../../../packages/ui/src/components/{accordion,badge,field,input,label,separator,toggle,toggle-group}.tsx";
 
 @theme inline {
   --color-clay: var(--clay);

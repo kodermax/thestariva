@@ -1,30 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Geist } from "next/font/google";
 import type { ReactNode } from "react";
-import { ORPCReactProvider } from "~/orpc/react";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "~/lib/site";
 
 import "~/app/styles.css";
 
 export const metadata: Metadata = {
-  title: "TheStariva",
-  description:
-    "Step-by-step macramé video tutorials and printable PDF patterns.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  themeColor: "#faf8f5",
 };
 
 const geistSans = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans",
-});
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
 });
 
 const studioSerif = Cormorant_Garamond({
@@ -37,9 +30,9 @@ export default function RootLayout(props: { children: ReactNode }) {
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${studioSerif.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
+        className={`${geistSans.variable} ${studioSerif.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
-        <ORPCReactProvider>{props.children}</ORPCReactProvider>
+        {props.children}
       </body>
     </html>
   );

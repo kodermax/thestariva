@@ -10,7 +10,14 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Link from "next/link";
 import { Suspense } from "react";
+import { SITE_NAME } from "~/lib/site";
+import {
+  organizationNode,
+  structuredData,
+  websiteNode,
+} from "~/lib/structured-data";
 import { StudioHeader, Wordmark } from "./studio-header";
 import {
   CordCalculator,
@@ -25,24 +32,16 @@ const description =
   "Learn modern macramé with step-by-step HD video tutorials and printable PDF patterns in imperial and metric units. Plan your next project with our free cord length calculator.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://thestariva.com"),
   title,
   description,
   alternates: { canonical: "/" },
+  // The image itself comes from app/opengraph-image.tsx.
   openGraph: {
     title,
     description,
     type: "website",
-    siteName: "TheStariva",
+    siteName: SITE_NAME,
     url: "/",
-    images: [
-      {
-        url: "/images/maker-studio.jpg",
-        width: 1400,
-        height: 933,
-        alt: "The maker behind TheStariva in her sunlit studio",
-      },
-    ],
   },
 };
 
@@ -79,9 +78,19 @@ const trustItems = [
   "Secure Checkout via Boosty (Visa, Mastercard, PayPal)",
 ];
 
+const footerLinks = [
+  ["Tutorials", "#tutorials"],
+  ["Cord Calculator", "#calculator"],
+  ["Terms of Service", "/terms"],
+  ["Privacy Policy", "/privacy"],
+] as const;
+
 export default function Page() {
   return (
     <div className="studio">
+      <script type="application/ld+json">
+        {structuredData([organizationNode(), websiteNode()])}
+      </script>
       <a
         className="fixed top-2 left-2 z-20 -translate-y-[150%] bg-background px-4 py-3 focus:translate-y-0"
         href="#main"
@@ -193,9 +202,9 @@ export default function Page() {
                 </li>
               ))}
             </ol>
-            <a className="studio-text-link" href="/dashboard">
+            <Link className="studio-text-link" href="/dashboard">
               Redeem your Studio Access Code <ArrowRight aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </section>
         <section
@@ -248,20 +257,25 @@ export default function Page() {
               aria-label="Footer navigation"
               className="flex flex-wrap gap-x-5 gap-y-3"
             >
-              {[
-                ["Tutorials", "#tutorials"],
-                ["Cord Calculator", "#calculator"],
-                ["Terms of Service", "/terms"],
-                ["Privacy Policy", "/privacy"],
-              ].map(([label, href]) => (
-                <a
-                  key={href}
-                  href={href}
-                  className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
-                >
-                  {label}
-                </a>
-              ))}
+              {footerLinks.map(([label, href]) =>
+                href.startsWith("/") ? (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
+                  >
+                    {label}
+                  </Link>
+                ) : (
+                  <a
+                    key={href}
+                    href={href}
+                    className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
+                  >
+                    {label}
+                  </a>
+                ),
+              )}
               <a
                 href="mailto:hello@thestariva.com"
                 className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"

@@ -2,6 +2,34 @@ import type { NextConfig } from "next";
 
 import "./src/env";
 
+/**
+ * Structural CSP only: prerendered pages depend on Next's inline bootstrap
+ * scripts, so there is no `script-src` here — but framing, plugins and
+ * base/form hijacking are still off the table.
+ */
+const contentSecurityPolicy = [
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
+const securityHeaders = [
+  {
+    source: "/(.*)",
+    headers: [
+      { key: "Content-Security-Policy", value: contentSecurityPolicy },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=()",
+      },
+    ],
+  },
+];
+
 const config: NextConfig = {
   output: "standalone",
   /** Workspace package consumed as TypeScript source (`exports` → src/). */
@@ -13,6 +41,9 @@ const config: NextConfig = {
   /** Cache Components + Partial Prerendering, matching the main app. */
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return securityHeaders;
+  },
 };
 
 export default config;
