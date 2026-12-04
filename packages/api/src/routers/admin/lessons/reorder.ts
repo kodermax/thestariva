@@ -37,15 +37,16 @@ export const reorder = adminProcedure
         .where(eq(Lesson.masterclassId, input.masterclassId))
         .for("update");
 
-      const uniqueIds = new Set(input.lessonIds);
+      const lessonIds = input.lessonIds.map((id) => id.toLowerCase());
+      const uniqueIds = new Set(lessonIds);
       const isExactPermutation =
-        uniqueIds.size === input.lessonIds.length &&
-        current.length === input.lessonIds.length &&
+        uniqueIds.size === lessonIds.length &&
+        current.length === lessonIds.length &&
         current.every((lesson) => uniqueIds.has(lesson.id));
 
       if (!isExactPermutation) throw errors.BAD_REQUEST();
 
-      for (const [index, id] of input.lessonIds.entries()) {
+      for (const [index, id] of lessonIds.entries()) {
         await tx
           .update(Lesson)
           .set({ sortOrder: index })

@@ -341,6 +341,12 @@
     "empty": "Aucune masterclass pour le moment.",
     "lessons": "Leçons",
     "lessonsCount": "{count, plural, one {# leçon} other {# leçons}}",
+    "lessonList": {
+      "moveUp": "Monter la leçon « {title} »",
+      "moveDown": "Descendre la leçon « {title} »",
+      "delete": "Supprimer la leçon « {title} »",
+      "reorderRetry": "La liste des leçons a changé. Elle a été actualisée — réessayez de la réorganiser."
+    },
     "published": "publiée",
     "draft": "brouillon",
     "form": {

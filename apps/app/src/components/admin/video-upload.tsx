@@ -38,6 +38,7 @@ interface UploadSession {
   completing: boolean;
   completed: boolean;
   failed: boolean;
+  controller: AbortController;
 }
 
 class UploadCancelledError extends Error {
@@ -74,7 +75,11 @@ export function VideoUpload({
       if (session.cancelled) throw new UploadCancelledError();
       if (session.failed) throw new Error("Upload already failed");
       try {
-        const res = await fetch(url, { method: "PUT", body });
+        const res = await fetch(url, {
+          method: "PUT",
+          body,
+          signal: session.controller.signal,
+        });
         if (!res.ok) throw new Error(`Part upload failed: HTTP ${res.status}`);
         const etag = res.headers.get("etag")?.replaceAll('"', "");
         if (!etag) {
@@ -98,6 +103,7 @@ export function VideoUpload({
       completing: false,
       completed: false,
       failed: false,
+      controller: new AbortController(),
     };
     activeUploadRef.current = session;
     setPhase({ state: "uploading", progress: 0, fileName: file.name });
@@ -143,8 +149,9 @@ export function VideoUpload({
               setPhase({ state: "uploading", progress, fileName: file.name });
             }
           } catch (error) {
+            if (!session.cancelled) firstError ??= error;
             session.failed = true;
-            firstError ??= error;
+            session.controller.abort();
             return;
           }
         }
@@ -234,7 +241,10 @@ export function VideoUpload({
                 size="sm"
                 onClick={() => {
                   const upload = activeUploadRef.current;
-                  if (upload && !upload.completing) upload.cancelled = true;
+                  if (upload && !upload.completing) {
+                    upload.cancelled = true;
+                    upload.controller.abort();
+                  }
                 }}
               >
                 Отмена

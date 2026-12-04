@@ -9,8 +9,10 @@ import {
   Textarea,
   toast,
 } from "@acme/ui";
+import { isDefinedError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { useRouter } from "~/i18n/navigation";
@@ -72,6 +74,7 @@ export function LessonsManager({
 }) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const t = useTranslations("AdminMasterclasses.lessonList");
   const [newTitle, setNewTitle] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -110,7 +113,14 @@ export function LessonsManager({
   const reorder = useMutation({
     ...orpc.admin.lessons.reorder.mutationOptions(),
     onSuccess: invalidate,
-    onError: (e) => toast.error(e.message),
+    onError: async (e) => {
+      if (isDefinedError(e) && e.code === "BAD_REQUEST") {
+        await invalidate();
+        toast.error(t("reorderRetry"));
+        return;
+      }
+      toast.error(e.message);
+    },
   });
 
   useEffect(() => {
@@ -216,7 +226,7 @@ export function LessonsManager({
                     variant="ghost"
                     size="icon"
                     disabled={index === 0 || reorder.isPending}
-                    aria-label={`Переместить урок вверх: ${lesson.title}`}
+                    aria-label={t("moveUp", { title: lesson.title })}
                     onClick={() => move(index, -1)}
                   >
                     <ChevronUp className="size-4" />
@@ -226,7 +236,7 @@ export function LessonsManager({
                     variant="ghost"
                     size="icon"
                     disabled={index === lessons.length - 1 || reorder.isPending}
-                    aria-label={`Переместить урок вниз: ${lesson.title}`}
+                    aria-label={t("moveDown", { title: lesson.title })}
                     onClick={() => move(index, 1)}
                   >
                     <ChevronDown className="size-4" />
@@ -236,7 +246,7 @@ export function LessonsManager({
                     variant="ghost"
                     size="icon"
                     disabled={deleteLesson.isPending}
-                    aria-label={`Удалить урок: ${lesson.title}`}
+                    aria-label={t("delete", { title: lesson.title })}
                     onClick={() => {
                       if (confirm(`Удалить урок «${lesson.title}»?`)) {
                         deleteLesson.mutate({ id: lesson.id });
@@ -248,10 +258,9 @@ export function LessonsManager({
                 </div>
               </div>
             )}
-            {lesson.videoStatus !== "uploading" &&
-              lesson.videoStatus !== "processing" && (
-                <VideoUpload lessonId={lesson.id} />
-              )}
+            {lesson.videoStatus !== "uploading" && (
+              <VideoUpload lessonId={lesson.id} />
+            )}
           </CardContent>
         </Card>
       ))}

@@ -11,13 +11,13 @@ describe("selectDbDriver", () => {
     ).toBe("node");
   });
 
-  test("auto-detects neon-http for *.neon.tech URLs", () => {
+  test("auto-detects neon-serverless for *.neon.tech URLs", () => {
     expect(
       selectDbDriver(
         "postgres://user:pass@ep-cool-name-123456.eu-central-1.aws.neon.tech/db",
         undefined,
       ),
-    ).toBe("neon-http");
+    ).toBe("neon-serverless");
   });
 
   test("explicit override wins over auto-detection", () => {
@@ -25,8 +25,17 @@ describe("selectDbDriver", () => {
       selectDbDriver("postgres://user:pass@something.neon.tech/db", "node"),
     ).toBe("node");
     expect(
+      selectDbDriver(
+        "postgres://postgres@localhost:5432/acme",
+        "neon-serverless",
+      ),
+    ).toBe("neon-serverless");
+  });
+
+  test("maps the legacy neon-http override to the transactional driver", () => {
+    expect(
       selectDbDriver("postgres://postgres@localhost:5432/acme", "neon-http"),
-    ).toBe("neon-http");
+    ).toBe("neon-serverless");
   });
 
   test("ignores an unknown override value", () => {
