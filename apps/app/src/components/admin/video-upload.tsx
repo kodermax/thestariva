@@ -33,6 +33,19 @@ interface UploadPart {
   etag: string;
 }
 
+interface UploadSession {
+  cancelled: boolean;
+  completing: boolean;
+  completed: boolean;
+  failed: boolean;
+}
+
+class UploadCancelledError extends Error {
+  constructor() {
+    super("cancelled");
+  }
+}
+
 export function VideoUpload({
   lessonId,
   onUploaded,
@@ -41,7 +54,7 @@ export function VideoUpload({
   onUploaded?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>({ state: "idle" });
-  const cancelRef = useRef(false);
+  const activeUploadRef = useRef<UploadSession | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -51,10 +64,15 @@ export function VideoUpload({
   const complete = useMutation(orpc.admin.uploads.complete.mutationOptions());
   const abort = useMutation(orpc.admin.uploads.abort.mutationOptions());
 
-  async function putWithRetry(url: string, body: Blob): Promise<string> {
+  async function putWithRetry(
+    url: string,
+    body: Blob,
+    session: UploadSession,
+  ): Promise<string> {
     let lastError: unknown;
     for (let attempt = 0; attempt < PART_RETRIES; attempt++) {
-      if (cancelRef.current) throw new Error("cancelled");
+      if (session.cancelled) throw new UploadCancelledError();
+      if (session.failed) throw new Error("Upload already failed");
       try {
         const res = await fetch(url, { method: "PUT", body });
         if (!res.ok) throw new Error(`Part upload failed: HTTP ${res.status}`);
@@ -75,70 +93,109 @@ export function VideoUpload({
   }
 
   async function uploadFile(file: File) {
-    cancelRef.current = false;
+    const session: UploadSession = {
+      cancelled: false,
+      completing: false,
+      completed: false,
+      failed: false,
+    };
+    activeUploadRef.current = session;
     setPhase({ state: "uploading", progress: 0, fileName: file.name });
 
-    const { uploadId } = await start.mutateAsync({
-      lessonId,
-      contentType: file.type || "video/mp4",
-      fileSizeBytes: file.size,
-    });
+    const isActive = () => activeUploadRef.current === session;
+    let uploadId: string | null = null;
 
     try {
+      const started = await start.mutateAsync({
+        lessonId,
+        contentType: file.type || "video/mp4",
+        fileSizeBytes: file.size,
+      });
+      const activeUploadId = started.uploadId;
+      uploadId = activeUploadId;
+
       const partCount = Math.ceil(file.size / PART_SIZE);
       const queue = Array.from({ length: partCount }, (_, i) => i + 1);
       const parts: UploadPart[] = [];
       let uploadedBytes = 0;
+      let firstError: unknown;
 
       const worker = async () => {
         for (;;) {
+          if (session.cancelled || session.failed) return;
           const partNumber = queue.shift();
-          if (partNumber === undefined || cancelRef.current) return;
+          if (partNumber === undefined) return;
 
-          const { url } = await signPart.mutateAsync({
-            lessonId,
-            uploadId,
-            partNumber,
-          });
-          const begin = (partNumber - 1) * PART_SIZE;
-          const blob = file.slice(begin, begin + PART_SIZE);
-          const etag = await putWithRetry(url, blob);
+          try {
+            const { url } = await signPart.mutateAsync({
+              lessonId,
+              uploadId: activeUploadId,
+              partNumber,
+            });
+            const begin = (partNumber - 1) * PART_SIZE;
+            const blob = file.slice(begin, begin + PART_SIZE);
+            const etag = await putWithRetry(url, blob, session);
 
-          parts.push({ partNumber, etag });
-          uploadedBytes += blob.size;
-          const progress = Math.round((uploadedBytes / file.size) * 100);
-          setPhase({ state: "uploading", progress, fileName: file.name });
+            parts.push({ partNumber, etag });
+            uploadedBytes += blob.size;
+            const progress = Math.round((uploadedBytes / file.size) * 100);
+            if (isActive() && !session.completing) {
+              setPhase({ state: "uploading", progress, fileName: file.name });
+            }
+          } catch (error) {
+            session.failed = true;
+            firstError ??= error;
+            return;
+          }
         }
       };
 
+      // Workers capture their own errors, so Promise.all waits for every
+      // in-flight part instead of rejecting while other workers still upload.
       await Promise.all(
         Array.from({ length: Math.min(CONCURRENCY, partCount) }, worker),
       );
-      if (cancelRef.current) throw new Error("cancelled");
+      if (session.cancelled) throw new UploadCancelledError();
+      if (firstError) throw firstError;
+      if (parts.length !== partCount) {
+        throw new Error("Part upload finished incomplete");
+      }
 
-      setPhase({ state: "completing" });
+      session.completing = true;
+      if (isActive()) setPhase({ state: "completing" });
       await complete.mutateAsync({
         lessonId,
-        uploadId,
+        uploadId: activeUploadId,
         parts: parts.sort((a, b) => a.partNumber - b.partNumber),
       });
+      session.completed = true;
 
-      toast.success("Видео загружено, транскодирование началось");
-      await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
-      router.refresh();
-      onUploaded?.();
+      if (isActive()) {
+        toast.success("Видео загружено, транскодирование началось");
+        await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
+        router.refresh();
+        onUploaded?.();
+      }
     } catch (error) {
-      if ((error as Error).message === "cancelled") {
-        await abort.mutateAsync({ lessonId, uploadId }).catch(() => {});
-      } else {
+      if (!(error instanceof UploadCancelledError)) {
         toast.error(
           error instanceof Error ? error.message : "Ошибка загрузки видео",
         );
       }
+
+      // All workers have already stopped at this point. Close the incomplete
+      // multipart session and let the server reset the lesson so a retry can
+      // start cleanly. Once complete succeeded there is nothing to abort.
+      if (uploadId && !session.completed) {
+        await abort.mutateAsync({ lessonId, uploadId }).catch(() => {});
+      }
       throw error;
     } finally {
-      setPhase({ state: "idle" });
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (isActive()) {
+        activeUploadRef.current = null;
+        setPhase({ state: "idle" });
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
     }
   }
 
@@ -170,16 +227,19 @@ export function VideoUpload({
               value={phase.state === "completing" ? 100 : phase.progress}
               className="h-2 flex-1"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                cancelRef.current = true;
-              }}
-            >
-              Отмена
-            </Button>
+            {phase.state === "uploading" && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const upload = activeUploadRef.current;
+                  if (upload && !upload.completing) upload.cancelled = true;
+                }}
+              >
+                Отмена
+              </Button>
+            )}
           </div>
           <p className="text-xs text-muted-foreground">
             {phase.state === "completing"

@@ -1,4 +1,11 @@
-import { CreateLessonSchema, eq, Lesson, max } from "@acme/db";
+import {
+  CreateLessonSchema,
+  eq,
+  isForeignKeyViolation,
+  Lesson,
+  Masterclass,
+  max,
+} from "@acme/db";
 
 import { adminProcedure } from "../../../orpc";
 
@@ -8,17 +15,44 @@ import { adminProcedure } from "../../../orpc";
  * @example client.admin.lessons.create({ masterclassId, title: "Урок 1" })
  */
 export const create = adminProcedure
+  .errors({ NOT_FOUND: { message: "Мастер-класс не найден" } })
   .input(CreateLessonSchema)
-  .handler(async ({ context, input }) => {
-    if (input.sortOrder === undefined) {
-      const [row] = await context.db
-        .select({ value: max(Lesson.sortOrder) })
-        .from(Lesson)
-        .where(eq(Lesson.masterclassId, input.masterclassId));
-      input.sortOrder = (row?.value ?? -1) + 1;
-    }
+  .handler(async ({ context, input, errors }) => {
+    try {
+      return await context.db.transaction(async (tx) => {
+        // Serialize concurrent creates for this masterclass on the parent row,
+        // so two requests cannot read the same max(sortOrder) and collide.
+        await tx
+          .select({ id: Masterclass.id })
+          .from(Masterclass)
+          .where(eq(Masterclass.id, input.masterclassId))
+          .for("update");
 
-    const [lesson] = await context.db.insert(Lesson).values(input).returning();
-    if (!lesson) throw new Error("Insert returned no row");
-    return lesson;
+        let sortOrder = input.sortOrder;
+        if (sortOrder === undefined) {
+          const [row] = await tx
+            .select({ value: max(Lesson.sortOrder) })
+            .from(Lesson)
+            .where(eq(Lesson.masterclassId, input.masterclassId));
+          sortOrder = (row?.value ?? -1) + 1;
+        }
+
+        const [lesson] = await tx
+          .insert(Lesson)
+          .values({ ...input, sortOrder })
+          .returning();
+        if (!lesson) throw new Error("Insert returned no row");
+        return lesson;
+      });
+    } catch (error) {
+      if (
+        isForeignKeyViolation(
+          error,
+          "lessons_masterclass_id_masterclasses_id_fk",
+        )
+      ) {
+        throw errors.NOT_FOUND();
+      }
+      throw error;
+    }
   });

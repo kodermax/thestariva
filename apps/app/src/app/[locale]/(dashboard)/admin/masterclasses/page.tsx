@@ -3,6 +3,7 @@ import { paths } from "@acme/config";
 import { Badge, Button, Skeleton } from "@acme/ui";
 import type { Metadata } from "next";
 import { locale as rootLocale } from "next/root-params";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { SiteHeader } from "~/components/layout";
@@ -13,15 +14,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminMasterclassesPage() {
+export default async function AdminMasterclassesPage() {
+  const t = await getTranslations("AdminMasterclasses");
+
   return (
     <>
-      <SiteHeader title="Мастер-классы" />
+      <SiteHeader title={t("title")} />
       <div className="flex flex-1 flex-col gap-4 p-4 lg:px-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Мастер-классы</h1>
+          <h1 className="text-xl font-semibold">{t("title")}</h1>
           <Button render={<Link href={paths.admin.masterclassNew} />}>
-            Новый мастер-класс
+            {t("newMasterclass")}
           </Button>
         </div>
         <Suspense fallback={<Skeleton className="h-40 w-full" />}>
@@ -38,12 +41,11 @@ async function MasterclassList() {
     return redirect({ href: paths.dashboard.root, locale: await rootLocale() });
   }
 
+  const t = await getTranslations("AdminMasterclasses");
   const masterclasses = await api.admin.masterclasses.list();
 
   if (masterclasses.length === 0) {
-    return (
-      <p className="text-muted-foreground">Пока нет ни одного мастер-класса.</p>
-    );
+    return <p className="text-muted-foreground">{t("empty")}</p>;
   }
 
   return (
@@ -57,11 +59,11 @@ async function MasterclassList() {
           <div className="min-w-0">
             <div className="font-medium">{mc.title}</div>
             <div className="text-muted-foreground text-sm">
-              /{mc.slug} · уроков: {mc.lessonsCount}
+              /{mc.slug} · {t("lessonsCount", { count: mc.lessonsCount })}
             </div>
           </div>
           <Badge variant={mc.status === "published" ? "default" : "secondary"}>
-            {mc.status === "published" ? "опубликован" : "черновик"}
+            {mc.status === "published" ? t("published") : t("draft")}
           </Badge>
         </Link>
       ))}

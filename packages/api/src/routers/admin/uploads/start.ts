@@ -1,5 +1,11 @@
+import { randomUUID } from "node:crypto";
+
 import { eq, Lesson } from "@acme/db";
-import { createMultipartUpload } from "@acme/storage";
+import {
+  abortMultipartUpload,
+  createMultipartUpload,
+  isNoSuchUploadError,
+} from "@acme/storage";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";
@@ -17,6 +23,7 @@ export const start = adminProcedure
   .errors({
     NOT_FOUND: { message: "Урок не найден" },
     BAD_REQUEST: { message: "Неподдерживаемый тип файла" },
+    CONFLICT: { message: "Дождитесь окончания обработки текущего видео" },
   })
   .input(
     z.object({
@@ -30,25 +37,72 @@ export const start = adminProcedure
       throw errors.BAD_REQUEST();
     }
 
-    const lesson = await context.db.query.Lesson.findFirst({
-      where: eq(Lesson.id, input.lessonId),
-    });
-    if (!lesson) throw errors.NOT_FOUND();
+    let createdUploadId: string | undefined;
+    let createdUploadKey: string | undefined;
+    const videoVersion = randomUUID();
 
-    // Stable key: re-uploading replaces the previous source object.
-    const key = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/source`;
-    const { uploadId } = await createMultipartUpload(key, input.contentType);
+    try {
+      const key = await context.db.transaction(async (tx) => {
+        const [lesson] = await tx
+          .select()
+          .from(Lesson)
+          .where(eq(Lesson.id, input.lessonId))
+          .for("update");
+        if (!lesson) throw errors.NOT_FOUND();
+        if (lesson.videoStatus === "processing") throw errors.CONFLICT();
 
-    await context.db
-      .update(Lesson)
-      .set({
-        videoStatus: "uploading",
-        videoSourceKey: key,
-        fileSizeBytes: input.fileSizeBytes,
-        // A new upload invalidates the previous transcode.
-        hlsKey: null,
-      })
-      .where(eq(Lesson.id, lesson.id));
+        // Versioned key: an old upload/transcode can never overwrite or
+        // delete the source object of its replacement.
+        const key = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/source/${videoVersion}`;
 
-    return { key, uploadId };
+        if (
+          lesson.videoStatus === "uploading" &&
+          lesson.videoSourceKey &&
+          lesson.videoUploadId
+        ) {
+          try {
+            await abortMultipartUpload(
+              lesson.videoSourceKey,
+              lesson.videoUploadId,
+            );
+          } catch (error) {
+            if (!isNoSuchUploadError(error)) throw error;
+          }
+        }
+
+        const { uploadId } = await createMultipartUpload(
+          key,
+          input.contentType,
+        );
+        createdUploadId = uploadId;
+        createdUploadKey = key;
+
+        await tx
+          .update(Lesson)
+          .set({
+            videoStatus: "uploading",
+            videoSourceKey: key,
+            videoUploadId: uploadId,
+            videoVersion,
+            fileSizeBytes: input.fileSizeBytes,
+            // A new upload invalidates the previous transcode.
+            hlsKey: null,
+          })
+          .where(eq(Lesson.id, lesson.id));
+
+        return key;
+      });
+
+      if (!createdUploadId) throw new Error("Multipart upload was not created");
+      return { key, uploadId: createdUploadId };
+    } catch (error) {
+      // If the transaction failed after the multipart session was created,
+      // the database does not reference it — close it before rethrowing.
+      if (createdUploadId && createdUploadKey) {
+        await abortMultipartUpload(createdUploadKey, createdUploadId).catch(
+          () => {},
+        );
+      }
+      throw error;
+    }
   });

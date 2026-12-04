@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "TheStariva — Modern Macramé Video Tutorials & Patterns",
     "description": "Learn modern macramé with step-by-step HD video masterclasses and printable PDF patterns. Lifetime access, measurements in inches and millimeters.",
-    "keywords": "macramé tutorials, macrame video lessons, macramé patterns, learn macramé, macramé wall hanging, diy macramé, macramé for beginners, macramé cord calculator",
+    "keywords": "macramé tutorials, macrame video lessons, macramé patterns, learn macramé, macramé wall hanging, diy macramé, macramé for beginners",
     "loginTitle": "Sign in",
     "loginDescription": "Sign in to your TheStariva studio account",
     "signupTitle": "Sign up",
@@ -332,6 +332,31 @@
       "changing": "Changing password…",
       "changed": "Password changed successfully",
       "changeFailed": "Could not change the password"
+    }
+  },
+  "AdminMasterclasses": {
+    "title": "Masterclasses",
+    "masterclass": "Masterclass",
+    "newMasterclass": "New masterclass",
+    "empty": "No masterclasses yet.",
+    "lessons": "Lessons",
+    "lessonsCount": "{count, plural, one {# lesson} other {# lessons}}",
+    "published": "published",
+    "draft": "draft",
+    "form": {
+      "created": "Masterclass created",
+      "saved": "Saved",
+      "slugLabel": "Slug (URL)",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description",
+      "publishedLabel": "Published",
+      "save": "Save",
+      "create": "Create"
+    },
+    "delete": {
+      "success": "Masterclass deleted",
+      "confirm": "Delete masterclass “{title}” together with all its lessons? This action cannot be undone.",
+      "button": "Delete masterclass"
     }
   }
 }

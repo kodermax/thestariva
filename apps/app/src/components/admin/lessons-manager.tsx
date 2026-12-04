@@ -11,7 +11,7 @@ import {
 } from "@acme/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useRouter } from "~/i18n/navigation";
 import { orpc } from "~/orpc/react";
@@ -77,11 +77,11 @@ export function LessonsManager({
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
 
-  const invalidate = async () => {
+  const invalidate = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
     // Lesson data is server-rendered into this page — refresh the RSC payload.
     router.refresh();
-  };
+  }, [queryClient, router]);
 
   const create = useMutation({
     ...orpc.admin.lessons.create.mutationOptions(),
@@ -113,11 +113,26 @@ export function LessonsManager({
     onError: (e) => toast.error(e.message),
   });
 
+  useEffect(() => {
+    if (!lessons.some((lesson) => lesson.videoStatus === "processing")) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      void invalidate();
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [lessons, invalidate]);
+
   function move(index: number, direction: -1 | 1) {
     const ids = lessons.map((l) => l.id);
     const target = index + direction;
     if (target < 0 || target >= ids.length) return;
-    [ids[index], ids[target]] = [ids[target]!, ids[index]!];
+    const current = ids[index];
+    const targetId = ids[target];
+    if (!current || !targetId) return;
+    ids[index] = targetId;
+    ids[target] = current;
     reorder.mutate({ masterclassId, lessonIds: ids });
   }
 
@@ -201,6 +216,7 @@ export function LessonsManager({
                     variant="ghost"
                     size="icon"
                     disabled={index === 0 || reorder.isPending}
+                    aria-label={`Переместить урок вверх: ${lesson.title}`}
                     onClick={() => move(index, -1)}
                   >
                     <ChevronUp className="size-4" />
@@ -210,6 +226,7 @@ export function LessonsManager({
                     variant="ghost"
                     size="icon"
                     disabled={index === lessons.length - 1 || reorder.isPending}
+                    aria-label={`Переместить урок вниз: ${lesson.title}`}
                     onClick={() => move(index, 1)}
                   >
                     <ChevronDown className="size-4" />
@@ -219,6 +236,7 @@ export function LessonsManager({
                     variant="ghost"
                     size="icon"
                     disabled={deleteLesson.isPending}
+                    aria-label={`Удалить урок: ${lesson.title}`}
                     onClick={() => {
                       if (confirm(`Удалить урок «${lesson.title}»?`)) {
                         deleteLesson.mutate({ id: lesson.id });

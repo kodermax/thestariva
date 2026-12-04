@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "TheStariva — Tutoriels macramé en vidéo & patrons PDF",
     "description": "Apprenez le macramé moderne avec des masterclass vidéo HD pas à pas et des patrons PDF imprimables. Accès à vie, mesures en pouces et millimètres.",
-    "keywords": "tutoriels macramé, cours vidéo macramé, patrons macramé, apprendre le macramé, tenture murale macramé, macramé débutant, calculateur de corde macramé",
+    "keywords": "tutoriels macramé, cours vidéo macramé, patrons macramé, apprendre le macramé, tenture murale macramé, macramé débutant",
     "loginTitle": "Connexion",
     "loginDescription": "Connectez-vous à votre compte studio TheStariva",
     "signupTitle": "Inscription",
@@ -332,6 +332,31 @@
       "changing": "Modification du mot de passe…",
       "changed": "Mot de passe modifié avec succès",
       "changeFailed": "Impossible de modifier le mot de passe"
+    }
+  },
+  "AdminMasterclasses": {
+    "title": "Masterclasses",
+    "masterclass": "Masterclass",
+    "newMasterclass": "Nouvelle masterclass",
+    "empty": "Aucune masterclass pour le moment.",
+    "lessons": "Leçons",
+    "lessonsCount": "{count, plural, one {# leçon} other {# leçons}}",
+    "published": "publiée",
+    "draft": "brouillon",
+    "form": {
+      "created": "Masterclass créée",
+      "saved": "Enregistré",
+      "slugLabel": "Slug (URL)",
+      "titleLabel": "Titre",
+      "descriptionLabel": "Description",
+      "publishedLabel": "Publiée",
+      "save": "Enregistrer",
+      "create": "Créer"
+    },
+    "delete": {
+      "success": "Masterclass supprimée",
+      "confirm": "Supprimer la masterclass « {title} » avec toutes ses leçons ? Cette action est irréversible.",
+      "button": "Supprimer la masterclass"
     }
   }
 }

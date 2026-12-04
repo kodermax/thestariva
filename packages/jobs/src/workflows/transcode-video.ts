@@ -20,8 +20,10 @@ export const transcodeVideoTask = hatchet.task({
   executionTimeout: "6h",
   fn: async (rawInput, ctx) => {
     const input = rawInput as unknown as TranscodeVideoInput;
-    await transcodeLessonVideo(input.lessonId, (msg, extra) =>
-      ctx.logger.info(msg, extra),
+    await transcodeLessonVideo(
+      input.lessonId,
+      input.videoVersion,
+      (msg, extra) => ctx.logger.info(msg, extra),
     );
     return { lessonId: input.lessonId };
   },
