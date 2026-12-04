@@ -341,6 +341,12 @@
     "empty": "Aún no hay clases magistrales.",
     "lessons": "Lecciones",
     "lessonsCount": "{count, plural, one {# lección} other {# lecciones}}",
+    "lessonList": {
+      "moveUp": "Subir la lección «{title}»",
+      "moveDown": "Bajar la lección «{title}»",
+      "delete": "Eliminar la lección «{title}»",
+      "reorderRetry": "La lista de lecciones cambió. Se actualizó; intenta reordenar de nuevo."
+    },
     "published": "publicada",
     "draft": "borrador",
     "form": {

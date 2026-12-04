@@ -341,6 +341,12 @@
     "empty": "No masterclasses yet.",
     "lessons": "Lessons",
     "lessonsCount": "{count, plural, one {# lesson} other {# lessons}}",
+    "lessonList": {
+      "moveUp": "Move lesson “{title}” up",
+      "moveDown": "Move lesson “{title}” down",
+      "delete": "Delete lesson “{title}”",
+      "reorderRetry": "The lesson list changed. It has been refreshed — try reordering again."
+    },
     "published": "published",
     "draft": "draft",
     "form": {

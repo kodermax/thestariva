@@ -163,7 +163,7 @@ bun install
 ### Setup
 
 > [!NOTE]
-> The database driver is selected automatically: a `*.neon.tech` URL uses the Neon HTTP driver, anything else (local Docker Postgres, Supabase, self-hosted) uses `node-postgres`. Override with `DB_DRIVER=node|neon-http`. A local Postgres, MinIO (S3) and inbucket (email) are provided via `docker-compose.yml`.
+> The database driver is selected automatically: a `*.neon.tech` URL uses the transactional Neon WebSocket driver, anything else (local Docker Postgres, Supabase, self-hosted) uses `node-postgres`. Override with `DB_DRIVER=node|neon-serverless` (`neon-http` is accepted as a legacy alias). A local Postgres, MinIO (S3) and inbucket (email) are provided via `docker-compose.yml`.
 
 **Step 1: Install dependencies & configure environment**
 
@@ -325,7 +325,7 @@ This project is optimized for **zero-config deployment** on Vercel.
 ```bash
 # Database
 POSTGRES_URL=postgresql://user:pass@host/db
-# Optional: force a driver ("node" or "neon-http"); auto-detected otherwise
+# Optional: force a driver ("node" or "neon-serverless"); auto-detected otherwise
 # DB_DRIVER=
 
 # Authentication

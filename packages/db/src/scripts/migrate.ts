@@ -21,7 +21,7 @@ import * as schema from "../schema";
  * Replaces `drizzle-kit migrate`, which hides the database error behind a
  * spinner and exit code 1. Follows the app's driver choice (`selectDbDriver`):
  * - Neon: WebSocket pool over 443 — works where outbound 5432 is blocked
- *   (the app's neon-http driver would, but it can't run a transaction);
+ *   and supports the interactive transactions migrations need;
  * - everything else: node-postgres over TCP, on the direct port.
  * Both migrators apply pending migrations in a single transaction.
  *
@@ -48,7 +48,7 @@ function connect(url: string) {
   const connectionTimeoutMillis = 15_000;
   const options = { schema, casing: "snake_case" } as const;
 
-  if (selectDbDriver(url) === "neon-http") {
+  if (selectDbDriver(url) === "neon-serverless") {
     neonConfig.webSocketConstructor = ws;
     const pool = new NeonPool({
       connectionString: url,

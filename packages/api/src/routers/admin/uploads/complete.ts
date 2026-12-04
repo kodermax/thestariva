@@ -1,3 +1,4 @@
+import { logger } from "@acme/config";
 import { and, eq, Lesson } from "@acme/db";
 import { dispatchVideoTranscode } from "@acme/jobs";
 import { completeMultipartUpload } from "@acme/storage";
@@ -77,10 +78,35 @@ export const complete = adminProcedure
       throw new Error("Completed upload has no video version");
     }
 
-    await dispatchVideoTranscode({
-      lessonId: updated.id,
-      videoVersion: updated.videoVersion,
-    });
+    const lessonId = updated.id;
+    const videoVersion = updated.videoVersion;
+
+    try {
+      await dispatchVideoTranscode({ lessonId, videoVersion });
+    } catch (error) {
+      logger.error("admin.uploads.transcode_dispatch_failed", error, {
+        lessonId,
+        videoVersion,
+      });
+      await context.db
+        .update(Lesson)
+        .set({ videoStatus: "failed" })
+        .where(
+          and(
+            eq(Lesson.id, lessonId),
+            eq(Lesson.videoVersion, videoVersion),
+            eq(Lesson.videoStatus, "processing"),
+          ),
+        )
+        .catch((updateError) =>
+          logger.error(
+            "admin.uploads.transcode_failure_update_failed",
+            updateError,
+            { lessonId, videoVersion },
+          ),
+        );
+      throw error;
+    }
 
     return updated;
   });

@@ -5,7 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { logger } from "@acme/config";
-import { and, db, eq, Lesson } from "@acme/db";
+import { and, db, eq, Lesson, ne } from "@acme/db";
 import {
   deleteObject,
   downloadObjectToFile,
@@ -198,6 +198,49 @@ async function uploadHlsDirectory(
 }
 
 /**
+ * Best-effort removal of the versioned objects this run may have created.
+ * Keys include the run's videoVersion, so they cannot belong to the
+ * replacement version of the lesson. Returns whether the source was removed.
+ */
+async function deleteRunArtifacts(
+  sourceKey: string,
+  hlsDir: string,
+  keyPrefix: string,
+  context: { lessonId: string; videoVersion: string },
+  includeSource: boolean,
+): Promise<boolean> {
+  const deleteKey = async (key: string) => {
+    try {
+      await deleteObject(key);
+      return true;
+    } catch (error) {
+      logger.error("jobs.transcode_artifact_cleanup_failed", error, {
+        ...context,
+        key,
+      });
+      return false;
+    }
+  };
+
+  const sourceDeleted = includeSource ? await deleteKey(sourceKey) : false;
+  const entries = await readdir(hlsDir, { withFileTypes: true }).catch(
+    (error) => {
+      logger.error("jobs.transcode_artifact_list_failed", error, {
+        ...context,
+        keyPrefix,
+      });
+      return [];
+    },
+  );
+  await Promise.all(
+    entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => deleteKey(`${keyPrefix}/${entry.name}`)),
+  );
+  return sourceDeleted;
+}
+
+/**
  * The actual pipeline, separated from the Hatchet wrapper so the inline
  * fallback (`@acme/jobs` without a token) can run the same code.
  */
@@ -206,11 +249,17 @@ export async function transcodeLessonVideo(
   videoVersion: string,
   log: (msg: string, extra?: object) => void = (msg, extra) =>
     logger.info("jobs.transcode", { message: msg, ...extra }),
+  options: { terminal?: boolean } = {},
 ): Promise<void> {
+  const terminal = options.terminal ?? true;
   const lesson = await db.query.Lesson.findFirst({
     where: eq(Lesson.id, lessonId),
   });
 
+  if (lesson?.videoVersion === videoVersion && lesson.videoStatus === "ready") {
+    log("lesson video is already ready", { lessonId, videoVersion });
+    return;
+  }
   if (!lesson?.videoSourceKey || lesson.videoVersion !== videoVersion) {
     log("lesson missing, has no source video, or was superseded", {
       lessonId,
@@ -224,14 +273,30 @@ export async function transcodeLessonVideo(
   const sourcePath = path.join(workDir, "source-video");
   const hlsDir = path.join(workDir, "hls");
   const keyPrefix = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}`;
+  let readyPublished = false;
 
   const fail = async (error: unknown) => {
     logger.error("jobs.transcode_failed", error, { lessonId, videoVersion });
+    if (readyPublished) return;
+    const sourceDeleted = await deleteRunArtifacts(
+      sourceKey,
+      hlsDir,
+      keyPrefix,
+      { lessonId, videoVersion },
+      terminal,
+    );
     await db
       .update(Lesson)
-      .set({ videoStatus: "failed" })
+      .set({
+        videoStatus: "failed",
+        ...(sourceDeleted ? { videoSourceKey: null, videoUploadId: null } : {}),
+      })
       .where(
-        and(eq(Lesson.id, lessonId), eq(Lesson.videoVersion, videoVersion)),
+        and(
+          eq(Lesson.id, lessonId),
+          eq(Lesson.videoVersion, videoVersion),
+          ne(Lesson.videoStatus, "ready"),
+        ),
       );
   };
 
@@ -276,8 +341,16 @@ export async function transcodeLessonVideo(
         lessonId,
         videoVersion,
       });
+      await deleteRunArtifacts(
+        sourceKey,
+        hlsDir,
+        keyPrefix,
+        { lessonId, videoVersion },
+        true,
+      );
       return;
     }
+    readyPublished = true;
     log("lesson ready", { lessonId, videoVersion });
 
     // The lesson is already watchable at this point. Source cleanup is

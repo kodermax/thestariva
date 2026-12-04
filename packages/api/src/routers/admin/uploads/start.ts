@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 
+import { logger } from "@acme/config";
 import { eq, Lesson } from "@acme/db";
 import {
   abortMultipartUpload,
   createMultipartUpload,
+  deleteObject,
   isNoSuchUploadError,
 } from "@acme/storage";
 import { z } from "zod";
@@ -23,7 +25,6 @@ export const start = adminProcedure
   .errors({
     NOT_FOUND: { message: "Урок не найден" },
     BAD_REQUEST: { message: "Неподдерживаемый тип файла" },
-    CONFLICT: { message: "Дождитесь окончания обработки текущего видео" },
   })
   .input(
     z.object({
@@ -39,6 +40,9 @@ export const start = adminProcedure
 
     let createdUploadId: string | undefined;
     let createdUploadKey: string | undefined;
+    let replacedSourceKey: string | null = null;
+    let replacedUploadId: string | null = null;
+    let replacedWasUploading = false;
     const videoVersion = randomUUID();
 
     try {
@@ -49,26 +53,14 @@ export const start = adminProcedure
           .where(eq(Lesson.id, input.lessonId))
           .for("update");
         if (!lesson) throw errors.NOT_FOUND();
-        if (lesson.videoStatus === "processing") throw errors.CONFLICT();
+
+        replacedSourceKey = lesson.videoSourceKey;
+        replacedUploadId = lesson.videoUploadId;
+        replacedWasUploading = lesson.videoStatus === "uploading";
 
         // Versioned key: an old upload/transcode can never overwrite or
         // delete the source object of its replacement.
         const key = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/source/${videoVersion}`;
-
-        if (
-          lesson.videoStatus === "uploading" &&
-          lesson.videoSourceKey &&
-          lesson.videoUploadId
-        ) {
-          try {
-            await abortMultipartUpload(
-              lesson.videoSourceKey,
-              lesson.videoUploadId,
-            );
-          } catch (error) {
-            if (!isNoSuchUploadError(error)) throw error;
-          }
-        }
 
         const { uploadId } = await createMultipartUpload(
           key,
@@ -92,6 +84,37 @@ export const start = adminProcedure
 
         return key;
       });
+
+      // The replacement is committed at this point. Cleaning up the previous
+      // multipart session and source object is best-effort: a storage failure
+      // here must not roll back or fail the new upload.
+      if (replacedSourceKey) {
+        if (replacedWasUploading && replacedUploadId) {
+          try {
+            await abortMultipartUpload(replacedSourceKey, replacedUploadId);
+          } catch (error) {
+            if (!isNoSuchUploadError(error)) {
+              logger.error(
+                "admin.uploads.previous_upload_abort_failed",
+                error,
+                {
+                  lessonId: input.lessonId,
+                  key: replacedSourceKey,
+                },
+              );
+            }
+          }
+        }
+
+        try {
+          await deleteObject(replacedSourceKey);
+        } catch (error) {
+          logger.error("admin.uploads.previous_source_delete_failed", error, {
+            lessonId: input.lessonId,
+            key: replacedSourceKey,
+          });
+        }
+      }
 
       if (!createdUploadId) throw new Error("Multipart upload was not created");
       return { key, uploadId: createdUploadId };

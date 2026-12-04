@@ -19,11 +19,17 @@ export const transcodeVideoTask = hatchet.task({
   retries: 1,
   executionTimeout: "6h",
   fn: async (rawInput, ctx) => {
-    const input = rawInput as unknown as TranscodeVideoInput;
+    const input = rawInput as unknown as Partial<TranscodeVideoInput>;
+    if (!input.lessonId || !input.videoVersion) {
+      throw new Error(
+        "Invalid transcode-video input: lessonId and videoVersion are required",
+      );
+    }
     await transcodeLessonVideo(
       input.lessonId,
       input.videoVersion,
       (msg, extra) => ctx.logger.info(msg, extra),
+      { terminal: ctx.retryCount() >= 1 },
     );
     return { lessonId: input.lessonId };
   },

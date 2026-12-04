@@ -44,7 +44,10 @@ describe("admin.lessons", () => {
 
     const reordered = await call(
       lessons.reorder,
-      { masterclassId: mc.id, lessonIds: [third.id, first.id, second.id] },
+      {
+        masterclassId: mc.id,
+        lessonIds: [third.id.toUpperCase(), first.id, second.id],
+      },
       { context },
     );
 
