@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { BrandMark, CLAY } from "~/lib/brand";
+import { BrandMark, INK, LIME } from "~/lib/brand";
 
 export const contentType = "image/png";
 
@@ -29,14 +29,14 @@ export default async function Icon({ id }: { id: Promise<string> }) {
     <div
       style={{
         alignItems: "center",
-        background: CLAY,
+        background: INK,
         display: "flex",
         height: "100%",
         justifyContent: "center",
         width: "100%",
       }}
     >
-      <BrandMark size={size.width * 0.62} />
+      <BrandMark size={size.width * 0.76} color={LIME} />
     </div>,
     { width: size.width, height: size.height },
   );

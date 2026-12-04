@@ -1,18 +1,23 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+"use client";
+
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
+import { BrandMark } from "~/lib/brand";
+import { SITE_NAME } from "~/lib/site";
 
 export function Wordmark() {
   return (
     <Link
-      className="inline-flex w-fit items-center gap-2 font-serif text-[1.63rem] leading-none font-bold tracking-[0.075em] whitespace-nowrap max-sm:gap-1.5 max-sm:text-[1.28rem]"
+      className="studio-wordmark"
       href="/"
-      aria-label="TheStariva home"
+      aria-label={`${SITE_NAME} home`}
+      transitionTypes={["studio-nav"]}
     >
-      <Sparkles
-        aria-hidden="true"
-        className="size-[1.15rem] text-primary max-sm:size-3.5"
-      />
-      THESTARIVA
+      <span className="studio-wordmark-icon">
+        <BrandMark size={24} />
+      </span>
+      {SITE_NAME}
     </Link>
   );
 }
@@ -23,40 +28,90 @@ const navigation = [
   ["About", "/#about"],
 ] as const;
 
-export function StudioHeader() {
+function StudioNavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return navigation.map(([label, href]) => (
+    <Link
+      key={href}
+      href={href}
+      onClick={onNavigate}
+      transitionTypes={["studio-nav"]}
+    >
+      {label}
+    </Link>
+  ));
+}
+
+function StudioAccountLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <header className="sticky top-0 z-10 border-b bg-background">
-      <div className="studio-shell flex min-h-[4.65rem] items-center justify-between gap-x-4 gap-y-2 max-[1000px]:grid max-[1000px]:grid-cols-[1fr_auto] max-[1000px]:py-2.5 max-[350px]:grid-cols-1 max-[350px]:justify-items-center">
+    <>
+      <Link
+        className="studio-button studio-button-sm studio-outline"
+        href="/dashboard"
+        transitionTypes={["studio-nav"]}
+        onClick={onNavigate}
+      >
+        Redeem Code
+      </Link>
+      {/* Hands off to the account app, so it stays a plain link. */}
+      <a
+        className="studio-button studio-button-sm studio-dark"
+        href="/login"
+        onClick={onNavigate}
+      >
+        Studio Login <ArrowUpRight aria-hidden="true" />
+      </a>
+    </>
+  );
+}
+
+export function StudioHeader() {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+
+  function closeMenu() {
+    if (menu.current?.open) {
+      menu.current.open = false;
+      summary.current?.focus({ preventScroll: true });
+    }
+  }
+
+  return (
+    <header className="studio-header">
+      <div className="studio-shell studio-header-inner">
         <Wordmark />
-        <nav
-          aria-label="Main navigation"
-          className="flex flex-wrap items-center justify-center gap-x-[clamp(0.8rem,2.1vw,1.8rem)] gap-y-1 max-[1000px]:col-span-2 max-[1000px]:row-start-2 max-[350px]:row-start-3"
-        >
-          {navigation.map(([label, href]) => (
-            <Link
-              key={href}
-              href={href}
-              className="text-[0.83rem] font-medium underline-offset-[0.3em] hover:text-primary hover:underline max-sm:text-[0.74rem]"
-            >
-              {label}
-            </Link>
-          ))}
+        <nav aria-label="Main navigation" className="studio-header-nav">
+          <StudioNavLinks />
         </nav>
-        <div className="flex items-center gap-2">
-          <Link
-            className="studio-button studio-button-sm studio-outline max-sm:px-2 max-sm:text-[0.68rem] max-sm:[&_svg]:hidden"
-            href="/dashboard"
-          >
-            Redeem Code
-          </Link>
-          {/* Hands off to the account app, so it stays a plain link. */}
-          <a
-            className="studio-button studio-button-sm studio-dark max-sm:px-2 max-sm:text-[0.68rem] max-sm:[&_svg]:hidden"
-            href="/login"
-          >
-            Studio Login <ArrowRight aria-hidden="true" />
-          </a>
+        <div className="studio-header-actions">
+          <StudioAccountLinks />
         </div>
+        <details
+          ref={menu}
+          className="studio-mobile-menu"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && menu.current?.open) {
+              event.preventDefault();
+              closeMenu();
+            }
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              event.currentTarget.open = false;
+            }
+          }}
+        >
+          <summary ref={summary}>
+            Menu <Menu aria-hidden="true" /> <X aria-hidden="true" />
+          </summary>
+          <div className="studio-mobile-panel">
+            <nav aria-label="Main navigation">
+              <StudioNavLinks onNavigate={closeMenu} />
+            </nav>
+            <div className="studio-mobile-account">
+              <StudioAccountLinks onNavigate={closeMenu} />
+            </div>
+          </div>
+        </details>
       </div>
     </header>
   );
