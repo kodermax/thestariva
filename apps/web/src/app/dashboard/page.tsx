@@ -3,6 +3,7 @@ import { StudioDestination } from "../studio-destination";
 
 export const metadata: Metadata = {
   title: "Redeem Your Studio Access Code | TheStariva",
+  robots: { index: false, follow: false },
 };
 
 export default function RedeemPage() {

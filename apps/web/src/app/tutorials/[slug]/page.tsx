@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "~/lib/site";
+import {
+  breadcrumbNode,
+  organizationNode,
+  productNode,
+  structuredData,
+} from "~/lib/structured-data";
 import { StudioDestination } from "../../studio-destination";
 import { StudioImage } from "../../studio-home";
 import { tutorials } from "../../studio-tutorials";
@@ -20,16 +28,38 @@ export async function generateMetadata({
 }: TutorialProps): Promise<Metadata> {
   const tutorial = await getTutorial(params);
   return {
-    title: `${tutorial.title} | TheStariva`,
+    title: `${tutorial.title} | ${SITE_NAME}`,
     description: tutorial.description,
+    alternates: { canonical: `/tutorials/${tutorial.slug}` },
   };
 }
 
 export default async function TutorialPage({ params }: TutorialProps) {
   const tutorial = await getTutorial(params);
+  const url = `${SITE_URL}/tutorials/${tutorial.slug}`;
 
   return (
     <StudioDestination backToTutorials>
+      <script type="application/ld+json">
+        {structuredData([
+          organizationNode(),
+          productNode({
+            name: tutorial.title,
+            description: tutorial.description,
+            image: `${SITE_URL}/images/${tutorial.slug}.webp`,
+            price: tutorial.price,
+            url,
+          }),
+          breadcrumbNode([
+            { name: "Home", item: SITE_URL },
+            {
+              name: "Popular Video Masterclasses",
+              item: `${SITE_URL}/#tutorials`,
+            },
+            { name: tutorial.title },
+          ]),
+        ])}
+      </script>
       <article className="grid items-start gap-8 md:grid-cols-2 lg:gap-16">
         <div className="relative isolate aspect-[4/5] overflow-hidden rounded-xl bg-muted">
           <StudioImage
@@ -73,14 +103,14 @@ export default async function TutorialPage({ params }: TutorialProps) {
             </p>
             <a
               className="studio-button studio-primary"
-              href={`mailto:hello@thestariva.com?subject=${encodeURIComponent(tutorial.title)}`}
+              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`}
             >
               Ask about this masterclass
             </a>
           </div>
-          <a className="studio-text-link" href="/dashboard">
+          <Link className="studio-text-link" href="/dashboard">
             Already have an access code?
-          </a>
+          </Link>
         </div>
       </article>
     </StudioDestination>
