@@ -1,0 +1,148 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ImageResponse } from "next/og";
+import { CLAY, CREAM, INK, MUTED } from "~/lib/brand";
+import { SITE_NAME } from "~/lib/site";
+import { tutorials } from "../../studio-tutorials";
+
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+
+export async function generateImageMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return tutorials
+    .filter((tutorial) => tutorial.slug === slug)
+    .map((tutorial) => ({
+      id: tutorial.slug,
+      alt: `${tutorial.title} | ${SITE_NAME}`,
+      size,
+    }));
+}
+
+/**
+ * satori cannot decode WebP, so cover photos for these cards live as JPEG in
+ * public/images/og; a tutorial without one gets a text-only card. Reading them
+ * is disk IO, which Cache Components only allow inside `use cache`, and only
+ * serializable values may leave that scope.
+ */
+async function renderCard(slug: string): Promise<ArrayBuffer | null> {
+  "use cache";
+  const tutorial = tutorials.find((candidate) => candidate.slug === slug);
+  if (!tutorial) return null;
+
+  const cover = await readFile(
+    join(process.cwd(), "public", "images", "og", `${tutorial.slug}.jpg`),
+  ).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  // A data URL is the only image source both React's types and satori accept.
+  const photo = cover
+    ? `data:image/jpeg;base64,${cover.toString("base64")}`
+    : null;
+
+  // satori lays out real elements only, so this is a flex column, not a fragment.
+  const details = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 28,
+        width: "100%",
+      }}
+    >
+      <div
+        style={{
+          color: CLAY,
+          display: "flex",
+          fontSize: 28,
+          letterSpacing: 6,
+        }}
+      >
+        {SITE_NAME.toUpperCase()}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          fontSize: 68,
+          fontWeight: 600,
+          letterSpacing: -2,
+          lineHeight: 1.08,
+        }}
+      >
+        {tutorial.title}
+      </div>
+      <div style={{ color: MUTED, display: "flex", fontSize: 30 }}>
+        {tutorial.level} · {tutorial.lessons} lessons + PDF ·{" "}
+        {tutorial.duration}
+      </div>
+      <div style={{ color: CLAY, display: "flex", fontSize: 48 }}>
+        ${tutorial.price} USD
+      </div>
+    </div>
+  );
+
+  const image = new ImageResponse(
+    <div
+      style={{
+        background: CREAM,
+        color: INK,
+        display: "flex",
+        height: "100%",
+        width: "100%",
+      }}
+    >
+      {photo ? (
+        [
+          /* biome-ignore lint/performance/noImgElement: satori needs raw image bytes, not next/image */
+          <img
+            key="photo"
+            src={photo}
+            width={630}
+            height={630}
+            style={{ objectFit: "cover" }}
+            alt={tutorial.alt}
+          />,
+          <div
+            key="details"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              padding: "0 64px",
+              width: 570,
+            }}
+          >
+            {details}
+          </div>,
+        ]
+      ) : (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            padding: "0 120px",
+            width: "100%",
+          }}
+        >
+          {details}
+        </div>
+      )}
+    </div>,
+    { ...size },
+  );
+  return image.arrayBuffer();
+}
+
+// With `generateImageMetadata`, Next passes `id` as a promise.
+export default async function OpenGraphImage({ id }: { id: Promise<string> }) {
+  const image = await renderCard(await id);
+  return image
+    ? new Response(image, { headers: { "Content-Type": contentType } })
+    : new Response("Not found", { status: 404 });
+}

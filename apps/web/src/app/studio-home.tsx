@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import Image, { type ImageProps } from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 import { tutorials } from "./studio-tutorials";
@@ -179,13 +180,13 @@ export function TutorialGrid() {
                     USD
                   </small>
                 </strong>
-                <a
+                <Link
                   className="studio-text-link"
                   href={`/tutorials/${tutorial.slug}`}
                   aria-label={`View tutorial: ${tutorial.title}`}
                 >
                   View Tutorial <ArrowRight aria-hidden="true" />
-                </a>
+                </Link>
               </div>
             </div>
           </article>
