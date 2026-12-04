@@ -6,7 +6,7 @@
  * styles for data grids, drawers, charts and toasts that no page uses here.
  * Add a file when another kit component is used.
  */
-@source "../../../../packages/ui/src/components/{accordion,badge,field,input,label,separator,toggle,toggle-group}.tsx";
+@source "../../../../packages/ui/src/components/{accordion,badge,toggle,toggle-group}.tsx";
 
 @theme inline {
   --color-clay: var(--clay);
@@ -231,17 +231,6 @@
       color: var(--background);
       border-color: var(--foreground);
     }
-  }
-
-  /* Unit switch in the calculator. */
-  & .studio-units [data-slot="toggle-group-item"] {
-    border-radius: 0.4rem;
-    min-height: 2.1rem;
-    font-size: 0.78rem;
-  }
-  & .studio-units [aria-pressed="true"] {
-    background: var(--background);
-    box-shadow: 0 1px 3px #23252426;
   }
 
   /* Accordion rows read better in the sans face. */

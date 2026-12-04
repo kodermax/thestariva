@@ -20,7 +20,6 @@ import {
 } from "~/lib/structured-data";
 import { StudioHeader, Wordmark } from "./studio-header";
 import {
-  CordCalculator,
   RegionalNotice,
   StudioFaq,
   StudioImage,
@@ -29,7 +28,7 @@ import {
 
 const title = "Modern Macramé Video Tutorials & PDF Patterns | TheStariva";
 const description =
-  "Learn modern macramé with step-by-step HD video tutorials and printable PDF patterns in imperial and metric units. Plan your next project with our free cord length calculator.";
+  "Learn modern macramé with step-by-step HD video tutorials and printable PDF patterns in imperial and metric units.";
 
 export const metadata: Metadata = {
   title,
@@ -80,7 +79,6 @@ const trustItems = [
 
 const footerLinks = [
   ["Tutorials", "#tutorials"],
-  ["Cord Calculator", "#calculator"],
   ["Terms of Service", "/terms"],
   ["Privacy Policy", "/privacy"],
 ] as const;
@@ -172,7 +170,6 @@ export default function Page() {
           </div>
         </section>
         <TutorialGrid />
-        <CordCalculator />
         <section
           className="bg-muted"
           id="how-it-works"
