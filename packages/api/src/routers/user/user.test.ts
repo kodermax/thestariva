@@ -85,3 +85,68 @@ describe("user.updateProfile", () => {
     expect(me?.username).toBe("renamed");
   });
 });
+
+describe("user.trackAttribution", () => {
+  it("stores first-touch campaign data and refreshes last-seen metadata", async () => {
+    const session = await createSession(api.db);
+    const context = api.context(session);
+    context.headers = new Headers({
+      "cf-connecting-ip": "203.0.113.10",
+      "user-agent": "Mozilla/5.0 Chrome Test",
+      "x-vercel-ip-city": "%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0",
+      "x-vercel-ip-country": "RU",
+      "accept-language": "ru-RU,ru;q=0.9",
+    });
+
+    const created = await call(
+      userRouter.trackAttribution,
+      {
+        landingPage:
+          "https://thestariva.com/?utm_source=yandex&utm_campaign=spring",
+        currentPage: "https://app.thestariva.com/dashboard",
+        referrer: "https://yandex.ru/search",
+        utmSource: "yandex",
+        utmCampaign: "spring",
+        yclid: "click-1",
+        clientTimezone: "Europe/Moscow",
+        clientLocale: "ru-RU",
+        screenWidth: 1440,
+        screenHeight: 900,
+      },
+      { context },
+    );
+
+    expect(created).toMatchObject({
+      userId: session.user.id,
+      firstIpAddress: "203.0.113.10",
+      firstCity: "Москва",
+      firstCountry: "RU",
+      utmSource: "yandex",
+      utmCampaign: "spring",
+      yclid: "click-1",
+      clientTimezone: "Europe/Moscow",
+      screenWidth: 1440,
+    });
+
+    context.headers = new Headers({
+      "cf-connecting-ip": "198.51.100.20",
+      "user-agent": "Mozilla/5.0 Safari Test",
+    });
+    const updated = await call(
+      userRouter.trackAttribution,
+      {
+        landingPage: "https://thestariva.com/?utm_source=google",
+        currentPage: "https://app.thestariva.com/settings",
+        utmSource: "google",
+      },
+      { context },
+    );
+
+    expect(updated).toMatchObject({
+      firstIpAddress: "203.0.113.10",
+      lastIpAddress: "198.51.100.20",
+      utmSource: "yandex",
+      lastLandingPage: "https://app.thestariva.com/settings",
+    });
+  });
+});

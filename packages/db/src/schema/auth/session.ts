@@ -11,6 +11,13 @@ export const session = pgTable("sessions", {
     .notNull(),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
+  city: text("city"),
+  region: text("region"),
+  country: text("country"),
+  timezone: text("timezone"),
+  latitude: text("latitude"),
+  longitude: text("longitude"),
+  locale: text("locale"),
   // Better Auth admin plugin: id of the admin impersonating this session
   impersonatedBy: text("impersonated_by"),
   userId: text("user_id")

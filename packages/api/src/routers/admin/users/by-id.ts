@@ -1,12 +1,20 @@
-import { eq, user } from "@acme/db";
+import {
+  account,
+  desc,
+  eq,
+  session,
+  sql,
+  UserAttribution,
+  user,
+} from "@acme/db";
 import { z } from "zod";
 
+import { parseUserAgent } from "../../../lib/request-metadata";
 import { adminProcedure } from "../../../orpc";
 
 /**
- * Get a single user by their ID.
- *
- * Throws NOT_FOUND when no user matches the given id.
+ * Get everything an admin needs for a user: profile, first/last-touch
+ * attribution, recent sessions without tokens, and OAuth account metadata.
  */
 export const byId = adminProcedure
   .errors({ NOT_FOUND: { message: "Пользователь не найден" } })
@@ -20,5 +28,63 @@ export const byId = adminProcedure
       throw errors.NOT_FOUND();
     }
 
-    return found;
+    const attribution = await context.db.query.UserAttribution.findFirst({
+      where: eq(UserAttribution.userId, input.id),
+    });
+
+    const sessions = await context.db
+      .select({
+        id: session.id,
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt,
+        expiresAt: session.expiresAt,
+        ipAddress: session.ipAddress,
+        userAgent: session.userAgent,
+        city: session.city,
+        region: session.region,
+        country: session.country,
+        timezone: session.timezone,
+        latitude: session.latitude,
+        longitude: session.longitude,
+        locale: session.locale,
+        impersonatedBy: session.impersonatedBy,
+      })
+      .from(session)
+      .where(eq(session.userId, input.id))
+      .orderBy(desc(session.createdAt))
+      .limit(20);
+
+    const accounts = await context.db
+      .select({
+        id: account.id,
+        accountId: account.accountId,
+        providerId: account.providerId,
+        scope: account.scope,
+        createdAt: account.createdAt,
+        updatedAt: account.updatedAt,
+      })
+      .from(account)
+      .where(eq(account.userId, input.id));
+
+    const [sessionCount] = await context.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(session)
+      .where(eq(session.userId, input.id));
+
+    return {
+      user: found,
+      attribution: attribution ?? null,
+      attributionDevice: parseUserAgent(
+        attribution?.lastUserAgent ?? attribution?.firstUserAgent,
+      ),
+      sessions: sessions.map((row) => ({
+        ...row,
+        ...parseUserAgent(row.userAgent),
+      })),
+      accounts,
+      stats: {
+        sessions: sessionCount?.count ?? 0,
+        accounts: accounts.length,
+      },
+    };
   });

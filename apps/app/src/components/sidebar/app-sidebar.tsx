@@ -133,6 +133,11 @@ export function AppSidebar({
             user.isAdmin
               ? [
                   {
+                    title: t("adminUsers"),
+                    url: paths.admin.users,
+                    icon: IconUsers,
+                  },
+                  {
                     title: t("adminPanel"),
                     url: paths.admin.masterclasses,
                     icon: IconVideo,

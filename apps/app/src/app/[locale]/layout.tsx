@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { AttributionTracker } from "~/components/analytics/attribution-tracker";
 import { LocaleSwitcher } from "~/components/locale-switcher";
 import { routing } from "~/i18n/routing";
 import { baseUrl, buildMetadata } from "~/lib/seo";
@@ -126,7 +127,10 @@ export default async function LocaleLayout({
         />
         <ThemeProvider>
           <NextIntlClientProvider>
-            <ORPCReactProvider>{children}</ORPCReactProvider>
+            <ORPCReactProvider>
+              <AttributionTracker />
+              {children}
+            </ORPCReactProvider>
             <div className="absolute right-4 bottom-4 flex items-center gap-2">
               <LocaleSwitcher />
               <ThemeToggle />
