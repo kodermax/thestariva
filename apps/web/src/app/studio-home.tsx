@@ -130,7 +130,7 @@ export function TutorialGrid() {
           value={[difficulty]}
           onValueChange={([value]) => value && setDifficulty(value)}
           spacing={2}
-          className="studio-filters flex-wrap max-sm:w-full max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:pb-1.5 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden"
+          className="studio-filters flex-wrap max-sm:w-full max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:pb-1.5 max-sm:scrollbar-none max-sm:[&::-webkit-scrollbar]:hidden"
         >
           {difficulties.map((level) => (
             <ToggleGroupItem key={level} value={level}>
@@ -149,12 +149,12 @@ export function TutorialGrid() {
             className="group flex flex-col overflow-hidden rounded-2xl border bg-[#fffcf8]"
             key={tutorial.slug}
           >
-            <div className="relative isolate aspect-[4/5] overflow-hidden bg-muted">
+            <div className="relative isolate aspect-4/5 overflow-hidden bg-muted">
               <StudioImage
                 src={`/images/${tutorial.slug}.webp`}
                 alt={tutorial.alt}
                 sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 380px"
-                className="transition-transform duration-[450ms] group-hover:scale-[1.035]"
+                className="transition-transform duration-450 group-hover:scale-[1.035]"
               />
               <Badge className="studio-level" data-level={tutorial.level}>
                 {tutorial.level}
@@ -329,7 +329,7 @@ export function CordCalculator() {
               <dt className="text-[0.87rem] font-semibold">
                 Single Cord Cut Length
               </dt>
-              <dd className="my-1.5 font-serif text-[clamp(2.5rem,4vw,3.65rem)] leading-none break-words">
+              <dd className="my-1.5 font-serif text-[clamp(2.5rem,4vw,3.65rem)] leading-none wrap-break-word">
                 {lengthValid
                   ? `${outputFormatter.format(cut)} ${outputUnit}`
                   : "—"}
@@ -342,7 +342,7 @@ export function CordCalculator() {
               <dt className="text-[0.87rem] font-semibold">
                 Total Cord Needed
               </dt>
-              <dd className="my-1.5 font-serif text-[clamp(2.5rem,4vw,3.65rem)] leading-none break-words">
+              <dd className="my-1.5 font-serif text-[clamp(2.5rem,4vw,3.65rem)] leading-none wrap-break-word">
                 {lengthValid && cordsValid && Number.isFinite(total)
                   ? `${outputFormatter.format(total)} ${outputUnit}`
                   : "—"}
@@ -368,7 +368,7 @@ export function StudioFaq() {
         <h2 id="faq-title" className="studio-h2 mb-4">
           Frequently Asked Questions
         </h2>
-        <p className="max-w-[22rem] text-[0.94rem] leading-[1.7] text-muted-foreground">
+        <p className="max-w-88 text-[0.94rem] leading-[1.7] text-muted-foreground">
           Everything about access, measurements and formats. Still unsure?{" "}
           <a className="studio-text-link" href="mailto:hello@thestariva.com">
             Write to us <ArrowRight aria-hidden="true" />
