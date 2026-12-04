@@ -177,8 +177,7 @@ cp .env.example .env
 # Edit .env with your credentials
 # - POSTGRES_URL (local docker-compose Postgres, or get one from neon.tech)
 # - AUTH_SECRET (generate with: openssl rand -base64 32)
-# - YANDEX_POSTBOX_ACCESS_KEY_ID / YANDEX_POSTBOX_SECRET_ACCESS_KEY
-#   (optional, primary email provider) or RESEND_API_KEY (optional, fallback)
+# - RESEND_API_KEY (optional, email provider)
 # - YANDEX_STORAGE_ACCESS_KEY_ID / YANDEX_STORAGE_SECRET_ACCESS_KEY
 #   (optional; object storage — leave empty to use local MinIO)
 ```
@@ -334,9 +333,7 @@ AUTH_SECRET=your-secret-key
 AUTH_GOOGLE_ID=optional-google-oauth-id
 AUTH_GOOGLE_SECRET=optional-google-oauth-secret
 
-# Email (optional): Yandex Cloud Postbox first, Resend as fallback
-YANDEX_POSTBOX_ACCESS_KEY_ID=
-YANDEX_POSTBOX_SECRET_ACCESS_KEY=
+# Email (optional): Resend
 RESEND_API_KEY=
 
 # Storage (optional): Yandex Cloud Object Storage; AWS_* is the fallback
