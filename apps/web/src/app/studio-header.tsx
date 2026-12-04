@@ -19,7 +19,6 @@ export function Wordmark() {
 
 const navigation = [
   ["Tutorials", "/#tutorials"],
-  ["Cord Calculator", "/#calculator"],
   ["How It Works", "/#how-it-works"],
   ["About", "/#about"],
 ] as const;

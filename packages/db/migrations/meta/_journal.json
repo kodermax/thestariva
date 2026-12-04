@@ -15,6 +15,13 @@
       "when": 1796393794628,
       "tag": "0001_masterclasses",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796402017987,
+      "tag": "0002_lesson_video_upload_tracking",
+      "breakpoints": true
     }
   ]
 }

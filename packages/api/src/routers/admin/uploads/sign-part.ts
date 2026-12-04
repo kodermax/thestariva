@@ -28,7 +28,12 @@ export const signPart = adminProcedure
       where: eq(Lesson.id, input.lessonId),
     });
     if (!lesson?.videoSourceKey) throw errors.NOT_FOUND();
-    if (lesson.videoStatus !== "uploading") throw errors.CONFLICT();
+    if (
+      lesson.videoStatus !== "uploading" ||
+      lesson.videoUploadId !== input.uploadId
+    ) {
+      throw errors.CONFLICT();
+    }
 
     const url = await presignUploadPart(
       lesson.videoSourceKey,

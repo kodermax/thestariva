@@ -1,4 +1,4 @@
-import { and, eq, Lesson } from "@acme/db";
+import { and, eq, Lesson, Masterclass } from "@acme/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";
@@ -10,14 +10,41 @@ import { adminProcedure } from "../../../orpc";
  * @example client.admin.lessons.reorder({ masterclassId, lessonIds: [...] })
  */
 export const reorder = adminProcedure
+  .errors({
+    BAD_REQUEST: {
+      message:
+        "Список должен содержать каждый урок мастер-класса ровно один раз",
+    },
+  })
   .input(
     z.object({
       masterclassId: z.uuid(),
       lessonIds: z.array(z.uuid()).min(1),
     }),
   )
-  .handler(async ({ context, input }) => {
+  .handler(async ({ context, input, errors }) => {
     await context.db.transaction(async (tx) => {
+      // Serialize with creates and other reorders of this masterclass.
+      await tx
+        .select({ id: Masterclass.id })
+        .from(Masterclass)
+        .where(eq(Masterclass.id, input.masterclassId))
+        .for("update");
+
+      const current = await tx
+        .select({ id: Lesson.id })
+        .from(Lesson)
+        .where(eq(Lesson.masterclassId, input.masterclassId))
+        .for("update");
+
+      const uniqueIds = new Set(input.lessonIds);
+      const isExactPermutation =
+        uniqueIds.size === input.lessonIds.length &&
+        current.length === input.lessonIds.length &&
+        current.every((lesson) => uniqueIds.has(lesson.id));
+
+      if (!isExactPermutation) throw errors.BAD_REQUEST();
+
       for (const [index, id] of input.lessonIds.entries()) {
         await tx
           .update(Lesson)

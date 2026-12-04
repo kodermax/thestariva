@@ -399,6 +399,16 @@ export async function abortMultipartUpload(
   await getClient().send(command);
 }
 
+/** True only when S3 confirms that this multipart upload no longer exists. */
+export function isNoSuchUploadError(error: unknown): boolean {
+  const s3Error = error as {
+    name?: unknown;
+    code?: unknown;
+    Code?: unknown;
+  };
+  return [s3Error.name, s3Error.code, s3Error.Code].includes("NoSuchUpload");
+}
+
 /**
  * Stream an object to a local file — used by the video transcode worker for
  * multi-GB sources that must never be buffered in memory.

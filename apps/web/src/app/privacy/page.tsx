@@ -15,9 +15,8 @@ export default function PrivacyPage() {
         </p>
         <h2 className="studio-destination-subtitle">Using the site</h2>
         <p className="studio-intro">
-          The cord calculator processes your measurements in your browser. The
-          public site uses a country code supplied by its hosting provider to
-          decide whether to show the Russian store notice.
+          The public site uses a country code supplied by its hosting provider
+          to decide whether to show the Russian store notice.
         </p>
         <p className="studio-intro">
           Boosty processes payments through its own checkout. Review its privacy

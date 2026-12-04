@@ -5,8 +5,12 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { logger } from "@acme/config";
-import { db, eq, Lesson } from "@acme/db";
-import { downloadObjectToFile, uploadBufferToS3 } from "@acme/storage";
+import { and, db, eq, Lesson } from "@acme/db";
+import {
+  deleteObject,
+  downloadObjectToFile,
+  uploadBufferToS3,
+} from "@acme/storage";
 import ffmpegPath from "ffmpeg-static";
 import ffprobe from "ffprobe-static";
 
@@ -14,6 +18,7 @@ const execFileAsync = promisify(execFile);
 
 export interface TranscodeVideoInput {
   lessonId: string;
+  videoVersion: string;
 }
 
 interface Rendition {
@@ -88,7 +93,9 @@ function pickRenditions(sourceHeight: number): Rendition[] {
   // small tolerance, e.g. 1080 for a 1072p phone video). Always produces at
   // least the lowest rung, upscaling is avoided by ffmpeg's scale.
   const picked = LADDER.filter((r) => sourceHeight >= r.height - 20);
-  return picked.length > 0 ? picked : [LADDER[LADDER.length - 1]!];
+  const lowest = LADDER[LADDER.length - 1];
+  if (!lowest) throw new Error("Bitrate ladder is empty");
+  return picked.length > 0 ? picked : [lowest];
 }
 
 function buildFfmpegArgs(
@@ -103,7 +110,10 @@ function buildFfmpegArgs(
   ];
   for (const [i, r] of renditions.entries()) {
     // -2 keeps the aspect ratio with an even width; min() never upscales.
-    parts.push(`[v${i}]scale=w=-2:h='min(${r.height},ih)'[v${i}out]`);
+    // yuv420p also needs an even height, rounded down but never below 2.
+    parts.push(
+      `[v${i}]scale=w=-2:h='max(2,floor(min(${r.height},ih)/2)*2)'[v${i}out]`,
+    );
   }
 
   const args = ["-y", "-i", inputPath, "-filter_complex", parts.join(";")];
@@ -193,6 +203,7 @@ async function uploadHlsDirectory(
  */
 export async function transcodeLessonVideo(
   lessonId: string,
+  videoVersion: string,
   log: (msg: string, extra?: object) => void = (msg, extra) =>
     logger.info("jobs.transcode", { message: msg, ...extra }),
 ): Promise<void> {
@@ -200,29 +211,35 @@ export async function transcodeLessonVideo(
     where: eq(Lesson.id, lessonId),
   });
 
-  if (!lesson?.videoSourceKey) {
-    log("lesson missing or has no source video", { lessonId });
+  if (!lesson?.videoSourceKey || lesson.videoVersion !== videoVersion) {
+    log("lesson missing, has no source video, or was superseded", {
+      lessonId,
+      videoVersion,
+    });
     return;
   }
+  const sourceKey = lesson.videoSourceKey;
 
-  const workDir = path.join(tmpdir(), `transcode-${lessonId}`);
+  const workDir = path.join(tmpdir(), `transcode-${lessonId}-${videoVersion}`);
   const sourcePath = path.join(workDir, "source-video");
   const hlsDir = path.join(workDir, "hls");
-  const keyPrefix = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls`;
+  const keyPrefix = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}`;
 
   const fail = async (error: unknown) => {
-    logger.error("jobs.transcode_failed", error, { lessonId });
+    logger.error("jobs.transcode_failed", error, { lessonId, videoVersion });
     await db
       .update(Lesson)
       .set({ videoStatus: "failed" })
-      .where(eq(Lesson.id, lessonId));
+      .where(
+        and(eq(Lesson.id, lessonId), eq(Lesson.videoVersion, videoVersion)),
+      );
   };
 
   try {
     await mkdir(hlsDir, { recursive: true });
 
-    log("downloading source", { key: lesson.videoSourceKey });
-    await downloadObjectToFile(lesson.videoSourceKey, sourcePath);
+    log("downloading source", { key: sourceKey });
+    await downloadObjectToFile(sourceKey, sourcePath);
     const sourceStat = await stat(sourcePath);
     log("source downloaded", { bytes: sourceStat.size });
 
@@ -242,17 +259,57 @@ export async function transcodeLessonVideo(
     // playlist ffmpeg wrote next to them.
     await uploadHlsDirectory(hlsDir, keyPrefix);
 
-    await db
+    const [ready] = await db
       .update(Lesson)
       .set({
         videoStatus: "ready",
         hlsKey: `${keyPrefix}/master.m3u8`,
         ...(info.durationSec ? { durationSec: info.durationSec } : {}),
       })
-      .where(eq(Lesson.id, lessonId));
-    log("lesson ready", { lessonId });
+      .where(
+        and(eq(Lesson.id, lessonId), eq(Lesson.videoVersion, videoVersion)),
+      )
+      .returning({ id: Lesson.id });
+
+    if (!ready) {
+      log("transcode finished for a superseded upload", {
+        lessonId,
+        videoVersion,
+      });
+      return;
+    }
+    log("lesson ready", { lessonId, videoVersion });
+
+    // The lesson is already watchable at this point. Source cleanup is
+    // deliberately isolated: a storage/DB hiccup here must not flip the
+    // finished HLS output back to failed.
+    try {
+      await deleteObject(sourceKey);
+      await db
+        .update(Lesson)
+        .set({ videoSourceKey: null })
+        .where(
+          and(
+            eq(Lesson.id, lessonId),
+            eq(Lesson.videoVersion, videoVersion),
+            eq(Lesson.videoSourceKey, sourceKey),
+          ),
+        );
+    } catch (cleanupError) {
+      logger.error("jobs.transcode_source_cleanup_failed", cleanupError, {
+        lessonId,
+        videoVersion,
+        key: sourceKey,
+      });
+    }
   } catch (error) {
-    await fail(error);
+    await fail(error).catch((failureError) =>
+      logger.error("jobs.transcode_fail_update_failed", failureError, {
+        lessonId,
+        videoVersion,
+      }),
+    );
+    throw error;
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
