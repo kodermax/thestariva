@@ -1,11 +1,12 @@
 {
   "Metadata": {
-    "title": "Bun Turbo Starter",
-    "description": "Un monorepo sencillo con un backend compartido para aplicaciones web y móviles",
+    "title": "TheStariva — Tutoriales de macramé en video y patrones PDF",
+    "description": "Aprende macramé moderno con masterclasses en video HD paso a paso y patrones PDF imprimibles. Acceso de por vida, medidas en pulgadas y milímetros.",
+    "keywords": "tutoriales macramé, clases en video macramé, patrones macramé, aprender macramé, tapiz de macramé, macramé para principiantes, calculadora de cuerda macramé",
     "loginTitle": "Iniciar sesión",
-    "loginDescription": "Inicia sesión en tu cuenta",
+    "loginDescription": "Inicia sesión en tu cuenta de estudio TheStariva",
     "signupTitle": "Crear cuenta",
-    "signupDescription": "Crea una cuenta nueva",
+    "signupDescription": "Crea tu cuenta TheStariva para acceder a las masterclasses en video",
     "forgotPasswordTitle": "Contraseña olvidada",
     "forgotPasswordDescription": "Restablece tu contraseña",
     "otpTitle": "Verificación del código",
@@ -13,7 +14,9 @@
     "resetPasswordTitle": "Restablecer contraseña",
     "resetPasswordDescription": "Define una nueva contraseña para tu cuenta"
   },
-  "LocaleSwitcher": { "label": "Idioma" },
+  "LocaleSwitcher": {
+    "label": "Idioma"
+  },
   "Theme": {
     "toggle": "Cambiar tema",
     "light": "Claro",
@@ -296,7 +299,11 @@
       "updating": "Actualizando…",
       "updated": "Cuenta actualizada correctamente",
       "updateFailed": "No se pudo actualizar la cuenta",
-      "languages": { "en": "Inglés", "fr": "Francés", "es": "Español" }
+      "languages": {
+        "en": "Inglés",
+        "fr": "Francés",
+        "es": "Español"
+      }
     },
     "profileForm": {
       "updated": "Perfil actualizado correctamente",
