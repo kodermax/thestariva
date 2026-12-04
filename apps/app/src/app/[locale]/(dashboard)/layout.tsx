@@ -1,3 +1,4 @@
+import { isAdmin } from "@acme/auth/roles";
 import { paths } from "@acme/config";
 import {
   Sidebar,
@@ -43,6 +44,7 @@ async function SessionSidebar() {
         name: user.name,
         email: user.email,
         avatar: user.image || "",
+        isAdmin: isAdmin(user),
       }}
     />
   );

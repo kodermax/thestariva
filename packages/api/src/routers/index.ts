@@ -14,6 +14,9 @@
  *   post.delete     – delete a post                            (admin)
  *   admin.users.*   – user management                          (admin)
  *   admin.stats.*   – system-wide statistics                   (admin)
+ *   admin.masterclasses.* – masterclass CRUD                   (admin)
+ *   admin.lessons.* – lesson CRUD + ordering                   (admin)
+ *   admin.uploads.* – multipart video upload to R2             (admin)
  */
 
 import { adminRouter } from "./admin";

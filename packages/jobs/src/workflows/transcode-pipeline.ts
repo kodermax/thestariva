@@ -1,0 +1,259 @@
+import { execFile } from "node:child_process";
+import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
+
+import { logger } from "@acme/config";
+import { db, eq, Lesson } from "@acme/db";
+import { downloadObjectToFile, uploadBufferToS3 } from "@acme/storage";
+import ffmpegPath from "ffmpeg-static";
+import ffprobe from "ffprobe-static";
+
+const execFileAsync = promisify(execFile);
+
+export interface TranscodeVideoInput {
+  lessonId: string;
+}
+
+interface Rendition {
+  height: number;
+  videoBitrate: string;
+  audioBitrate: string;
+  maxrate: string;
+  bufsize: string;
+}
+
+/** Bitrate ladder entries, applied top-down depending on the source height. */
+const LADDER: Rendition[] = [
+  {
+    height: 1080,
+    videoBitrate: "5000k",
+    audioBitrate: "128k",
+    maxrate: "5350k",
+    bufsize: "7500k",
+  },
+  {
+    height: 720,
+    videoBitrate: "2800k",
+    audioBitrate: "128k",
+    maxrate: "2996k",
+    bufsize: "4200k",
+  },
+  {
+    height: 480,
+    videoBitrate: "1400k",
+    audioBitrate: "128k",
+    maxrate: "1498k",
+    bufsize: "2100k",
+  },
+];
+
+interface ProbeResult {
+  height: number;
+  hasAudio: boolean;
+  durationSec: number | null;
+}
+
+async function probe(inputPath: string): Promise<ProbeResult> {
+  const { stdout } = await execFileAsync(ffprobe.path, [
+    "-v",
+    "error",
+    "-print_format",
+    "json",
+    "-show_streams",
+    "-show_format",
+    inputPath,
+  ]);
+
+  const info = JSON.parse(stdout) as {
+    streams?: { codec_type?: string; height?: number }[];
+    format?: { duration?: string };
+  };
+
+  const video = info.streams?.find((s) => s.codec_type === "video");
+  if (!video?.height) throw new Error("No video stream found");
+
+  return {
+    height: video.height,
+    hasAudio: info.streams?.some((s) => s.codec_type === "audio") ?? false,
+    durationSec: info.format?.duration
+      ? Math.round(Number(info.format.duration))
+      : null,
+  };
+}
+
+function pickRenditions(sourceHeight: number): Rendition[] {
+  // A rendition is included when the source is at least its height (with a
+  // small tolerance, e.g. 1080 for a 1072p phone video). Always produces at
+  // least the lowest rung, upscaling is avoided by ffmpeg's scale.
+  const picked = LADDER.filter((r) => sourceHeight >= r.height - 20);
+  return picked.length > 0 ? picked : [LADDER[LADDER.length - 1]!];
+}
+
+function buildFfmpegArgs(
+  inputPath: string,
+  outputDir: string,
+  renditions: Rendition[],
+  hasAudio: boolean,
+): string[] {
+  const n = renditions.length;
+  const parts: string[] = [
+    `[0:v]split=${n}${renditions.map((_, i) => `[v${i}]`).join("")}`,
+  ];
+  for (const [i, r] of renditions.entries()) {
+    // -2 keeps the aspect ratio with an even width; min() never upscales.
+    parts.push(`[v${i}]scale=w=-2:h='min(${r.height},ih)'[v${i}out]`);
+  }
+
+  const args = ["-y", "-i", inputPath, "-filter_complex", parts.join(";")];
+
+  for (const [i, r] of renditions.entries()) {
+    args.push(
+      "-map",
+      `[v${i}out]`,
+      `-c:v:${i}`,
+      "libx264",
+      `-b:v:${i}`,
+      r.videoBitrate,
+      `-maxrate:v:${i}`,
+      r.maxrate,
+      `-bufsize:v:${i}`,
+      r.bufsize,
+      "-preset",
+      "veryfast",
+      "-profile:v",
+      "high",
+      "-pix_fmt",
+      "yuv420p",
+      "-g",
+      "48",
+      "-keyint_min",
+      "48",
+      "-sc_threshold",
+      "0",
+    );
+    if (hasAudio) {
+      args.push("-map", "0:a:0");
+    }
+  }
+
+  if (hasAudio) {
+    args.push("-c:a", "aac", "-b:a", "128k", "-ac", "2");
+  }
+
+  const varStreamMap = renditions
+    .map((_, i) => (hasAudio ? `v:${i},a:${i}` : `v:${i}`))
+    .join(" ");
+
+  args.push(
+    "-f",
+    "hls",
+    "-hls_time",
+    "6",
+    "-hls_playlist_type",
+    "vod",
+    "-hls_flags",
+    "independent_segments",
+    "-master_pl_name",
+    "master.m3u8",
+    "-var_stream_map",
+    varStreamMap,
+    "-hls_segment_filename",
+    path.join(outputDir, "v%v_seg%05d.ts"),
+    path.join(outputDir, "v%v.m3u8"),
+  );
+
+  return args;
+}
+
+async function uploadHlsDirectory(
+  dir: string,
+  keyPrefix: string,
+): Promise<void> {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const filePath = path.join(dir, entry.name);
+    const body = await readFile(filePath);
+    const contentType = entry.name.endsWith(".m3u8")
+      ? "application/vnd.apple.mpegurl"
+      : "video/mp2t";
+    await uploadBufferToS3(`${keyPrefix}/${entry.name}`, body, {
+      contentType,
+      cacheControl: entry.name.endsWith(".m3u8")
+        ? "public, max-age=60"
+        : "public, max-age=31536000, immutable",
+    });
+  }
+}
+
+/**
+ * The actual pipeline, separated from the Hatchet wrapper so the inline
+ * fallback (`@acme/jobs` without a token) can run the same code.
+ */
+export async function transcodeLessonVideo(
+  lessonId: string,
+  log: (msg: string, extra?: object) => void = (msg, extra) =>
+    logger.info("jobs.transcode", { message: msg, ...extra }),
+): Promise<void> {
+  const lesson = await db.query.Lesson.findFirst({
+    where: eq(Lesson.id, lessonId),
+  });
+
+  if (!lesson?.videoSourceKey) {
+    log("lesson missing or has no source video", { lessonId });
+    return;
+  }
+
+  const workDir = path.join(tmpdir(), `transcode-${lessonId}`);
+  const sourcePath = path.join(workDir, "source-video");
+  const hlsDir = path.join(workDir, "hls");
+  const keyPrefix = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls`;
+
+  const fail = async (error: unknown) => {
+    logger.error("jobs.transcode_failed", error, { lessonId });
+    await db
+      .update(Lesson)
+      .set({ videoStatus: "failed" })
+      .where(eq(Lesson.id, lessonId));
+  };
+
+  try {
+    await mkdir(hlsDir, { recursive: true });
+
+    log("downloading source", { key: lesson.videoSourceKey });
+    await downloadObjectToFile(lesson.videoSourceKey, sourcePath);
+    const sourceStat = await stat(sourcePath);
+    log("source downloaded", { bytes: sourceStat.size });
+
+    const info = await probe(sourcePath);
+    log("probed", info as unknown as object);
+
+    const renditions = pickRenditions(info.height);
+    const args = buildFfmpegArgs(sourcePath, hlsDir, renditions, info.hasAudio);
+
+    log("ffmpeg started", { renditions: renditions.map((r) => r.height) });
+    await execFileAsync(ffmpegPath as unknown as string, args, {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    log("ffmpeg finished");
+
+    // Flat layout: v0.m3u8 + v0_seg*.ts per rendition, plus the master
+    // playlist ffmpeg wrote next to them.
+    await uploadHlsDirectory(hlsDir, keyPrefix);
+
+    await db
+      .update(Lesson)
+      .set({
+        videoStatus: "ready",
+        hlsKey: `${keyPrefix}/master.m3u8`,
+        ...(info.durationSec ? { durationSec: info.durationSec } : {}),
+      })
+      .where(eq(Lesson.id, lessonId));
+    log("lesson ready", { lessonId });
+  } catch (error) {
+    await fail(error);
+  } finally {
+    await rm(workDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
