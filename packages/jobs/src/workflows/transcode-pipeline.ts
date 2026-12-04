@@ -256,6 +256,10 @@ export async function transcodeLessonVideo(
     where: eq(Lesson.id, lessonId),
   });
 
+  if (lesson?.videoVersion === videoVersion && lesson.videoStatus === "ready") {
+    log("lesson video is already ready", { lessonId, videoVersion });
+    return;
+  }
   if (!lesson?.videoSourceKey || lesson.videoVersion !== videoVersion) {
     log("lesson missing, has no source video, or was superseded", {
       lessonId,
@@ -269,9 +273,11 @@ export async function transcodeLessonVideo(
   const sourcePath = path.join(workDir, "source-video");
   const hlsDir = path.join(workDir, "hls");
   const keyPrefix = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}`;
+  let readyPublished = false;
 
   const fail = async (error: unknown) => {
     logger.error("jobs.transcode_failed", error, { lessonId, videoVersion });
+    if (readyPublished) return;
     const sourceDeleted = await deleteRunArtifacts(
       sourceKey,
       hlsDir,
@@ -344,6 +350,7 @@ export async function transcodeLessonVideo(
       );
       return;
     }
+    readyPublished = true;
     log("lesson ready", { lessonId, videoVersion });
 
     // The lesson is already watchable at this point. Source cleanup is
