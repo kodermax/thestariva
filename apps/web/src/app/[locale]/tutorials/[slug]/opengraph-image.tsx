@@ -1,26 +1,37 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { type Locale, routing } from "~/i18n/routing";
 import { BrandMark, CREAM, INK, MUTED, OLIVE } from "~/lib/brand";
 import { SITE_NAME } from "~/lib/site";
-import { tutorials } from "../../studio-tutorials";
+import { getTutorial, tutorialCatalog } from "../../../studio-tutorials";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+export function generateStaticParams() {
+  return tutorialCatalog.map(({ slug }) => ({ slug }));
+}
+
 export async function generateImageMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { slug } = await params;
-  return tutorials
-    .filter((tutorial) => tutorial.slug === slug)
-    .map((tutorial) => ({
+  const { locale, slug } = await params;
+  if (!hasLocale(routing.locales, locale)) return [];
+  const tutorial = getTutorial(locale, slug);
+  if (!tutorial) return [];
+
+  return [
+    {
       id: tutorial.slug,
       alt: `${tutorial.title} | ${SITE_NAME}`,
       size,
-    }));
+    },
+  ];
 }
 
 /**
@@ -29,9 +40,13 @@ export async function generateImageMetadata({
  * is disk IO, which Cache Components only allow inside `use cache`, and only
  * serializable values may leave that scope.
  */
-async function renderCard(slug: string): Promise<ArrayBuffer | null> {
+async function renderCard(
+  slug: string,
+  locale: Locale,
+  lessonsLabel: string,
+): Promise<ArrayBuffer | null> {
   "use cache";
-  const tutorial = tutorials.find((candidate) => candidate.slug === slug);
+  const tutorial = getTutorial(locale, slug);
   if (!tutorial) return null;
 
   const cover = await readFile(
@@ -79,8 +94,7 @@ async function renderCard(slug: string): Promise<ArrayBuffer | null> {
         {tutorial.title}
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 30 }}>
-        {tutorial.level} · {tutorial.lessons} lessons + PDF ·{" "}
-        {tutorial.duration}
+        {tutorial.level} · {lessonsLabel} · {tutorial.duration}
       </div>
       <div style={{ color: OLIVE, display: "flex", fontSize: 48 }}>
         ${tutorial.price} USD
@@ -142,8 +156,27 @@ async function renderCard(slug: string): Promise<ArrayBuffer | null> {
 }
 
 // With `generateImageMetadata`, Next passes `id` as a promise.
-export default async function OpenGraphImage({ id }: { id: Promise<string> }) {
-  const image = await renderCard(await id);
+export default async function OpenGraphImage({
+  params,
+  id,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+  id: Promise<string>;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) {
+    return new Response("Not found", { status: 404 });
+  }
+  const t = await getTranslations({ locale, namespace: "Tutorial" });
+  const slug = await id;
+  const tutorial = getTutorial(locale, slug);
+  const image = tutorial
+    ? await renderCard(
+        slug,
+        locale,
+        t("videoLessons", { count: tutorial.lessons }),
+      )
+    : null;
   return image
     ? new Response(image, { headers: { "Content-Type": contentType } })
     : new Response("Not found", { status: 404 });

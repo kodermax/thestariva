@@ -9,61 +9,58 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { languageAlternates, localizedPath } from "~/i18n/metadata";
+import { Link } from "~/i18n/navigation";
+import { routing } from "~/i18n/routing";
 import { SITE_NAME } from "~/lib/site";
 import {
   organizationNode,
   structuredData,
   websiteNode,
 } from "~/lib/structured-data";
-import { StudioHeader, Wordmark } from "./studio-header";
+import { StudioHeader, Wordmark } from "../studio-header";
 import {
   FeaturedProjects,
   RegionalNotice,
   StudioFaq,
   StudioImage,
   TutorialGrid,
-} from "./studio-home";
-import { StudioPageTransition } from "./studio-page-transition";
+} from "../studio-home";
+import { StudioPageTransition } from "../studio-page-transition";
 
-const title = `Modern Macramé Video Tutorials & PDF Patterns | ${SITE_NAME}`;
-const description =
-  "Learn modern macramé with step-by-step HD video tutorials and printable PDF patterns in imperial and metric units.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/" },
-  // The image itself comes from app/opengraph-image.tsx.
-  openGraph: {
-    title,
-    description,
-    type: "website",
-    siteName: SITE_NAME,
-    url: "/",
-  },
+type HomePageProps = {
+  params: Promise<{ locale: string }>;
 };
 
-const steps = [
-  {
-    icon: BookOpen,
-    title: "Choose your masterclass",
-    description: "Browse detailed previews before you buy.",
-  },
-  {
-    icon: CreditCard,
-    title: "Check out securely on Boosty",
-    description:
-      "Pay in USD or EUR using international Visa, Mastercard, or PayPal. Your unique Studio Access Code is inside the post.",
-  },
-  {
-    icon: Ticket,
-    title: "Get access to your tutorial",
-    description:
-      "Visit Redeem Code for help activating access to your HD video lessons and downloadable PDF patterns.",
-  },
-];
+export async function generateMetadata({
+  params,
+}: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const canonical = localizedPath(locale);
+
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: {
+      canonical,
+      languages: languageAlternates(),
+    },
+    // The image itself comes from [locale]/opengraph-image.tsx.
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      type: "website",
+      siteName: SITE_NAME,
+      url: canonical,
+    },
+  };
+}
 
 async function VisitorNotice() {
   const request = await headers();
@@ -72,29 +69,47 @@ async function VisitorNotice() {
   return <RegionalNotice isRuVisitor={country?.toUpperCase() === "RU"} />;
 }
 
-const trustItems = [
-  { icon: BookOpen, label: "Lifetime access to videos & PDFs" },
-  { icon: Ruler, label: "Metric & imperial measurements" },
-  { icon: CreditCard, label: "Secure checkout via Boosty" },
-];
+export default async function Page({ params }: HomePageProps) {
+  const { locale } = await params;
+  const t = await getTranslations("Home");
+  const steps = [
+    {
+      icon: BookOpen,
+      title: t("stepChooseTitle"),
+      description: t("stepChooseDescription"),
+    },
+    {
+      icon: CreditCard,
+      title: t("stepCheckoutTitle"),
+      description: t("stepCheckoutDescription"),
+    },
+    {
+      icon: Ticket,
+      title: t("stepAccessTitle"),
+      description: t("stepAccessDescription"),
+    },
+  ];
+  const trustItems = [
+    { icon: BookOpen, label: t("trustLifetime") },
+    { icon: Ruler, label: t("trustMeasurements") },
+    { icon: CreditCard, label: t("trustCheckout") },
+  ];
+  const footerLinks = [
+    [t("footerTutorials"), "#tutorials"],
+    [t("footerTerms"), "/terms"],
+    [t("footerPrivacy"), "/privacy"],
+  ] as const;
 
-const footerLinks = [
-  ["Tutorials", "#tutorials"],
-  ["Terms of Service", "/terms"],
-  ["Privacy Policy", "/privacy"],
-] as const;
-
-export default function Page() {
   return (
     <div className="studio studio-home">
       <script type="application/ld+json">
-        {structuredData([organizationNode(), websiteNode()])}
+        {structuredData([organizationNode(), websiteNode(locale)])}
       </script>
       <a
-        className="fixed top-2 left-2 z-20 -translate-y-[150%] bg-background px-4 py-3 focus:translate-y-0"
+        className="fixed top-2 left-2 z-20 translate-y-[-150%] bg-background px-4 py-3 focus:translate-y-0"
         href="#main"
       >
-        Skip to content
+        {t("skipToContent")}
       </a>
       <Suspense fallback={null}>
         <VisitorNotice />
@@ -105,20 +120,17 @@ export default function Page() {
           <section className="studio-hero" aria-labelledby="hero-title">
             <div className="studio-shell studio-hero-grid">
               <div className="studio-hero-copy">
-                <p className="studio-kicker">Online macramé masterclasses</p>
+                <p className="studio-kicker">{t("kicker")}</p>
                 <h1 id="hero-title" className="studio-h1">
-                  Knot by <span>knot.</span>
+                  {t("heroTitleStart")} <span>{t("heroTitleAccent")}</span>
                 </h1>
-                <p className="studio-intro">
-                  Turn simple cord into sculptural pieces with step-by-step
-                  video lessons and printable patterns.
-                </p>
+                <p className="studio-intro">{t("intro")}</p>
                 <div className="studio-hero-actions">
                   <a className="studio-button studio-primary" href="#tutorials">
-                    Explore masterclasses <ArrowDown aria-hidden="true" />
+                    {t("exploreMasterclasses")} <ArrowDown aria-hidden="true" />
                   </a>
                   <a className="studio-text-link" href="#how-it-works">
-                    How it works <ArrowRight aria-hidden="true" />
+                    {t("howItWorks")} <ArrowRight aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -142,14 +154,14 @@ export default function Page() {
             <div className="studio-shell studio-process-layout">
               <div className="studio-process-heading" data-studio-reveal="">
                 <h2 id="process-title" className="studio-h2">
-                  From pattern to piece
+                  {t("processTitle")}
                 </h2>
                 <Link
                   className="studio-button studio-outline"
                   href="/dashboard"
                   transitionTypes={["studio-nav"]}
                 >
-                  Redeem your access code <ArrowRight aria-hidden="true" />
+                  {t("redeemAccess")} <ArrowRight aria-hidden="true" />
                 </Link>
               </div>
               <ol>
@@ -181,26 +193,18 @@ export default function Page() {
             >
               <StudioImage
                 src="/images/maker-studio.jpg"
-                alt="The maker behind The Stariva seated in her sunlit craft studio"
+                alt={t("aboutImageAlt")}
                 sizes="(max-width: 760px) 100vw, (max-width: 1270px) 50vw, 620px"
               />
             </div>
             <div className="studio-about-copy" data-studio-reveal="">
-              <p className="studio-kicker">Behind the studio</p>
+              <p className="studio-kicker">{t("aboutKicker")}</p>
               <h2 id="about-title" className="studio-h2 mt-3 mb-4">
-                Meet the maker.
+                {t("aboutTitle")}
               </h2>
-              <div className="flex max-w-[34rem] flex-col gap-3.5 leading-[1.75] text-muted-foreground">
-                <p>
-                  I teach macramé the way I like to make it, with time to see
-                  how each knot takes shape. I film from overhead so you can
-                  follow where every cord goes, and slow down the trickier knots
-                  so you can practice at your own pace.
-                </p>
-                <p>
-                  Every pattern includes imperial and metric measurements, so
-                  you can work with the tools and cord you already use.
-                </p>
+              <div className="flex max-w-136 flex-col gap-3.5 leading-[1.75] text-muted-foreground">
+                <p>{t("aboutFirst")}</p>
+                <p>{t("aboutSecond")}</p>
               </div>
             </div>
           </section>
@@ -213,11 +217,11 @@ export default function Page() {
             <div data-studio-reveal="">
               <Wordmark />
               <p className="mt-2 text-[0.78rem] text-[#e0e0d8]">
-                Modern macramé tutorials for makers worldwide.
+                {t("footerTagline")}
               </p>
             </div>
             <nav
-              aria-label="Footer navigation"
+              aria-label={t("footerNavigation")}
               className="flex flex-wrap gap-x-5 gap-y-3"
               data-studio-reveal=""
             >
@@ -245,7 +249,8 @@ export default function Page() {
                 href="mailto:hello@thestariva.com"
                 className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
               >
-                <Mail aria-hidden="true" className="size-3.5" /> Contact Support
+                <Mail aria-hidden="true" className="size-3.5" />{" "}
+                {t("contactSupport")}
               </a>
             </nav>
           </div>
@@ -253,8 +258,7 @@ export default function Page() {
             className="border-t border-white/20 py-4 text-[0.78rem] text-[#e0e0d8]"
             data-studio-reveal=""
           >
-            © 2026 {SITE_NAME}. International Digital Craft Studio. All rights
-            reserved.
+            {t("copyright", { siteName: SITE_NAME })}
           </p>
         </div>
       </footer>

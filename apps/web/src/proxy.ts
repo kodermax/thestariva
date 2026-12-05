@@ -1,8 +1,12 @@
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
+import createMiddleware from "next-intl/middleware";
+import { routing } from "~/i18n/routing";
 import {
   ATTRIBUTION_COOKIE,
   parseAttributionCookie,
 } from "~/lib/attribution-cookie";
+
+const handleI18nRouting = createMiddleware(routing);
 
 const ATTRIBUTION_KEYS = [
   "utm_source",
@@ -32,8 +36,7 @@ function readStoredAttribution(request: NextRequest) {
   return parseAttributionCookie(request.cookies.get(ATTRIBUTION_COOKIE)?.value);
 }
 
-export function proxy(request: NextRequest) {
-  const response = NextResponse.next();
+function applyAttribution(request: NextRequest, response: NextResponse) {
   const stored = readStoredAttribution(request);
   const explicit: Record<string, string> = {};
   let hasExplicitCampaign = false;
@@ -72,8 +75,12 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+export function proxy(request: NextRequest) {
+  return applyAttribution(request, handleI18nRouting(request));
+}
+
 export const config = {
   matcher: [
-    "/((?!api|_next|_vercel|icon|apple-icon|.*opengraph-image|.*\\..*).*)",
+    "/((?!api|login|_next|_vercel|icon|apple-icon|.*opengraph-image|.*\\..*).*)",
   ],
 };
