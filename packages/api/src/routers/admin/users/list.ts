@@ -60,7 +60,7 @@ export const list = adminProcedure
       : [];
     const sessions = userIds.length
       ? await context.db
-          .select({
+          .selectDistinctOn([session.userId], {
             id: session.id,
             userId: session.userId,
             createdAt: session.createdAt,
@@ -75,7 +75,7 @@ export const list = adminProcedure
           })
           .from(session)
           .where(inArray(session.userId, userIds))
-          .orderBy(desc(session.createdAt))
+          .orderBy(session.userId, desc(session.createdAt))
       : [];
 
     const attributionByUser = new Map(

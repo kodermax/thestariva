@@ -1,3 +1,4 @@
+import { isAdminEmail } from "@acme/auth/roles";
 import { eq, user } from "@acme/db";
 import { z } from "zod";
 
@@ -9,7 +10,7 @@ import { adminProcedure } from "../../../orpc";
 export const setRole = adminProcedure
   .errors({
     NOT_FOUND: { message: "Пользователь не найден" },
-    CONFLICT: { message: "Нельзя снять права администратора с самого себя" },
+    CONFLICT: { message: "Нельзя изменить роль администратора" },
   })
   .input(
     z.object({
@@ -19,7 +20,23 @@ export const setRole = adminProcedure
   )
   .handler(async ({ context, input, errors }) => {
     if (input.id === context.session.user.id && input.role !== "admin") {
-      throw errors.CONFLICT();
+      throw errors.CONFLICT({
+        message: "Нельзя снять права администратора с самого себя",
+      });
+    }
+
+    if (input.role !== "admin") {
+      const target = await context.db.query.user.findFirst({
+        where: eq(user.id, input.id),
+        columns: { email: true },
+      });
+      if (!target) throw errors.NOT_FOUND();
+      if (isAdminEmail(target.email)) {
+        throw errors.CONFLICT({
+          message:
+            "Этот email входит в ADMIN_EMAILS: роль в базе не отзывает административный доступ",
+        });
+      }
     }
 
     const [updated] = await context.db

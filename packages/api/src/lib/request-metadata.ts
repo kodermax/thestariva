@@ -1,3 +1,5 @@
+import { env } from "@acme/config";
+
 function firstHeader(headers: Headers, names: string[]) {
   for (const name of names) {
     const value = headers.get(name);
@@ -14,19 +16,18 @@ function decodeHeaderValue(value: string | undefined) {
   }
 }
 
-export function getClientIp(headers: Headers) {
-  const direct = firstHeader(headers, [
-    "cf-connecting-ip",
-    "x-real-ip",
-    "x-client-ip",
-  ]);
-  if (direct) return direct;
+function firstForwardedIp(value: string | undefined) {
+  return value?.split(",")[0]?.trim() || undefined;
+}
 
-  const forwarded = firstHeader(headers, [
-    "x-forwarded-for",
-    "x-vercel-forwarded-for",
-  ]);
-  return forwarded?.split(",")[0]?.trim();
+export function getClientIp(headers: Headers) {
+  const trustedHeader = env.TRUSTED_PROXY_CLIENT_IP_HEADER;
+  if (trustedHeader) {
+    return firstForwardedIp(headers.get(trustedHeader) ?? undefined);
+  }
+
+  if (!env.VERCEL_ENV) return undefined;
+  return firstForwardedIp(headers.get("x-forwarded-for") ?? undefined);
 }
 
 export function getGeoMetadata(headers: Headers) {
@@ -65,9 +66,13 @@ export function parseUserAgent(userAgent: string | null | undefined) {
     ? undefined
     : ua.includes("ipad") || ua.includes("tablet")
       ? "tablet"
-      : ua.includes("mobile") || ua.includes("iphone") || ua.includes("android")
-        ? "mobile"
-        : "desktop";
+      : ua.includes("android") && !ua.includes("mobile")
+        ? "tablet"
+        : ua.includes("mobile") ||
+            ua.includes("iphone") ||
+            ua.includes("android")
+          ? "mobile"
+          : "desktop";
 
   const browser = ua.includes("edg/")
     ? "Edge"
@@ -75,7 +80,7 @@ export function parseUserAgent(userAgent: string | null | undefined) {
       ? "Yandex Browser"
       : ua.includes("opr/") || ua.includes("opera")
         ? "Opera"
-        : ua.includes("firefox")
+        : ua.includes("firefox") || ua.includes("fxios/")
           ? "Firefox"
           : ua.includes("chrome") || ua.includes("crios")
             ? "Chrome"

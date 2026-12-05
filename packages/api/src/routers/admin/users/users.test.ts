@@ -2,7 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { account, session as sessionTable, UserAttribution } from "@acme/db";
 import { call, isDefinedError } from "@orpc/server";
 
-import { createSession, setupTestApi } from "../../../../test/helpers";
+import {
+  ADMIN_EMAIL,
+  createSession,
+  setupTestApi,
+} from "../../../../test/helpers";
 import { adminUsersRouter } from ".";
 
 let api: Awaited<ReturnType<typeof setupTestApi>>;
@@ -16,8 +20,12 @@ async function createAdmin() {
   return createSession(api.db, { role: "admin", name: "Admin" });
 }
 
-async function insertSession(userId: string, ipAddress = "203.0.113.10") {
-  const now = new Date();
+async function insertSession(
+  userId: string,
+  ipAddress = "203.0.113.10",
+  createdAt = new Date(),
+) {
+  const now = createdAt;
   const [row] = await api.db
     .insert(sessionTable)
     .values({
@@ -44,7 +52,16 @@ describe("admin.users.list", () => {
       email: "lead@test.local",
       name: "Lead",
     });
-    await insertSession(target.user.id);
+    await insertSession(
+      target.user.id,
+      "198.51.100.10",
+      new Date("2026-01-01T10:00:00Z"),
+    );
+    await insertSession(
+      target.user.id,
+      "203.0.113.10",
+      new Date("2026-01-02T10:00:00Z"),
+    );
     await api.db.insert(UserAttribution).values({
       userId: target.user.id,
       firstIpAddress: "203.0.113.10",
@@ -135,6 +152,53 @@ describe("admin.users moderation", () => {
     );
 
     expect(updated).toMatchObject({ banned: true, banReason: "spam" });
+    expect(detail.stats.sessions).toBe(0);
+  });
+
+  it("rejects demoting a bootstrap admin email", async () => {
+    const admin = await createAdmin();
+    const bootstrapAdmin = await createSession(api.db, {
+      email: ADMIN_EMAIL,
+      role: "admin",
+    });
+
+    const error = await call(
+      adminUsersRouter.setRole,
+      { id: bootstrapAdmin.user.id, role: "user" },
+      { context: api.context(admin) },
+    ).catch((e) => e);
+
+    expect(isDefinedError(error)).toBe(true);
+    expect(error.code).toBe("CONFLICT");
+    expect(error.message).toContain("ADMIN_EMAILS");
+  });
+
+  it("counts sessions actually removed by revokeSessions", async () => {
+    const admin = await createAdmin();
+    const target = await createSession(api.db);
+    await insertSession(
+      target.user.id,
+      "203.0.113.10",
+      new Date("2026-01-01T10:00:00Z"),
+    );
+    await insertSession(
+      target.user.id,
+      "203.0.113.11",
+      new Date("2026-01-02T10:00:00Z"),
+    );
+
+    const result = await call(
+      adminUsersRouter.revokeSessions,
+      { id: target.user.id },
+      { context: api.context(admin) },
+    );
+    const detail = await call(
+      adminUsersRouter.byId,
+      { id: target.user.id },
+      { context: api.context(admin) },
+    );
+
+    expect(result.revoked).toBe(2);
     expect(detail.stats.sessions).toBe(0);
   });
 });

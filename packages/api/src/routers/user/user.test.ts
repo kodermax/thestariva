@@ -149,4 +149,43 @@ describe("user.trackAttribution", () => {
       lastLandingPage: "https://app.thestariva.com/settings",
     });
   });
+
+  it("uses request metadata for last touch before session metadata", async () => {
+    const session = await createSession(api.db, {
+      session: {
+        ipAddress: "192.0.2.10",
+        city: "Санкт-Петербург",
+        region: "SPE",
+        country: "RU",
+        userAgent: "Session User Agent",
+      },
+    });
+    const context = api.context(session);
+    context.headers = new Headers({
+      "cf-connecting-ip": "203.0.113.30",
+      "user-agent": "Request User Agent",
+      "x-vercel-ip-city": "Paris",
+      "x-vercel-ip-country-region": "IDF",
+      "x-vercel-ip-country": "FR",
+    });
+
+    const result = await call(
+      userRouter.trackAttribution,
+      { currentPage: "https://app.thestariva.com/dashboard" },
+      { context },
+    );
+
+    expect(result).toMatchObject({
+      firstIpAddress: "192.0.2.10",
+      firstCity: "Санкт-Петербург",
+      firstRegion: "SPE",
+      firstCountry: "RU",
+      firstUserAgent: "Session User Agent",
+      lastIpAddress: "203.0.113.30",
+      lastCity: "Paris",
+      lastRegion: "IDF",
+      lastCountry: "FR",
+      lastUserAgent: "Request User Agent",
+    });
+  });
 });

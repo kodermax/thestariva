@@ -30,6 +30,11 @@ export const env = createEnv({
     EMAIL_SANDBOX_HOST: z.string().default("localhost"),
     EMAIL_FROM: z.string().default("Acme <onboarding@resend.dev>"),
 
+    TRUSTED_PROXY_CLIENT_IP_HEADER: z
+      .string()
+      .regex(/^[a-z0-9-]+$/)
+      .optional(),
+
     // Auth
     AUTH_SECRET: z.string().optional(),
     AUTH_GOOGLE_ID: z.string().optional(),
@@ -70,6 +75,7 @@ export const env = createEnv({
     VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
     POSTGRES_URL: process.env.POSTGRES_URL,
     APP_URL: process.env.APP_URL,
+    TRUSTED_PROXY_CLIENT_IP_HEADER: process.env.TRUSTED_PROXY_CLIENT_IP_HEADER,
     YANDEX_POSTBOX_ENDPOINT: process.env.YANDEX_POSTBOX_ENDPOINT,
     YANDEX_POSTBOX_REGION: process.env.YANDEX_POSTBOX_REGION,
     YANDEX_POSTBOX_ACCESS_KEY_ID: process.env.YANDEX_POSTBOX_ACCESS_KEY_ID,

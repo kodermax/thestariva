@@ -61,7 +61,7 @@ export default async function TutorialPage({ params }: TutorialProps) {
         ])}
       </script>
       <article className="grid items-start gap-8 md:grid-cols-2 lg:gap-16">
-        <div className="relative isolate aspect-[4/5] overflow-hidden rounded-xl bg-muted">
+        <div className="relative isolate aspect-4/5 overflow-hidden rounded-xl bg-muted">
           <StudioImage
             src={`/images/${tutorial.slug}.webp`}
             alt={tutorial.alt}

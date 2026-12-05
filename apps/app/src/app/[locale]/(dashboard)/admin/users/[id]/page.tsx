@@ -77,13 +77,11 @@ async function UserDetail({ params }: { params: Params }) {
   });
   const { user, attribution, sessions, accounts, stats } = data;
   const latestSession = sessions[0];
-  const device = latestSession
-    ? {
-        browser: latestSession.browser,
-        os: latestSession.os,
-        deviceType: latestSession.deviceType,
-      }
-    : data.attributionDevice;
+  const device = {
+    browser: latestSession?.browser ?? data.attributionDevice.browser,
+    os: latestSession?.os ?? data.attributionDevice.os,
+    deviceType: latestSession?.deviceType ?? data.attributionDevice.deviceType,
+  };
 
   const profileFields: DetailField[] = [
     ["ID", user.id, true],

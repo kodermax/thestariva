@@ -10,7 +10,8 @@
     "lint": "biome lint .",
     "check": "biome check .",
     "start": "bun --env-file=../../.env run next start -p 3001",
-    "typecheck": "bun --env-file=../../.env run next typegen && tsc --noEmit"
+    "typecheck": "bun --env-file=../../.env run next typegen && tsc --noEmit",
+    "test": "bun test"
   },
   "dependencies": {
     "@acme/ui": "workspace:*",

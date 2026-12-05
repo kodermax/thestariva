@@ -1,8 +1,11 @@
 import type { NextRequest } from "next/server";
 import { connection } from "next/server";
 import { env } from "~/env";
+import {
+  ATTRIBUTION_COOKIE,
+  parseAttributionCookie,
+} from "~/lib/attribution-cookie";
 
-const ATTRIBUTION_COOKIE = "thestariva_attribution";
 const ATTRIBUTION_KEYS = [
   "utm_source",
   "utm_medium",
@@ -19,17 +22,7 @@ const ATTRIBUTION_KEYS = [
 ] as const;
 
 function readCookieAttribution(request: NextRequest) {
-  try {
-    const raw = request.cookies.get(ATTRIBUTION_COOKIE)?.value;
-    if (!raw) return {};
-    try {
-      return JSON.parse(raw) as Record<string, string>;
-    } catch {
-      return JSON.parse(decodeURIComponent(raw)) as Record<string, string>;
-    }
-  } catch {
-    return {};
-  }
+  return parseAttributionCookie(request.cookies.get(ATTRIBUTION_COOKIE)?.value);
 }
 
 export async function GET(request: NextRequest) {

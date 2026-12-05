@@ -5,7 +5,6 @@ import { useSession } from "~/auth/client";
 import { client } from "~/orpc/react";
 
 const STORAGE_KEY = "thestariva.attribution.v1";
-const SUBMITTED_KEY = "thestariva.attribution.submitted.v1";
 
 const campaignKeys = [
   "utmSource",
@@ -34,6 +33,14 @@ function readStoredAttribution(): StoredAttribution | null {
     return raw ? (JSON.parse(raw) as StoredAttribution) : null;
   } catch {
     return null;
+  }
+}
+
+function writeStoredAttribution(attribution: StoredAttribution) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(attribution));
+  } catch {
+    return;
   }
 }
 
@@ -85,7 +92,7 @@ export function AttributionTracker() {
   useEffect(() => {
     const current = readCurrentAttribution();
     const attribution = mergeAttribution(readStoredAttribution(), current);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(attribution));
+    writeStoredAttribution(attribution);
 
     if (!userId || !sessionId || inFlight.current) return;
 
@@ -98,16 +105,9 @@ export function AttributionTracker() {
       screenWidth: window.screen.width,
       screenHeight: window.screen.height,
     };
-    const payloadHash = JSON.stringify(payload);
-    const submittedKey = `${SUBMITTED_KEY}:${userId}:${sessionId}`;
-    if (localStorage.getItem(submittedKey) === payloadHash) return;
-
     inFlight.current = true;
     void client.user
       .trackAttribution(payload)
-      .then(() => {
-        localStorage.setItem(submittedKey, payloadHash);
-      })
       .catch(() => undefined)
       .finally(() => {
         inFlight.current = false;

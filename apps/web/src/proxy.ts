@@ -1,6 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
+import {
+  ATTRIBUTION_COOKIE,
+  parseAttributionCookie,
+} from "~/lib/attribution-cookie";
 
-const ATTRIBUTION_COOKIE = "thestariva_attribution";
 const ATTRIBUTION_KEYS = [
   "utm_source",
   "utm_medium",
@@ -26,17 +29,7 @@ function externalReferrer(request: NextRequest) {
 }
 
 function readStoredAttribution(request: NextRequest) {
-  try {
-    const raw = request.cookies.get(ATTRIBUTION_COOKIE)?.value;
-    if (!raw) return {};
-    try {
-      return JSON.parse(raw) as Record<string, string>;
-    } catch {
-      return JSON.parse(decodeURIComponent(raw)) as Record<string, string>;
-    }
-  } catch {
-    return {};
-  }
+  return parseAttributionCookie(request.cookies.get(ATTRIBUTION_COOKIE)?.value);
 }
 
 export function proxy(request: NextRequest) {

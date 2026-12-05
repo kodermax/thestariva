@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { pgTable } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 
 import { user } from "../auth/user";
 
@@ -56,3 +57,27 @@ export const UserAttribution = pgTable("user_attributions", (t) => ({
     .notNull()
     .$onUpdateFn(() => sql`now()`),
 }));
+
+export const CreateUserAttributionSchema = createInsertSchema(
+  UserAttribution,
+).omit({
+  userId: true,
+  firstSeenAt: true,
+  lastSeenAt: true,
+  firstIpAddress: true,
+  lastIpAddress: true,
+  firstCity: true,
+  lastCity: true,
+  firstRegion: true,
+  lastRegion: true,
+  firstCountry: true,
+  lastCountry: true,
+  firstUserAgent: true,
+  lastUserAgent: true,
+  firstLandingPage: true,
+  lastLandingPage: true,
+  firstReferrer: true,
+  lastReferrer: true,
+  createdAt: true,
+  updatedAt: true,
+});

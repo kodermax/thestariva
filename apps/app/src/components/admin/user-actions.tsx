@@ -88,9 +88,13 @@ export function AdminUserActions({
               setBanned.mutate({ id, banned: false });
               return;
             }
-            const reason =
-              prompt("Причина блокировки (необязательно):") ?? undefined;
-            setBanned.mutate({ id, banned: true, reason });
+            const reason = prompt("Причина блокировки (необязательно):");
+            if (reason === null) return;
+            setBanned.mutate({
+              id,
+              banned: true,
+              reason: reason === "" ? undefined : reason,
+            });
           }}
         >
           <Ban />

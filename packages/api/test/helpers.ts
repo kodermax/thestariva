@@ -9,7 +9,12 @@ export const ADMIN_EMAIL = "admin@test.local";
 /** Inserts a user row and returns a matching Better Auth session. */
 export async function createSession(
   db: Database,
-  overrides: { email?: string; name?: string; role?: string } = {},
+  overrides: {
+    email?: string;
+    name?: string;
+    role?: string;
+    session?: Partial<Session["session"]>;
+  } = {},
 ): Promise<Session> {
   const now = new Date();
   const [row] = await db
@@ -32,6 +37,7 @@ export async function createSession(
       expiresAt: new Date(now.getTime() + 60_000),
       createdAt: now,
       updatedAt: now,
+      ...overrides.session,
     },
   };
 }

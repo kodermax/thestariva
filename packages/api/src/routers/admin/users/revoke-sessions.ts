@@ -1,4 +1,4 @@
-import { eq, session, sql, user } from "@acme/db";
+import { eq, session, user } from "@acme/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";
@@ -16,11 +16,10 @@ export const revokeSessions = adminProcedure
     });
     if (!found) throw errors.NOT_FOUND();
 
-    const [before] = await context.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(session)
-      .where(eq(session.userId, input.id));
-    await context.db.delete(session).where(eq(session.userId, input.id));
+    const revokedRows = await context.db
+      .delete(session)
+      .where(eq(session.userId, input.id))
+      .returning({ id: session.id });
 
-    return { revoked: before?.count ?? 0 };
+    return { revoked: revokedRows.length };
   });

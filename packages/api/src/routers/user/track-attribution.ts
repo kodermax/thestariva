@@ -1,11 +1,11 @@
-import { eq, UserAttribution } from "@acme/db";
+import { CreateUserAttributionSchema, sql, UserAttribution } from "@acme/db";
 import { z } from "zod";
 
 import { getClientIp, getGeoMetadata } from "../../lib/request-metadata";
 import { protectedProcedure } from "../../orpc";
 
 const optionalText = (max: number) => z.string().max(max).optional();
-const optionalDimension = z.number().int().min(1).max(10000).optional();
+const present = <T>(value: T | null | undefined) => value ?? undefined;
 
 /**
  * Record first-touch attribution and refresh the caller's latest technical
@@ -21,20 +21,7 @@ export const trackAttribution = protectedProcedure
       currentPage: optionalText(2048),
       referrer: optionalText(2048),
       currentReferrer: optionalText(2048),
-      utmSource: optionalText(256),
-      utmMedium: optionalText(256),
-      utmCampaign: optionalText(512),
-      utmTerm: optionalText(512),
-      utmContent: optionalText(512),
-      gclid: optionalText(256),
-      yclid: optionalText(256),
-      fbclid: optionalText(256),
-      msclkid: optionalText(256),
-      ttclid: optionalText(256),
-      clientTimezone: optionalText(128),
-      clientLocale: optionalText(64),
-      screenWidth: optionalDimension,
-      screenHeight: optionalDimension,
+      ...CreateUserAttributionSchema.shape,
     }),
   )
   .handler(async ({ context, input }) => {
@@ -42,104 +29,102 @@ export const trackAttribution = protectedProcedure
     const now = new Date();
     const authSession = context.session.session;
     const headerGeo = getGeoMetadata(context.headers);
-    const ip = authSession.ipAddress ?? getClientIp(context.headers);
-    const geo = {
+    const requestIp = getClientIp(context.headers);
+    const requestUserAgent = context.headers.get("user-agent") ?? undefined;
+
+    const firstIp = authSession.ipAddress ?? requestIp;
+    const firstGeo = {
       city: authSession.city ?? headerGeo.city,
       region: authSession.region ?? headerGeo.region,
       country: authSession.country ?? headerGeo.country,
     };
-    const userAgent =
-      authSession.userAgent ?? context.headers.get("user-agent") ?? undefined;
+    const firstUserAgent = authSession.userAgent ?? requestUserAgent;
+    const lastGeo = {
+      city: headerGeo.city ?? authSession.city,
+      region: headerGeo.region ?? authSession.region,
+      country: headerGeo.country ?? authSession.country,
+    };
+    const lastUserAgent = requestUserAgent ?? authSession.userAgent;
     const currentPage = input.currentPage ?? input.landingPage;
 
     const firstTouch = {
-      firstIpAddress: ip,
-      firstCity: geo.city,
-      firstRegion: geo.region,
-      firstCountry: geo.country,
-      firstUserAgent: userAgent,
+      firstIpAddress: firstIp,
+      firstCity: firstGeo.city,
+      firstRegion: firstGeo.region,
+      firstCountry: firstGeo.country,
+      firstUserAgent,
       firstLandingPage: input.landingPage ?? currentPage,
       firstReferrer: input.referrer,
-      utmSource: input.utmSource,
-      utmMedium: input.utmMedium,
-      utmCampaign: input.utmCampaign,
-      utmTerm: input.utmTerm,
-      utmContent: input.utmContent,
-      gclid: input.gclid,
-      yclid: input.yclid,
-      fbclid: input.fbclid,
-      msclkid: input.msclkid,
-      ttclid: input.ttclid,
+      utmSource: present(input.utmSource),
+      utmMedium: present(input.utmMedium),
+      utmCampaign: present(input.utmCampaign),
+      utmTerm: present(input.utmTerm),
+      utmContent: present(input.utmContent),
+      gclid: present(input.gclid),
+      yclid: present(input.yclid),
+      fbclid: present(input.fbclid),
+      msclkid: present(input.msclkid),
+      ttclid: present(input.ttclid),
     } as const;
 
     const lastTouch = {
       lastSeenAt: now,
-      lastIpAddress: ip,
-      lastCity: geo.city,
-      lastRegion: geo.region,
-      lastCountry: geo.country,
-      lastUserAgent: userAgent,
+      lastIpAddress: requestIp ?? authSession.ipAddress,
+      lastCity: lastGeo.city,
+      lastRegion: lastGeo.region,
+      lastCountry: lastGeo.country,
+      lastUserAgent,
       lastLandingPage: currentPage,
       lastReferrer: input.currentReferrer ?? input.referrer,
-      clientTimezone: input.clientTimezone,
-      clientLocale: input.clientLocale,
-      screenWidth: input.screenWidth,
-      screenHeight: input.screenHeight,
+      clientTimezone: present(input.clientTimezone),
+      clientLocale: present(input.clientLocale),
+      screenWidth: present(input.screenWidth),
+      screenHeight: present(input.screenHeight),
     } as const;
 
-    const existing = await context.db.query.UserAttribution.findFirst({
-      where: eq(UserAttribution.userId, userId),
-    });
-
-    if (!existing) {
-      const [created] = await context.db
-        .insert(UserAttribution)
-        .values({
-          userId,
-          firstSeenAt: now,
-          ...firstTouch,
-          ...lastTouch,
-        })
-        .returning();
-      return created;
-    }
-
-    const [updated] = await context.db
-      .update(UserAttribution)
-      .set({
-        firstIpAddress: existing.firstIpAddress ?? firstTouch.firstIpAddress,
-        firstCity: existing.firstCity ?? firstTouch.firstCity,
-        firstRegion: existing.firstRegion ?? firstTouch.firstRegion,
-        firstCountry: existing.firstCountry ?? firstTouch.firstCountry,
-        firstUserAgent: existing.firstUserAgent ?? firstTouch.firstUserAgent,
-        firstLandingPage:
-          existing.firstLandingPage ?? firstTouch.firstLandingPage,
-        firstReferrer: existing.firstReferrer ?? firstTouch.firstReferrer,
-        utmSource: existing.utmSource ?? firstTouch.utmSource,
-        utmMedium: existing.utmMedium ?? firstTouch.utmMedium,
-        utmCampaign: existing.utmCampaign ?? firstTouch.utmCampaign,
-        utmTerm: existing.utmTerm ?? firstTouch.utmTerm,
-        utmContent: existing.utmContent ?? firstTouch.utmContent,
-        gclid: existing.gclid ?? firstTouch.gclid,
-        yclid: existing.yclid ?? firstTouch.yclid,
-        fbclid: existing.fbclid ?? firstTouch.fbclid,
-        msclkid: existing.msclkid ?? firstTouch.msclkid,
-        ttclid: existing.ttclid ?? firstTouch.ttclid,
-        lastIpAddress: lastTouch.lastIpAddress ?? existing.lastIpAddress,
-        lastCity: lastTouch.lastCity ?? existing.lastCity,
-        lastRegion: lastTouch.lastRegion ?? existing.lastRegion,
-        lastCountry: lastTouch.lastCountry ?? existing.lastCountry,
-        lastUserAgent: lastTouch.lastUserAgent ?? existing.lastUserAgent,
-        lastLandingPage: lastTouch.lastLandingPage ?? existing.lastLandingPage,
-        lastReferrer: lastTouch.lastReferrer ?? existing.lastReferrer,
-        clientTimezone: lastTouch.clientTimezone ?? existing.clientTimezone,
-        clientLocale: lastTouch.clientLocale ?? existing.clientLocale,
-        screenWidth: lastTouch.screenWidth ?? existing.screenWidth,
-        screenHeight: lastTouch.screenHeight ?? existing.screenHeight,
-        lastSeenAt: now,
+    const [row] = await context.db
+      .insert(UserAttribution)
+      .values({
+        userId,
+        firstSeenAt: now,
+        ...firstTouch,
+        ...lastTouch,
       })
-      .where(eq(UserAttribution.userId, userId))
+      .onConflictDoUpdate({
+        target: UserAttribution.userId,
+        set: {
+          firstIpAddress: sql`coalesce(${UserAttribution.firstIpAddress}, ${firstTouch.firstIpAddress ?? null})`,
+          firstCity: sql`coalesce(${UserAttribution.firstCity}, ${firstTouch.firstCity ?? null})`,
+          firstRegion: sql`coalesce(${UserAttribution.firstRegion}, ${firstTouch.firstRegion ?? null})`,
+          firstCountry: sql`coalesce(${UserAttribution.firstCountry}, ${firstTouch.firstCountry ?? null})`,
+          firstUserAgent: sql`coalesce(${UserAttribution.firstUserAgent}, ${firstTouch.firstUserAgent ?? null})`,
+          firstLandingPage: sql`coalesce(${UserAttribution.firstLandingPage}, ${firstTouch.firstLandingPage ?? null})`,
+          firstReferrer: sql`coalesce(${UserAttribution.firstReferrer}, ${firstTouch.firstReferrer ?? null})`,
+          utmSource: sql`coalesce(${UserAttribution.utmSource}, ${firstTouch.utmSource ?? null})`,
+          utmMedium: sql`coalesce(${UserAttribution.utmMedium}, ${firstTouch.utmMedium ?? null})`,
+          utmCampaign: sql`coalesce(${UserAttribution.utmCampaign}, ${firstTouch.utmCampaign ?? null})`,
+          utmTerm: sql`coalesce(${UserAttribution.utmTerm}, ${firstTouch.utmTerm ?? null})`,
+          utmContent: sql`coalesce(${UserAttribution.utmContent}, ${firstTouch.utmContent ?? null})`,
+          gclid: sql`coalesce(${UserAttribution.gclid}, ${firstTouch.gclid ?? null})`,
+          yclid: sql`coalesce(${UserAttribution.yclid}, ${firstTouch.yclid ?? null})`,
+          fbclid: sql`coalesce(${UserAttribution.fbclid}, ${firstTouch.fbclid ?? null})`,
+          msclkid: sql`coalesce(${UserAttribution.msclkid}, ${firstTouch.msclkid ?? null})`,
+          ttclid: sql`coalesce(${UserAttribution.ttclid}, ${firstTouch.ttclid ?? null})`,
+          lastIpAddress: sql`coalesce(${lastTouch.lastIpAddress ?? null}, ${UserAttribution.lastIpAddress})`,
+          lastCity: sql`coalesce(${lastTouch.lastCity ?? null}, ${UserAttribution.lastCity})`,
+          lastRegion: sql`coalesce(${lastTouch.lastRegion ?? null}, ${UserAttribution.lastRegion})`,
+          lastCountry: sql`coalesce(${lastTouch.lastCountry ?? null}, ${UserAttribution.lastCountry})`,
+          lastUserAgent: sql`coalesce(${lastTouch.lastUserAgent ?? null}, ${UserAttribution.lastUserAgent})`,
+          lastLandingPage: sql`coalesce(${lastTouch.lastLandingPage ?? null}, ${UserAttribution.lastLandingPage})`,
+          lastReferrer: sql`coalesce(${lastTouch.lastReferrer ?? null}, ${UserAttribution.lastReferrer})`,
+          clientTimezone: sql`coalesce(${lastTouch.clientTimezone ?? null}, ${UserAttribution.clientTimezone})`,
+          clientLocale: sql`coalesce(${lastTouch.clientLocale ?? null}, ${UserAttribution.clientLocale})`,
+          screenWidth: sql`coalesce(${lastTouch.screenWidth ?? null}, ${UserAttribution.screenWidth})`,
+          screenHeight: sql`coalesce(${lastTouch.screenHeight ?? null}, ${UserAttribution.screenHeight})`,
+          lastSeenAt: now,
+        },
+      })
       .returning();
 
-    return updated;
+    return row;
   });

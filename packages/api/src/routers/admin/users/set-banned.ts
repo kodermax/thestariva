@@ -1,4 +1,4 @@
-import { eq, session, user } from "@acme/db";
+import { eq, session, sql, user } from "@acme/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";
@@ -23,21 +23,31 @@ export const setBanned = adminProcedure
       throw errors.CONFLICT();
     }
 
-    const [updated] = await context.db
-      .update(user)
-      .set({
-        banned: input.banned,
-        banReason: input.banned ? input.reason || null : null,
-        banExpires: null,
-      })
-      .where(eq(user.id, input.id))
-      .returning();
+    const result = (await context.db.execute(sql`
+      with updated_user as (
+        update ${user}
+        set
+          "banned" = ${input.banned},
+          "ban_reason" = ${input.banned ? input.reason || null : null},
+          "ban_expires" = null,
+          "updated_at" = now()
+        where ${user.id} = ${input.id}
+        returning ${user.id}
+      ), deleted_sessions as (
+        delete from ${session}
+        where ${session.userId} in (select "id" from updated_user)
+          and ${input.banned}::boolean
+        returning ${session.id}
+      )
+      select "id" from updated_user
+    `)) as { rows: { id: string }[] };
 
+    if (!result.rows[0]) throw errors.NOT_FOUND();
+
+    const updated = await context.db.query.user.findFirst({
+      where: eq(user.id, input.id),
+    });
     if (!updated) throw errors.NOT_FOUND();
-
-    if (input.banned) {
-      await context.db.delete(session).where(eq(session.userId, input.id));
-    }
 
     return updated;
   });
