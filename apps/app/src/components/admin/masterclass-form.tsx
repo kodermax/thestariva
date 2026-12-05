@@ -20,6 +20,7 @@ import {
 } from "@acme/ui";
 import { isDefinedError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { orpc } from "~/orpc/react";
@@ -58,6 +59,8 @@ export interface MasterclassFormData {
   sortOrder: number;
   releaseAt: Date | null;
   supportChatUrl: string | null;
+  coverUrl: string | null;
+  briefImageUrl: string | null;
   published: boolean;
 }
 
@@ -157,6 +160,62 @@ const LEVEL_LABELS: Record<Level, string> = {
   intermediate: "Средний",
   advanced: "Продвинутый",
 };
+
+const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
+const MAX_IMAGE_SIZE_BYTES = 4 * 1024 * 1024;
+
+type MasterclassImageKind = "cover" | "brief";
+
+function MasterclassImageField({
+  label,
+  imageUrl,
+  pending,
+  onSelect,
+}: {
+  label: string;
+  imageUrl: string | null;
+  pending: boolean;
+  onSelect: (file: File) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      <div className="relative h-36 overflow-hidden rounded-md border bg-muted">
+        {imageUrl ? (
+          <Image
+            src={imageUrl}
+            alt={label}
+            fill
+            sizes="(min-width: 640px) 320px, 100vw"
+            className="object-cover"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
+            Нет изображения
+          </div>
+        )}
+      </div>
+      <Input
+        type="file"
+        accept={IMAGE_ACCEPT}
+        disabled={pending}
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (!file) return;
+          if (file.size > MAX_IMAGE_SIZE_BYTES) {
+            toast.error("Изображение должно быть не больше 4 МБ");
+            return;
+          }
+          onSelect(file);
+        }}
+      />
+      <p className="text-muted-foreground text-xs">
+        JPEG, PNG, WebP или AVIF, до 4 МБ. Загрузка сохраняется сразу.
+      </p>
+    </div>
+  );
+}
 
 function LocaleFields({
   value,
@@ -275,6 +334,10 @@ export function MasterclassForm({
     initialData?.supportChatUrl ?? "",
   );
   const [published, setPublished] = useState(initialData?.published ?? false);
+  const [coverUrl, setCoverUrl] = useState(initialData?.coverUrl ?? null);
+  const [briefImageUrl, setBriefImageUrl] = useState(
+    initialData?.briefImageUrl ?? null,
+  );
   const [slugError, setSlugError] = useState<string | null>(null);
 
   const invalidate = async () => {
@@ -313,7 +376,28 @@ export function MasterclassForm({
     },
   });
 
+  const uploadImage = useMutation({
+    ...orpc.admin.masterclasses.uploadImage.mutationOptions(),
+    onSuccess: async (updated, variables) => {
+      toast.success("Изображение загружено");
+      if (variables.kind === "cover") {
+        setCoverUrl(updated.coverUrl);
+      } else {
+        setBriefImageUrl(updated.briefImageUrl);
+      }
+      await invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const pending = create.isPending || update.isPending;
+
+  function selectImage(kind: MasterclassImageKind, file: File) {
+    if (!initialData) return;
+    uploadImage.mutate({ masterclassId: initialData.id, kind, file });
+  }
 
   function localizedValues() {
     const translations: Translations = {};
@@ -405,6 +489,28 @@ export function MasterclassForm({
           <LocaleFields value={es} onChange={setEs} requireTitle={false} />
         </TabsContent>
       </Tabs>
+
+      {initialData ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <MasterclassImageField
+            label="Обложка"
+            imageUrl={coverUrl}
+            pending={uploadImage.isPending}
+            onSelect={(file) => selectImage("cover", file)}
+          />
+          <MasterclassImageField
+            label="Картинка брифа"
+            imageUrl={briefImageUrl}
+            pending={uploadImage.isPending}
+            onSelect={(file) => selectImage("brief", file)}
+          />
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-sm">
+          Обложку и картинку брифа можно будет загрузить после создания
+          мастер-класса.
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">

@@ -11,8 +11,11 @@ import { masterclassesToImport } from "./import-masterclasses.data";
  *
  * Idempotent: masterclasses are matched by slug, lessons by
  * (masterclassId, legacyVideoKey). Existing rows are updated in place, so
- * re-running after editing the data file syncs the content. Lessons added
- * manually through the admin (without a legacy video key) are never touched.
+ * re-running after editing the data file syncs the content — except images:
+ * once a masterclass exists, its cover/brief image URLs are managed through
+ * the admin and the Vercel Blob migration, never overwritten back to the
+ * legacy CDN URLs from the data file. Lessons added manually through the
+ * admin (without a legacy video key) are never touched.
  *
  * Plain console output, like the other CLI scripts in this folder.
  */
@@ -23,7 +26,7 @@ async function main() {
   let lessonsUpdated = 0;
 
   for (const input of masterclassesToImport) {
-    const { lessons, ...masterclassValues } = input;
+    const { lessons, coverUrl, briefImageUrl, ...masterclassContent } = input;
 
     const existing = await db.query.Masterclass.findFirst({
       where: (mc, { eq: eqOp }) => eqOp(mc.slug, input.slug),
@@ -33,14 +36,14 @@ async function main() {
     if (existing) {
       await db
         .update(Masterclass)
-        .set(masterclassValues)
+        .set(masterclassContent)
         .where(eq(Masterclass.id, existing.id));
       masterclassId = existing.id;
       updated += 1;
     } else {
       const [inserted] = await db
         .insert(Masterclass)
-        .values(masterclassValues)
+        .values({ ...masterclassContent, coverUrl, briefImageUrl })
         .returning({ id: Masterclass.id });
       if (!inserted) throw new Error(`Insert of ${input.slug} returned no row`);
       masterclassId = inserted.id;

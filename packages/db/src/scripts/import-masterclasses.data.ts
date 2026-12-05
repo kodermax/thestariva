@@ -35,7 +35,7 @@ export interface ImportMasterclass {
   sortOrder: number;
   releaseAt: Date | null;
   supportChatUrl: string | null;
-  legacyCoverUrl: string;
+  coverUrl: string;
   title: string;
   subtitle: string;
   description: string;
@@ -94,12 +94,12 @@ export const masterclassesToImport: ImportMasterclass[] = [
     sortOrder: 0,
     releaseAt: null,
     supportChatUrl: null,
-    legacyCoverUrl:
+    coverUrl:
       "https://cdn.stariva.ru/workshops/poyas-makrame-serdce/2e49bd3d6fa5b677.jpg",
     title: 'Macramé "Heart" Belt',
     subtitle: "Free masterclass: a woven belt with a heart pattern",
     description:
-      "A free masterclass to get to know macramé: weave a belt with a heart pattern in a single video lesson. A great way to try the technique before committing to a bigger course.",
+      "I created this free masterclass as an introduction to macramé: weave a belt with a heart pattern in a single video lesson. It’s a great way to try the technique before committing to a bigger course.",
     whatYouLearn: [
       "Basic macramé knots for a belt",
       "Weaving the heart pattern",
@@ -122,7 +122,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         subtitle:
           "Masterclass gratuite : une ceinture tressée avec un motif en cœur",
         description:
-          "Une masterclass gratuite pour découvrir le macramé : tressez une ceinture avec un motif en cœur en une seule leçon vidéo. Une bonne façon d'essayer la technique avant de se lancer dans un cours plus complet.",
+          "J’ai créé cette masterclass gratuite pour vous faire découvrir le macramé : tressez une ceinture avec un motif en cœur en une seule leçon vidéo. C’est une bonne façon d'essayer la technique avant de vous lancer dans un cours plus complet.",
         whatYouLearn: [
           "Les nœuds de macramé de base pour une ceinture",
           "Le tressage du motif en cœur",
@@ -141,7 +141,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         subtitle:
           "Masterclass gratuita: un cinturón trenzado con un patrón de corazón",
         description:
-          "Una masterclass gratuita para conocer el macramé: teje un cinturón con un patrón de corazón en una sola lección en vídeo. Una buena forma de probar la técnica antes de empezar un curso más largo.",
+          "Creé esta masterclass gratuita para que conozcas el macramé: teje un cinturón con un patrón de corazón en una sola lección en vídeo. Es una buena forma de probar la técnica antes de empezar un curso más largo.",
         whatYouLearn: [
           "Nudos básicos de macramé para un cinturón",
           "Tejido del patrón de corazón",
@@ -182,12 +182,12 @@ export const masterclassesToImport: ImportMasterclass[] = [
     sortOrder: 0,
     releaseAt: new Date("2026-10-20T07:00:00.000Z"),
     supportChatUrl: "https://t.me/+nzXZQ0mgbok1ZjZi",
-    legacyCoverUrl:
+    coverUrl:
       "https://cdn.stariva.ru/site/images/elka/masterclass-elka-makrame-mk.webp",
     title: "Macramé Christmas Tree 50 × 110 cm",
     subtitle: "Macramé video lessons: weave a wall Christmas tree step by step",
     description:
-      "Olga shows you step by step how to weave a 50 × 110 cm Christmas tree — from choosing the cord to a finished wall hanging.",
+      "I’ll show you step by step how to weave a 50 × 110 cm Christmas tree — from choosing the cord to a finished wall hanging.",
     whatYouLearn: TREE_WYL.en,
     materials: [
       "Cotton cord — 100 m, 5 mm thick",
@@ -211,7 +211,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         title: "Sapin de Noël en macramé 50 × 110 cm",
         subtitle: "Leçons vidéo de macramé : tressez un sapin mural pas à pas",
         description:
-          "Olga vous montre pas à pas comment tresser un sapin de 50 × 110 cm — du choix du cordon jusqu'au panneau mural terminé.",
+          "Je vous montre pas à pas comment tresser un sapin de 50 × 110 cm — du choix du cordon jusqu'au panneau mural terminé.",
         whatYouLearn: TREE_WYL.fr,
         materials: [
           "Cordon en coton — 100 m, 5 mm d'épaisseur",
@@ -228,7 +228,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         subtitle:
           "Lecciones en vídeo de macramé: teje un árbol de pared paso a paso",
         description:
-          "Olga te muestra paso a paso cómo tejer un árbol de 50 × 110 cm — desde la elección de la cuerda hasta el panel de pared terminado.",
+          "Te muestro paso a paso cómo tejer un árbol de 50 × 110 cm — desde la elección de la cuerda hasta el panel de pared terminado.",
         whatYouLearn: TREE_WYL.es,
         materials: [
           "Cuerda de algodón — 100 m, 5 mm de grosor",
@@ -288,12 +288,12 @@ export const masterclassesToImport: ImportMasterclass[] = [
     sortOrder: 0,
     releaseAt: new Date("2026-11-03T07:00:00.000Z"),
     supportChatUrl: "https://t.me/+nzXZQ0mgbok1ZjZi",
-    legacyCoverUrl:
+    coverUrl:
       "https://cdn.stariva.ru/workshops/elka-makrame-bolshaya/b6e64647f5521e02.jpg",
     title: "Large Macramé Christmas Tree 75 × 150 cm",
     subtitle: "Video lessons: weave a large wall Christmas tree step by step",
     description:
-      "A follow-up to the macramé Christmas tree masterclass: we weave a large 75 × 150 cm tree — for a living room or a festive photo zone.",
+      "A follow-up to my macramé Christmas tree masterclass: I guide you step by step as you weave a large 75 × 150 cm tree — for a living room or a festive photo zone.",
     whatYouLearn: TREE_WYL.en,
     materials: [
       "Cotton macramé cord — thickness, colour and length are in the PDF brief of the masterclass",
@@ -318,7 +318,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         title: "Grand sapin de Noël en macramé 75 × 150 cm",
         subtitle: "Leçons vidéo : tressez un grand sapin mural pas à pas",
         description:
-          "La suite de la masterclass du sapin en macramé : nous tressons un grand sapin de 75 × 150 cm — pour un salon ou un coin photo festif.",
+          "La suite de ma masterclass du sapin en macramé : je vous guide pas à pas pour tresser un grand sapin de 75 × 150 cm — pour un salon ou un coin photo festif.",
         whatYouLearn: TREE_WYL.fr,
         materials: [
           "Cordon en coton pour macramé — épaisseur, couleur et métrage dans la fiche PDF de la masterclass",
@@ -335,7 +335,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         title: "Árbol de Navidad de macramé grande 75 × 150 cm",
         subtitle: "Lecciones en vídeo: teje un gran árbol de pared paso a paso",
         description:
-          "Continuación de la masterclass del árbol de macramé: tejemos un árbol grande de 75 × 150 cm — para un salón o una zona de fotos festiva.",
+          "Continuación de mi masterclass del árbol de macramé: te guío paso a paso para tejer un árbol grande de 75 × 150 cm — para un salón o una zona de fotos festiva.",
         whatYouLearn: TREE_WYL.es,
         materials: [
           "Cuerda de algodón para macramé — grosor, color y metraje en la ficha PDF de la masterclass",

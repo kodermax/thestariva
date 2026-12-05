@@ -55,18 +55,18 @@
     "stepCheckoutDescription": "Pay in USD or EUR using international Visa, Mastercard, or PayPal. Your unique Studio Access Code is inside the post.",
     "stepAccessTitle": "Get access to your tutorial",
     "stepAccessDescription": "Visit Redeem Code for help activating access to your HD video lessons and downloadable PDF patterns.",
-    "aboutKicker": "Behind the studio",
-    "aboutTitle": "Meet the maker.",
-    "aboutImageAlt": "The maker behind The Stariva seated in her sunlit craft studio",
+    "aboutKicker": "About me",
+    "aboutTitle": "Hi, I’m Olga.",
+    "aboutImageAlt": "I am seated in my sunlit craft studio",
     "aboutFirst": "I teach macramé the way I like to make it, with time to see how each knot takes shape. I film from overhead so you can follow where every cord goes, and slow down the trickier knots so you can practice at your own pace.",
-    "aboutSecond": "Every pattern includes imperial and metric measurements, so you can work with the tools and cord you already use.",
+    "aboutSecond": "I include imperial and metric measurements in every pattern, so you can work with the tools and cord you already use.",
     "faqTitle": "Common questions",
     "faqIntro": "Everything about access, measurements and formats. Still unsure?",
-    "writeToUs": "Write to us",
+    "writeToUs": "Write to me",
     "questionPayment": "How do I pay and receive access?",
     "answerPayment": "Complete checkout on Boosty and open the purchased post to find your Studio Access Code. Visit Redeem Code for help activating your tutorial.",
     "questionMeasurements": "Are measurements provided in inches as well as centimeters?",
-    "answerMeasurements": "Yes. Every pattern includes both US imperial and metric measurements, from the finished dimensions to the cord list.",
+    "answerMeasurements": "Yes. I include both US imperial and metric measurements in every pattern, from the finished dimensions to the cord list.",
     "questionExpiry": "Do tutorials expire?",
     "answerExpiry": "Activated tutorials include lifetime access to their video lessons and PDF patterns.",
     "questionLevel": "What skill level do I need?",
@@ -76,13 +76,13 @@
     "footerTutorials": "Tutorials",
     "footerTerms": "Terms of Service",
     "footerPrivacy": "Privacy Policy",
-    "contactSupport": "Contact Support",
+    "contactSupport": "Email me",
     "copyright": "© 2026 {siteName}. International Digital Craft Studio. All rights reserved.",
     "featuredGroup": "Featured masterclasses"
   },
   "RegionalNotice": {
     "text": "Looking for Russian-language tutorials and local card payments?",
-    "link": "Visit our Russian store at stariva.ru →",
+    "link": "Visit my Russian store at stariva.ru →",
     "dismiss": "Dismiss regional notice",
     "label": "Regional store"
   },
@@ -100,7 +100,7 @@
     "measurementsValue": "Inches and millimeters",
     "access": "Access",
     "accessValue": "Lifetime",
-    "askAbout": "Ask about this class",
+    "askAbout": "Ask me about this class",
     "alreadyHaveCode": "Already have an access code?",
     "breadcrumbHome": "Home",
     "breadcrumbMasterclasses": "The masterclasses"
@@ -137,13 +137,13 @@
     "invalidEmail": "Please enter a valid email address.",
     "passwordTooShort": "Your password needs at least 8 characters.",
     "passwordsDoNotMatch": "The passwords do not match.",
-    "invalidCredentials": "That email and password combination does not match our records.",
+    "invalidCredentials": "That email and password combination does not match an account.",
     "userExists": "An account with this email already exists. Try signing in instead.",
-    "genericError": "Something went wrong on our side. Please try again in a moment.",
-    "otpSendFailed": "We could not send the code. Please try again.",
+    "genericError": "Something went wrong. Please try again in a moment.",
+    "otpSendFailed": "I could not send the code. Please try again.",
     "otp": {
       "title": "Check your inbox",
-      "subtitle": "We emailed a 6-digit sign-in code to {email}.",
+      "subtitle": "I’ve emailed a 6-digit sign-in code to {email}.",
       "label": "Sign-in code",
       "verify": "Sign me in",
       "verifying": "Checking the code…",
@@ -156,12 +156,12 @@
     },
     "forgot": {
       "title": "Reset your password",
-      "subtitle": "Enter your email address and we will send you a reset link.",
+      "subtitle": "Enter your email address and I’ll send you a reset link.",
       "submit": "Email me a reset link",
       "sentTitle": "Check your inbox",
       "sentBody": "If an account exists for {email}, a reset link is on its way. It stays valid for one hour.",
       "backToSignIn": "Back to sign in",
-      "sendFailed": "We could not send the reset link. Please try again."
+      "sendFailed": "I could not send the reset link. Please try again."
     },
     "reset": {
       "title": "Choose a new password",
@@ -171,14 +171,14 @@
       "invalidLinkTitle": "This link has expired",
       "invalidLinkBody": "Password reset links are valid for one hour. Please request a fresh one.",
       "requestNewLink": "Request a new link",
-      "failed": "We could not reset your password. The link may have expired — please request a new one."
+      "failed": "I could not reset your password. The link may have expired — please request a new one."
     }
   },
   "Dashboard": {
     "metadataTitle": "Redeem Your Studio Access Code",
     "title": "Redeem your Studio Access Code",
-    "body": "Open the Boosty post you purchased to find your Studio Access Code. Online redemption is currently unavailable. Email the studio with the tutorial name and your Boosty order reference for help getting access.",
-    "contactSupport": "Contact Support",
+    "body": "Open the Boosty post you purchased to find your Studio Access Code. Online redemption is currently unavailable. Email me the tutorial name and your Boosty order reference, and I’ll help you get access.",
+    "contactSupport": "Email me",
     "signIn": "Sign in to your Studio account"
   },
   "Terms": {
