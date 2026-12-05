@@ -19,12 +19,15 @@ import {
   X,
 } from "lucide-react";
 import Image, { type ImageProps } from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useDeferredValue, useState, ViewTransition } from "react";
 import { Link } from "~/i18n/navigation";
-import type { Locale } from "~/i18n/routing";
 
-import { getTutorials, type TutorialSlug } from "./studio-tutorials";
+import {
+  type CatalogMasterclass,
+  formatDuration,
+  formatPriceMajor,
+} from "~/lib/masterclasses";
 
 const difficultyKeys = ["all", "beginner", "intermediate", "advanced"] as const;
 
@@ -39,7 +42,7 @@ const difficultyLabelKeys = {
 
 export function StudioImage({ alt, src, className, ...props }: ImageProps) {
   const [failedSource, setFailedSource] = useState<ImageProps["src"]>();
-  if (failedSource === src) {
+  if (!src || failedSource === src) {
     return (
       <span
         className="absolute inset-0 grid place-items-center bg-muted text-sage"
@@ -92,19 +95,12 @@ export function RegionalNotice({ isRuVisitor }: { isRuVisitor: boolean }) {
   );
 }
 
-const featuredSlugs: TutorialSlug[] = [
-  "sculptural-leaf-tapestry",
-  "woven-lantern-cover",
-  "botanical-wall-hanging",
-];
-
-export function FeaturedProjects() {
+export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
   const t = useTranslations("Home");
-  const locale = useLocale() as Locale;
-  const tutorials = getTutorials(locale);
-  const featuredTutorials = featuredSlugs
-    .map((slug) => tutorials.find((tutorial) => tutorial.slug === slug))
-    .filter((tutorial) => tutorial !== undefined);
+  // Featured masterclasses first, then fill up to three with the rest.
+  const featuredTutorials = [...items]
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .slice(0, 3);
   const [index, setIndex] = useState(0);
   const count = featuredTutorials.length;
   const tutorial = featuredTutorials[index] ?? featuredTutorials[0];
@@ -120,8 +116,8 @@ export function FeaturedProjects() {
       <div className="studio-hero-image">
         <StudioImage
           key={tutorial.slug}
-          src={`/images/${tutorial.slug}.webp`}
-          alt={tutorial.alt}
+          src={tutorial.coverUrl ?? ""}
+          alt={tutorial.title}
           sizes="(max-width: 760px) 94vw, (max-width: 1360px) 55vw, 710px"
           preload={index === 0}
         />
@@ -160,16 +156,13 @@ export function FeaturedProjects() {
   );
 }
 
-export function TutorialGrid() {
+export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
   const t = useTranslations("Home");
-  const locale = useLocale() as Locale;
-  const tutorials = getTutorials(locale);
   const [difficulty, setDifficulty] = useState<DifficultyKey>("all");
   const displayedDifficulty = useDeferredValue(difficulty);
-  const visibleTutorials = tutorials.filter(
-    ({ difficulty: tutorialDifficulty }) =>
-      displayedDifficulty === "all" ||
-      tutorialDifficulty === displayedDifficulty,
+  const visibleTutorials = items.filter(
+    ({ level }) =>
+      displayedDifficulty === "all" || level === displayedDifficulty,
   );
 
   return (
@@ -224,29 +217,39 @@ export function TutorialGrid() {
               >
                 <div className="studio-card-image">
                   <StudioImage
-                    src={`/images/${tutorial.slug}.webp`}
-                    alt={tutorial.alt}
+                    src={tutorial.coverUrl ?? ""}
+                    alt={tutorial.title}
                     sizes={
                       displayedDifficulty === "all"
                         ? "(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
                         : "(max-width: 580px) 94vw, (max-width: 1200px) 45vw, 510px"
                     }
                   />
-                  <Badge className="studio-level">{tutorial.level}</Badge>
+                  <Badge className="studio-level">
+                    {t(difficultyLabelKeys[tutorial.level])}
+                  </Badge>
                 </div>
               </ViewTransition>
               <div className="studio-card-copy">
                 <p className="studio-card-meta">
-                  <Clock3 aria-hidden="true" /> {tutorial.duration}{" "}
+                  <Clock3 aria-hidden="true" />{" "}
+                  {formatDuration(tutorial.durationSec)}{" "}
                   <span aria-hidden="true">·</span>{" "}
-                  {t("lessonsPdf", { count: tutorial.lessons })}
+                  {t("lessonsPdf", { count: tutorial.lessonsCount })}
                 </p>
                 <h3 className="studio-h3">{tutorial.title}</h3>
                 <p className="studio-card-blurb">{tutorial.description}</p>
                 <p className="studio-card-material">{tutorial.material}</p>
                 <div className="studio-card-bottom">
                   <p className="studio-price">
-                    ${tutorial.price} <small>USD</small>
+                    {tutorial.priceCents === 0 ? (
+                      t("priceFree")
+                    ) : (
+                      <>
+                        ${formatPriceMajor(tutorial.priceCents)}{" "}
+                        <small>USD</small>
+                      </>
+                    )}
                   </p>
                   <Link
                     className="studio-text-link studio-card-link"

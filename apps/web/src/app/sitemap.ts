@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { localizedPath } from "~/i18n/metadata";
 import { routing } from "~/i18n/routing";
+import { getPublishedMasterclasses } from "~/lib/masterclasses.server";
 import { SITE_URL } from "~/lib/site";
-import { tutorialCatalog } from "./studio-tutorials";
 
 /** Public, indexable routes only — `/dashboard` and `/login` are utility pages. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const masterclasses = await getPublishedMasterclasses();
   return routing.locales.flatMap((locale) => [
     {
       url: `${SITE_URL}${localizedPath(locale)}`,
@@ -17,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.3,
     })),
-    ...tutorialCatalog.map(({ slug }) => ({
+    ...masterclasses.map(({ slug }) => ({
       url: `${SITE_URL}${localizedPath(locale, `/tutorials/${slug}`)}`,
       changeFrequency: "monthly" as const,
       priority: 0.8,

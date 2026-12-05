@@ -44,6 +44,7 @@
     "lessonsPdf": "{count, plural, one {# lección} other {# lecciones}} + PDF",
     "viewClass": "Ver clase",
     "viewTutorialAria": "Ver tutorial: {title}",
+    "priceFree": "Gratis",
     "processTitle": "Del patrón a la pieza",
     "redeemAccess": "Canjea tu código de acceso",
     "stepChooseTitle": "Elige tu clase magistral",

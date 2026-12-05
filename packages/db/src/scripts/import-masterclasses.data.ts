@@ -5,8 +5,8 @@ import type { LessonTranslations, MasterclassTranslations } from "../schema";
  * catalog (`workshops_202612051120.json`). English is the default locale and
  * lives in the base columns; French and Spanish go into `translations`.
  *
- * Prices are copied as-is from the source data: minor units in RUB. They are
- * placeholders for the international launch and need re-pricing.
+ * Prices are in USD cents, converted from the legacy RUB prices
+ * (690 RUB -> $9, 990 RUB -> $12) — adjust them in the admin as needed.
  *
  * Dropped on purpose: `ozon_url` / `boosty_url` (Russia-only platforms) and
  * `brief.shops` (Wildberries / Yandex Market links). The PDF briefs
@@ -89,7 +89,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
     category: "clothing",
     level: "beginner",
     priceCents: 0,
-    currency: "RUB",
+    currency: "USD",
     featured: true,
     sortOrder: 0,
     releaseAt: null,
@@ -176,8 +176,8 @@ export const masterclassesToImport: ImportMasterclass[] = [
     status: "published",
     category: "interior",
     level: "intermediate",
-    priceCents: 69000,
-    currency: "RUB",
+    priceCents: 900,
+    currency: "USD",
     featured: false,
     sortOrder: 0,
     releaseAt: new Date("2026-10-20T07:00:00.000Z"),
@@ -282,8 +282,8 @@ export const masterclassesToImport: ImportMasterclass[] = [
     status: "published",
     category: "interior",
     level: "intermediate",
-    priceCents: 99000,
-    currency: "RUB",
+    priceCents: 1200,
+    currency: "USD",
     featured: false,
     sortOrder: 0,
     releaseAt: new Date("2026-11-03T07:00:00.000Z"),

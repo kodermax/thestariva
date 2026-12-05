@@ -5,15 +5,16 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { type Locale, routing } from "~/i18n/routing";
 import { BrandMark, CREAM, INK, MUTED, OLIVE } from "~/lib/brand";
+import {
+  formatDuration,
+  formatPriceMajor,
+  localizeMasterclass,
+} from "~/lib/masterclasses";
+import { getPublishedMasterclass } from "~/lib/masterclasses.server";
 import { SITE_NAME } from "~/lib/site";
-import { getTutorial, tutorialCatalog } from "../../../studio-tutorials";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-export function generateStaticParams() {
-  return tutorialCatalog.map(({ slug }) => ({ slug }));
-}
 
 export async function generateImageMetadata({
   params,
@@ -22,8 +23,9 @@ export async function generateImageMetadata({
 }) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return [];
-  const tutorial = getTutorial(locale, slug);
-  if (!tutorial) return [];
+  const raw = await getPublishedMasterclass(slug);
+  if (!raw) return [];
+  const tutorial = localizeMasterclass(raw, locale as Locale);
 
   return [
     {
@@ -44,10 +46,13 @@ async function renderCard(
   slug: string,
   locale: Locale,
   lessonsLabel: string,
+  levelLabel: string,
+  freeLabel: string,
 ): Promise<ArrayBuffer | null> {
   "use cache";
-  const tutorial = getTutorial(locale, slug);
-  if (!tutorial) return null;
+  const raw = await getPublishedMasterclass(slug);
+  if (!raw) return null;
+  const tutorial = localizeMasterclass(raw, locale);
 
   const cover = await readFile(
     join(process.cwd(), "public", "images", "og", `${tutorial.slug}.jpg`),
@@ -94,10 +99,12 @@ async function renderCard(
         {tutorial.title}
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 30 }}>
-        {tutorial.level} · {lessonsLabel} · {tutorial.duration}
+        {levelLabel} · {lessonsLabel} · {formatDuration(tutorial.durationSec)}
       </div>
       <div style={{ color: OLIVE, display: "flex", fontSize: 48 }}>
-        ${tutorial.price} USD
+        {tutorial.priceCents === 0
+          ? freeLabel
+          : `$${formatPriceMajor(tutorial.priceCents)} USD`}
       </div>
     </div>
   );
@@ -121,7 +128,7 @@ async function renderCard(
             width={630}
             height={630}
             style={{ objectFit: "cover" }}
-            alt={tutorial.alt}
+            alt={tutorial.title}
           />,
           <div
             key="details"
@@ -168,13 +175,21 @@ export default async function OpenGraphImage({
     return new Response("Not found", { status: 404 });
   }
   const t = await getTranslations({ locale, namespace: "Tutorial" });
+  const tHome = await getTranslations({ locale, namespace: "Home" });
   const slug = await id;
-  const tutorial = getTutorial(locale, slug);
-  const image = tutorial
+  const raw = await getPublishedMasterclass(slug);
+  const levelLabels = {
+    beginner: tHome("difficultyBeginner"),
+    intermediate: tHome("difficultyIntermediate"),
+    advanced: tHome("difficultyAdvanced"),
+  } as const;
+  const image = raw
     ? await renderCard(
         slug,
         locale,
-        t("videoLessons", { count: tutorial.lessons }),
+        t("videoLessons", { count: raw.lessonsCount }),
+        levelLabels[raw.level],
+        tHome("priceFree"),
       )
     : null;
   return image

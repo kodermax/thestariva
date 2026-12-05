@@ -36,7 +36,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const config: NextConfig = {
   output: "standalone",
   /** Workspace package consumed as TypeScript source (`exports` → src/). */
-  transpilePackages: ["@acme/web-api", "@acme/ui"],
+  transpilePackages: ["@acme/web-api", "@acme/ui", "@acme/db"],
   /** `Link href` / `router.push` are checked against the app's routes. */
   typedRoutes: true,
   /** Automatic memoization; no hand-written useMemo/useCallback needed. */
@@ -48,6 +48,10 @@ const config: NextConfig = {
     globalNotFound: true,
   },
   partialPrefetching: true,
+  images: {
+    /** Legacy CDN hosting the imported covers, until the media migration. */
+    remotePatterns: [{ protocol: "https", hostname: "cdn.stariva.ru" }],
+  },
   async headers() {
     return securityHeaders;
   },

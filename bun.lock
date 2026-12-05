@@ -67,6 +67,7 @@
     "apps/web": {
       "name": "@acme/web",
       "dependencies": {
+        "@acme/db": "workspace:*",
         "@acme/ui": "workspace:*",
         "@acme/web-api": "workspace:*",
         "@orpc/server": "2.0.0-beta.53",

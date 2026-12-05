@@ -44,6 +44,7 @@
     "lessonsPdf": "{count, plural, one {# lesson} other {# lessons}} + PDF",
     "viewClass": "View class",
     "viewTutorialAria": "View tutorial: {title}",
+    "priceFree": "Free",
     "processTitle": "From pattern to piece",
     "redeemAccess": "Redeem your access code",
     "stepChooseTitle": "Choose your masterclass",

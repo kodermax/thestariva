@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 import { Link } from "~/i18n/navigation";
 import { BrandMark } from "~/lib/brand";
 import { SITE_NAME } from "~/lib/site";
@@ -89,7 +89,9 @@ export function StudioHeader() {
           <StudioNavLinks />
         </nav>
         <div className="studio-header-actions">
-          <LocaleSwitcher />
+          <Suspense fallback={null}>
+            <LocaleSwitcher />
+          </Suspense>
           <StudioAccountLinks />
         </div>
         <details
@@ -116,7 +118,9 @@ export function StudioHeader() {
             </nav>
             <div className="studio-mobile-account">
               <StudioAccountLinks onNavigate={closeMenu} />
-              <LocaleSwitcher onNavigate={closeMenu} />
+              <Suspense fallback={null}>
+                <LocaleSwitcher onNavigate={closeMenu} />
+              </Suspense>
             </div>
           </div>
         </details>
