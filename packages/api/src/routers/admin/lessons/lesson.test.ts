@@ -44,12 +44,64 @@ describe("admin.lessons", () => {
 
     const reordered = await call(
       lessons.reorder,
-      { masterclassId: mc.id, lessonIds: [third.id, first.id, second.id] },
+      {
+        masterclassId: mc.id,
+        lessonIds: [third.id.toUpperCase(), first.id, second.id],
+      },
       { context },
     );
 
     expect(reordered.map((l) => l.id)).toEqual([third.id, first.id, second.id]);
     expect(reordered.map((l) => l.sortOrder)).toEqual([0, 1, 2]);
+  });
+
+  it("maps a missing masterclass foreign key to NOT_FOUND", async () => {
+    const context = api.context(await createSession(api.db, { role: "admin" }));
+
+    await expect(
+      call(
+        lessons.create,
+        { masterclassId: crypto.randomUUID(), title: "Урок" },
+        { context },
+      ),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("rejects incomplete, duplicate and foreign reorder ids", async () => {
+    const context = api.context(await createSession(api.db, { role: "admin" }));
+
+    const mc = await call(
+      masterclasses.create,
+      { slug: "reorder-validation-mc", title: "Reorder validation" },
+      { context },
+    );
+    const first = await call(
+      lessons.create,
+      { masterclassId: mc.id, title: "Урок 1" },
+      { context },
+    );
+    const second = await call(
+      lessons.create,
+      { masterclassId: mc.id, title: "Урок 2" },
+      { context },
+    );
+
+    for (const lessonIds of [
+      [first.id],
+      [first.id, first.id],
+      [first.id, crypto.randomUUID()],
+    ]) {
+      await expect(
+        call(lessons.reorder, { masterclassId: mc.id, lessonIds }, { context }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    }
+
+    const reordered = await call(
+      lessons.reorder,
+      { masterclassId: mc.id, lessonIds: [second.id, first.id] },
+      { context },
+    );
+    expect(reordered.map((l) => l.id)).toEqual([second.id, first.id]);
   });
 
   it("updates and deletes lessons", async () => {

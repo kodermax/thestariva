@@ -33,6 +33,10 @@ export const Lesson = pgTable("lessons", (t) => ({
   videoStatus: lessonVideoStatus().notNull().default("none"),
   /** Storage key of the uploaded source video (deleted after transcode). */
   videoSourceKey: t.varchar({ length: 512 }),
+  /** Multipart upload id of the active/most recent source upload. */
+  videoUploadId: t.text(),
+  /** Version identifying one uploaded source and its derived HLS output. */
+  videoVersion: t.uuid(),
   /** Storage key of the HLS master playlist (`master.m3u8`). */
   hlsKey: t.varchar({ length: 512 }),
   durationSec: t.integer(),
@@ -62,6 +66,8 @@ export const CreateLessonSchema = createInsertSchema(Lesson, {
   id: true,
   videoStatus: true,
   videoSourceKey: true,
+  videoUploadId: true,
+  videoVersion: true,
   hlsKey: true,
   durationSec: true,
   fileSizeBytes: true,

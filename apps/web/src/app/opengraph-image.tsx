@@ -1,16 +1,16 @@
 import { ImageResponse } from "next/og";
-import { BrandMark, CLAY, CREAM, INK, MUTED } from "~/lib/brand";
+import { BrandMark, INK, LIME, MUTED, OLIVE } from "~/lib/brand";
+import { SITE_NAME } from "~/lib/site";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt =
-  "TheStariva — step-by-step macramé video tutorials and printable PDF patterns";
+export const alt = `${SITE_NAME} — step-by-step macramé video tutorials and printable PDF patterns`;
 
 export default function OpenGraphImage() {
   return new ImageResponse(
     <div
       style={{
-        background: CREAM,
+        background: LIME,
         color: INK,
         display: "flex",
         flexDirection: "column",
@@ -23,14 +23,14 @@ export default function OpenGraphImage() {
       <div
         style={{
           alignItems: "center",
-          color: CLAY,
+          color: INK,
           display: "flex",
           fontSize: 32,
-          letterSpacing: 8,
+          letterSpacing: -1,
         }}
       >
-        <BrandMark size={48} color={CLAY} />
-        <span style={{ marginLeft: 20 }}>THESTARIVA</span>
+        <BrandMark size={48} color={INK} />
+        <span style={{ marginLeft: 16 }}>{SITE_NAME}</span>
       </div>
       <div
         style={{
@@ -42,8 +42,8 @@ export default function OpenGraphImage() {
           lineHeight: 1.05,
         }}
       >
-        <span>Modern Macramé</span>
-        <span style={{ color: CLAY }}>Video Tutorials</span>
+        <span>Knot by knot.</span>
+        <span style={{ color: OLIVE }}>Macramé masterclasses</span>
       </div>
       <div style={{ display: "flex", fontSize: 32, color: MUTED }}>
         HD video masterclasses · printable PDF patterns

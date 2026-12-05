@@ -1,16 +1,13 @@
-/**
- * Brand mark for generated images (icons, Open Graph cards). It mirrors the
- * sparkle next to the wordmark and is drawn inline because satori, which
- * rasterizes those images, takes plain SVG rather than icon components.
- */
-export const CLAY = "#a64e35";
-export const CREAM = "#faf8f5";
-export const INK = "#232524";
-export const MUTED = "#6e6a63";
+export const OLIVE = "#495736";
+export const CREAM = "#f7f6ef";
+export const INK = "#1e221b";
+export const MUTED = "#565b50";
+export const LIME = "#e5edb2";
 
+/** The gaps alternate at each crossing to suggest two interwoven cords. */
 export function BrandMark({
   size,
-  color = CREAM,
+  color = "currentColor",
 }: {
   size: number;
   color?: string;
@@ -19,19 +16,16 @@ export function BrandMark({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill={color}
-      role="img"
-      aria-label="TheStariva mark"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke={color}
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
-      <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
-      <path
-        d="M20 2v4M22 4h-4"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <circle cx="4" cy="20" r="2" />
+      <path d="M13.5 24.5 13.4 24.6Q12 26 10.6 24.6L3.4 17.4Q2 16 3.4 14.6l7.2-7.2q1.4-1.4 2.8 0l7.2 7.2q1.4 1.4 0 2.8l-2.1 2.1" />
+      <path d="M18.5 7.5 18.6 7.4Q20 6 21.4 7.4l7.2 7.2q1.4 1.4 0 2.8l-7.2 7.2q-1.4 1.4-2.8 0l-7.2-7.2q-1.4-1.4 0-2.8l2.1-2.1" />
     </svg>
   );
 }

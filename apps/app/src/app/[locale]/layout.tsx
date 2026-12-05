@@ -1,10 +1,10 @@
-import { APP_CONFIG } from "@acme/config";
+import { APP_CONFIG, env } from "@acme/config";
 import { cn, ThemeProvider, ThemeToggle, Toaster } from "@acme/ui";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { AttributionTracker } from "~/components/analytics/attribution-tracker";
@@ -109,17 +109,9 @@ export default async function LocaleLayout({
           geistMono.variable,
         )}
       >
-        <Script id="gtag-init" strategy="beforeInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-          `}
-        </Script>
-        <Script
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-N5PJMSDZ"
-          strategy="beforeInteractive"
-        />
+        {(env.VERCEL_ENV ?? env.NODE_ENV) === "production" ? (
+          <GoogleAnalytics gaId="G-8S6065Y07H" />
+        ) : null}
         <script
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data

@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "TheStariva — Tutoriales de macramé en video y patrones PDF",
     "description": "Aprende macramé moderno con masterclasses en video HD paso a paso y patrones PDF imprimibles. Acceso de por vida, medidas en pulgadas y milímetros.",
-    "keywords": "tutoriales macramé, clases en video macramé, patrones macramé, aprender macramé, tapiz de macramé, macramé para principiantes, calculadora de cuerda macramé",
+    "keywords": "tutoriales macramé, clases en video macramé, patrones macramé, aprender macramé, tapiz de macramé, macramé para principiantes",
     "loginTitle": "Iniciar sesión",
     "loginDescription": "Inicia sesión en tu cuenta de estudio TheStariva",
     "signupTitle": "Crear cuenta",
@@ -333,6 +333,37 @@
       "changing": "Cambiando contraseña…",
       "changed": "Contraseña cambiada correctamente",
       "changeFailed": "No se pudo cambiar la contraseña"
+    }
+  },
+  "AdminMasterclasses": {
+    "title": "Clases magistrales",
+    "masterclass": "Clase magistral",
+    "newMasterclass": "Nueva clase magistral",
+    "empty": "Aún no hay clases magistrales.",
+    "lessons": "Lecciones",
+    "lessonsCount": "{count, plural, one {# lección} other {# lecciones}}",
+    "lessonList": {
+      "moveUp": "Subir la lección «{title}»",
+      "moveDown": "Bajar la lección «{title}»",
+      "delete": "Eliminar la lección «{title}»",
+      "reorderRetry": "La lista de lecciones cambió. Se actualizó; intenta reordenar de nuevo."
+    },
+    "published": "publicada",
+    "draft": "borrador",
+    "form": {
+      "created": "Clase magistral creada",
+      "saved": "Guardado",
+      "slugLabel": "Slug (URL)",
+      "titleLabel": "Título",
+      "descriptionLabel": "Descripción",
+      "publishedLabel": "Publicada",
+      "save": "Guardar",
+      "create": "Crear"
+    },
+    "delete": {
+      "success": "Clase magistral eliminada",
+      "confirm": "¿Eliminar la clase magistral «{title}» con todas sus lecciones? Esta acción no se puede deshacer.",
+      "button": "Eliminar clase magistral"
     }
   }
 }

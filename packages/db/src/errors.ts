@@ -36,3 +36,14 @@ export function isUniqueViolation(error: unknown, constraint?: string) {
   // PGlite and node-postgres expose `constraint`; fall back to the message.
   return (pg.constraint ?? pg.message ?? "").includes(constraint);
 }
+
+/**
+ * True for a foreign-key violation (SQLSTATE 23503), optionally only for
+ * the named constraint.
+ */
+export function isForeignKeyViolation(error: unknown, constraint?: string) {
+  const pg = findPgError(error);
+  if (pg.code !== "23503") return false;
+  if (!constraint) return true;
+  return (pg.constraint ?? pg.message ?? "").includes(constraint);
+}

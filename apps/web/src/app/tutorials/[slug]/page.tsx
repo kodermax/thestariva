@@ -1,6 +1,8 @@
+import { ArrowUpRight, Clock3, FileText, Play } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense, ViewTransition } from "react";
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "~/lib/site";
 import {
   breadcrumbNode,
@@ -12,7 +14,7 @@ import { StudioDestination } from "../../studio-destination";
 import { StudioImage } from "../../studio-home";
 import { tutorials } from "../../studio-tutorials";
 
-type TutorialProps = PageProps<"/tutorials/[slug]">;
+type TutorialProps = Pick<PageProps<"/tutorials/[slug]">, "params">;
 
 export function generateStaticParams() {
   return tutorials.map(({ slug }) => ({ slug }));
@@ -34,12 +36,22 @@ export async function generateMetadata({
   };
 }
 
-export default async function TutorialPage({ params }: TutorialProps) {
+export default function TutorialPage({ params }: TutorialProps) {
+  return (
+    <StudioDestination backToTutorials>
+      <Suspense>
+        <TutorialDetails params={params} />
+      </Suspense>
+    </StudioDestination>
+  );
+}
+
+async function TutorialDetails({ params }: TutorialProps) {
   const tutorial = await getTutorial(params);
   const url = `${SITE_URL}/tutorials/${tutorial.slug}`;
 
   return (
-    <StudioDestination backToTutorials>
+    <>
       <script type="application/ld+json">
         {structuredData([
           organizationNode(),
@@ -53,66 +65,88 @@ export default async function TutorialPage({ params }: TutorialProps) {
           breadcrumbNode([
             { name: "Home", item: SITE_URL },
             {
-              name: "Popular Video Masterclasses",
+              name: "The masterclasses",
               item: `${SITE_URL}/#tutorials`,
             },
             { name: tutorial.title },
           ]),
         ])}
       </script>
-      <article className="grid items-start gap-8 md:grid-cols-2 lg:gap-16">
-        <div className="relative isolate aspect-4/5 overflow-hidden rounded-xl bg-muted">
-          <StudioImage
-            src={`/images/${tutorial.slug}.webp`}
-            alt={tutorial.alt}
-            sizes="(max-width: 767px) 100vw, 580px"
-          />
-        </div>
-        <div className="grid w-full justify-items-start gap-5">
-          <p className="studio-kicker">
-            {tutorial.level} · Masterclass preview
-          </p>
-          <h1 className="studio-destination-title">{tutorial.title}</h1>
-          <p className="studio-intro">{tutorial.description}</p>
-          <dl className="my-2 grid w-full">
-            {[
-              [
-                "Course format",
-                `${tutorial.lessons} video lessons · ${tutorial.duration} · PDF pattern`,
-              ],
-              ["Recommended cord", tutorial.material],
-              ["Access", "Lifetime, in inches and millimeters"],
-            ].map(([term, value]) => (
-              <div
-                key={term}
-                className="grid grid-cols-1 items-baseline gap-x-4 gap-y-0.5 border-t py-3 last:border-b min-[641px]:grid-cols-[10rem_1fr]"
-              >
-                <dt className="text-[0.82rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {term}
-                </dt>
-                <dd className="text-[0.95rem]">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-2 flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-[0.9rem] border bg-muted px-6 py-4">
-            <p className="font-serif text-[2.6rem] leading-none font-semibold max-sm:text-4xl">
-              ${tutorial.price}{" "}
-              <small className="font-sans text-[0.8rem] font-medium tracking-wide text-muted-foreground">
-                USD
-              </small>
+      <ViewTransition enter="studio-lesson-arrive" default="none">
+        <article className="studio-lesson">
+          <div className="studio-lesson-heading">
+            <p className="studio-kicker">
+              {tutorial.level} · Masterclass preview
             </p>
-            <a
-              className="studio-button studio-primary"
-              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`}
-            >
-              Ask about this masterclass
-            </a>
+            <h1 className="studio-destination-title">{tutorial.title}</h1>
+            <p className="studio-intro">{tutorial.description}</p>
           </div>
-          <Link className="studio-text-link" href="/dashboard">
-            Already have an access code?
-          </Link>
-        </div>
-      </article>
-    </StudioDestination>
+          <ViewTransition
+            name={`studio-cover-${tutorial.slug}`}
+            default="none"
+            share={{ "studio-cover": "studio-cover-morph", default: "none" }}
+          >
+            <div
+              className="studio-card-image studio-lesson-image"
+              data-studio-reveal=""
+            >
+              <StudioImage
+                src={`/images/${tutorial.slug}.webp`}
+                alt={tutorial.alt}
+                sizes="(max-width: 767px) 100vw, 580px"
+              />
+            </div>
+          </ViewTransition>
+          <div className="studio-lesson-details">
+            <ul
+              className="studio-lesson-format"
+              aria-label="Course format"
+              data-studio-reveal=""
+            >
+              <li>
+                <Play aria-hidden="true" /> {tutorial.lessons} video lessons
+              </li>
+              <li>
+                <Clock3 aria-hidden="true" /> {tutorial.duration}
+              </li>
+              <li>
+                <FileText aria-hidden="true" /> PDF pattern
+              </li>
+            </ul>
+            <dl className="studio-lesson-facts" data-studio-reveal="">
+              {[
+                ["Cord", tutorial.material],
+                ["Measurements", "Inches and millimeters"],
+                ["Access", "Lifetime"],
+              ].map(([term, value]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="studio-lesson-access" data-studio-reveal="">
+              <p className="studio-price">
+                ${tutorial.price} <small>USD</small>
+              </p>
+              <a
+                className="studio-button studio-dark"
+                href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`}
+              >
+                Ask about this class <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+            <Link
+              className="studio-text-link"
+              href="/dashboard"
+              transitionTypes={["studio-nav"]}
+              data-studio-reveal=""
+            >
+              Already have an access code? <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </div>
+        </article>
+      </ViewTransition>
+    </>
   );
 }

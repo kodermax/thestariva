@@ -1,4 +1,5 @@
-import { eq, Lesson } from "@acme/db";
+import { logger } from "@acme/config";
+import { and, eq, Lesson } from "@acme/db";
 import { dispatchVideoTranscode } from "@acme/jobs";
 import { completeMultipartUpload } from "@acme/storage";
 import { z } from "zod";
@@ -31,30 +32,81 @@ export const complete = adminProcedure
     }),
   )
   .handler(async ({ context, input, errors }) => {
-    const lesson = await context.db.query.Lesson.findFirst({
-      where: eq(Lesson.id, input.lessonId),
+    let updated: typeof Lesson.$inferSelect | undefined;
+
+    await context.db.transaction(async (tx) => {
+      const [lesson] = await tx
+        .select()
+        .from(Lesson)
+        .where(eq(Lesson.id, input.lessonId))
+        .for("update");
+
+      if (!lesson?.videoSourceKey) throw errors.NOT_FOUND();
+      if (
+        lesson.videoStatus !== "uploading" ||
+        lesson.videoUploadId !== input.uploadId ||
+        !lesson.videoVersion
+      ) {
+        throw errors.CONFLICT();
+      }
+
+      await completeMultipartUpload(
+        lesson.videoSourceKey,
+        input.uploadId,
+        input.parts,
+      );
+
+      [updated] = await tx
+        .update(Lesson)
+        .set({
+          videoStatus: "processing",
+          ...(input.durationSec ? { durationSec: input.durationSec } : {}),
+        })
+        .where(
+          and(
+            eq(Lesson.id, lesson.id),
+            eq(Lesson.videoUploadId, input.uploadId),
+            eq(Lesson.videoStatus, "uploading"),
+          ),
+        )
+        .returning();
+
+      if (!updated) throw new Error("Update returned no row");
     });
-    if (!lesson?.videoSourceKey) throw errors.NOT_FOUND();
-    if (lesson.videoStatus !== "uploading") throw errors.CONFLICT();
 
-    await completeMultipartUpload(
-      lesson.videoSourceKey,
-      input.uploadId,
-      input.parts,
-    );
+    if (!updated?.videoVersion) {
+      throw new Error("Completed upload has no video version");
+    }
 
-    const [updated] = await context.db
-      .update(Lesson)
-      .set({
-        videoStatus: "processing",
-        ...(input.durationSec ? { durationSec: input.durationSec } : {}),
-      })
-      .where(eq(Lesson.id, lesson.id))
-      .returning();
+    const lessonId = updated.id;
+    const videoVersion = updated.videoVersion;
 
-    if (!updated) throw new Error("Update returned no row");
-
-    await dispatchVideoTranscode({ lessonId: lesson.id });
+    try {
+      await dispatchVideoTranscode({ lessonId, videoVersion });
+    } catch (error) {
+      logger.error("admin.uploads.transcode_dispatch_failed", error, {
+        lessonId,
+        videoVersion,
+      });
+      await context.db
+        .update(Lesson)
+        .set({ videoStatus: "failed" })
+        .where(
+          and(
+            eq(Lesson.id, lessonId),
+            eq(Lesson.videoVersion, videoVersion),
+            eq(Lesson.videoStatus, "processing"),
+          ),
+        )
+        .catch((updateError) =>
+          logger.error(
+            "admin.uploads.transcode_failure_update_failed",
+            updateError,
+            { lessonId, videoVersion },
+          ),
+        );
+      throw error;
+    }
 
     return updated;
   });

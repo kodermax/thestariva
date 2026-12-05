@@ -19,8 +19,15 @@
     {
       "idx": 2,
       "version": "7",
+      "when": 1796402017987,
+      "tag": "0002_lesson_video_upload_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
       "when": 1796405583370,
-      "tag": "0002_user_attribution_geo",
+      "tag": "0003_user_attribution_geo",
       "breakpoints": true
     }
   ]
