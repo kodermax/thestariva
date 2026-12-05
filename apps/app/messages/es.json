@@ -365,5 +365,13 @@
       "confirm": "¿Eliminar la clase magistral «{title}» con todas sus lecciones? Esta acción no se puede deshacer.",
       "button": "Eliminar clase magistral"
     }
+  },
+  "ErrorPages": {
+    "notFoundTitle": "Este hilo no lleva a ninguna parte",
+    "notFoundDescription": "La página que buscas se ha deshecho: puede que se haya movido o que nunca haya existido.",
+    "errorTitle": "Algo se ha enredado",
+    "errorDescription": "No te preocupes, le pasa a todas las artesanas. Respira hondo e inténtalo de nuevo: tu trabajo está a salvo.",
+    "backHome": "Volver al inicio",
+    "tryAgain": "Intentar de nuevo"
   }
 }

@@ -365,5 +365,13 @@
       "confirm": "Supprimer la masterclass « {title} » avec toutes ses leçons ? Cette action est irréversible.",
       "button": "Supprimer la masterclass"
     }
+  },
+  "ErrorPages": {
+    "notFoundTitle": "Ce fil ne mène nulle part",
+    "notFoundDescription": "La page que vous cherchez s'est défaite — elle a peut-être été déplacée, ou n'a jamais existé.",
+    "errorTitle": "Quelque chose s'est emmêlé",
+    "errorDescription": "Pas d'inquiétude, cela arrive à toutes les créatrices. Respirez un coup et réessayez — votre travail est en sécurité.",
+    "backHome": "Retour à l'accueil",
+    "tryAgain": "Réessayer"
   }
 }

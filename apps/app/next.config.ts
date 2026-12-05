@@ -70,6 +70,10 @@ const config: NextConfig = {
    * @see https://nextjs.org/docs/app/guides/authentication-with-cache-components
    */
   cacheComponents: true,
+  experimental: {
+    /** Full-document 404 for unmatched URLs (the root layout is inside [locale]). */
+    globalNotFound: true,
+  },
   partialPrefetching: true,
 
   async headers() {

@@ -1,44 +1,55 @@
 "use client";
 
 import { Button } from "@acme/ui";
+import { RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { MacrameHanging } from "~/components/error-page";
 
 export default function SettingsError({
   error,
-  reset,
+  retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
-  const t = useTranslations("Common");
+  const t = useTranslations("ErrorPages");
+  const tCommon = useTranslations("Common");
   const ts = useTranslations("Settings");
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
+  const digest =
+    error instanceof Error && "digest" in error
+      ? (error.digest as string)
+      : undefined;
+
   return (
-    <div className="space-y-6 p-10 pb-16 max-w-5xl">
+    <div className="max-w-5xl space-y-6 p-10 pb-16">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">{ts("title")}</h1>
+        <h1 className="font-bold text-2xl tracking-tight">{ts("title")}</h1>
         <p className="text-muted-foreground">{ts("description")}</p>
       </div>
 
-      <div className="flex items-center justify-center rounded-lg border p-16">
-        <div className="text-center space-y-3">
-          <h2 className="text-lg font-semibold">{ts("loadFailed")}</h2>
-          <p className="text-muted-foreground text-sm max-w-sm">
-            {error.message || t("unexpectedError")}
+      <div className="flex flex-col items-center justify-center gap-5 rounded-lg border p-16 text-center">
+        <MacrameHanging className="h-14 w-36 text-primary/60" />
+        <div className="space-y-2">
+          <h2 className="font-semibold text-lg">{ts("loadFailed")}</h2>
+          <p className="max-w-sm text-balance text-muted-foreground text-sm">
+            {t("errorDescription")}
           </p>
-          {error.digest && (
-            <p className="text-muted-foreground/60 font-mono text-xs">
-              {t("errorId")}&nbsp;{error.digest}
+          {digest ? (
+            <p className="font-mono text-muted-foreground/60 text-xs">
+              {tCommon("errorId")}&nbsp;{digest}
             </p>
-          )}
-          <Button onClick={reset} variant="outline" size="sm">
-            {t("retry")}
-          </Button>
+          ) : null}
         </div>
+        <Button onClick={() => retry()} variant="outline" size="sm">
+          <RotateCcw data-icon="inline-start" />
+          {t("tryAgain")}
+        </Button>
       </div>
     </div>
   );

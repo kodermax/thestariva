@@ -365,5 +365,13 @@
       "confirm": "Delete masterclass “{title}” together with all its lessons? This action cannot be undone.",
       "button": "Delete masterclass"
     }
+  },
+  "ErrorPages": {
+    "notFoundTitle": "This thread leads nowhere",
+    "notFoundDescription": "The page you are looking for has unravelled — it may have been moved, or perhaps it never existed.",
+    "errorTitle": "Something got tangled",
+    "errorDescription": "Do not worry, it happens to every maker. Take a breath and try again — your work is safe.",
+    "backHome": "Back to homepage",
+    "tryAgain": "Try again"
   }
 }
