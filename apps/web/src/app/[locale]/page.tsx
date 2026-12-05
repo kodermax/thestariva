@@ -255,7 +255,7 @@ export default async function Page({ params }: HomePageProps) {
                 ),
               )}
               <a
-                href="mailto:hello@thestariva.com"
+                href="mailto:info@thestariva.com"
                 className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
               >
                 <Mail aria-hidden="true" className="size-3.5" />{" "}

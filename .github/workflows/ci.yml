@@ -21,6 +21,22 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # apps/web prerenders the public catalog at build time ("use cache"
+    # runs during static generation), so the build needs a migrated Postgres.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: acme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
         with:
@@ -58,6 +74,10 @@ jobs:
             git status --porcelain packages/db/migrations
             exit 1
           fi
+
+      # Tables must exist before the build: apps/web's prerender queries them.
+      - name: Migrate DB
+        run: bun db:migrate
 
       - name: Build, typecheck, test (affected)
         run: bun turbo run build typecheck test --affected

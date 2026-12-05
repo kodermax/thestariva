@@ -219,31 +219,6 @@
     }
   }
 
-  & .studio-filters {
-    gap: 0.18rem;
-    padding: 0.25rem;
-    border: 1px solid var(--border);
-    border-radius: 0.8rem;
-    background: var(--muted);
-  }
-
-  & .studio-filters [data-slot="toggle-group-item"] {
-    border: 1px solid transparent;
-    border-radius: 0.55rem;
-    min-height: 2.5rem;
-    padding-inline: clamp(0.35rem, 1.15vw, 0.95rem);
-    font-size: 0.75rem;
-    background: transparent;
-    &:hover {
-      background: var(--background);
-    }
-    &[aria-pressed="true"] {
-      background: var(--foreground);
-      color: var(--background);
-      border-color: var(--foreground);
-    }
-  }
-
   /* Accordion rows read better in the sans face. */
   & .studio-accordion [data-slot="accordion-trigger"] {
     min-height: 3.65rem;
@@ -1253,18 +1228,6 @@
 }
 
 @media (max-width: 580px) {
-  .studio .studio-filters {
-    display: grid;
-    grid-template-columns: 0.75fr 1fr 1.25fr 1fr;
-    width: 100%;
-  }
-
-  .studio .studio-filters [data-slot="toggle-group-item"] {
-    min-width: 0;
-    min-height: 2.75rem;
-    padding-inline: 0.2rem;
-  }
-
   .studio-card-grid,
   .studio-card:only-child {
     grid-template-columns: 1fr;
@@ -1286,7 +1249,7 @@
 }
 
 /* Keep native tap targets and apply instant feedback during contact. */
-.studio :is(.studio-button, .studio-card-link, .studio-featured-actions button, .studio-mobile-menu summary, .studio-filters [data-slot="toggle-group-item"]) {
+.studio :is(.studio-button, .studio-card-link, .studio-featured-actions button, .studio-mobile-menu summary) {
   --studio-press-scale: 0.96;
   touch-action: manipulation;
 }
@@ -1307,8 +1270,7 @@
   color: var(--studio-cream);
 }
 
-.studio-mobile-menu summary:active,
-.studio .studio-filters [data-slot="toggle-group-item"]:active:not([aria-pressed="true"]) {
+.studio-mobile-menu summary:active {
   background: var(--studio-lime);
 }
 
@@ -1342,20 +1304,17 @@
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(.studio-page-swap),
-  ::view-transition-group(.studio-lesson-arrive),
-  ::view-transition-group(.studio-filter-swap) {
+  ::view-transition-group(.studio-lesson-arrive) {
     animation: none;
   }
 
-  ::view-transition-old(.studio-page-swap),
-  ::view-transition-old(.studio-filter-swap) {
+  ::view-transition-old(.studio-page-swap) {
     animation: studio-page-out 140ms ease-out both;
     mix-blend-mode: normal;
   }
 
   ::view-transition-new(.studio-page-swap),
-  ::view-transition-new(.studio-lesson-arrive),
-  ::view-transition-new(.studio-filter-swap) {
+  ::view-transition-new(.studio-lesson-arrive) {
     animation: studio-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
     mix-blend-mode: normal;
   }
@@ -1371,11 +1330,11 @@
     z-index: 2;
   }
 
-  .studio :is(.studio-button, .studio-featured-actions button, .studio-mobile-menu summary, .studio-filters [data-slot="toggle-group-item"]) {
+  .studio :is(.studio-button, .studio-featured-actions button, .studio-mobile-menu summary) {
     transition: scale 200ms var(--studio-ease), background-color 200ms, color 200ms, border-color 200ms;
   }
 
-  .studio :is(.studio-button, .studio-featured-actions button, .studio-mobile-menu summary, .studio-filters [data-slot="toggle-group-item"]):active {
+  .studio :is(.studio-button, .studio-featured-actions button, .studio-mobile-menu summary):active {
     scale: var(--studio-press-scale);
     transition-duration: 75ms;
   }

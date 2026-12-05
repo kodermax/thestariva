@@ -42,8 +42,8 @@ export default async function TermsPage() {
         </p>
         <p className="studio-intro" data-studio-reveal="">
           {t("questionsBody")}{" "}
-          <a className="studio-text-link" href="mailto:hello@thestariva.com">
-            hello@thestariva.com
+          <a className="studio-text-link" href="mailto:info@thestariva.com">
+            info@thestariva.com
           </a>
           .
         </p>
