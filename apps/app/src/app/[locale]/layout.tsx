@@ -1,5 +1,5 @@
 import { APP_CONFIG, env } from "@acme/config";
-import { cn, ThemeProvider, ThemeToggle, Toaster } from "@acme/ui";
+import { cn, Toaster } from "@acme/ui";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
@@ -53,10 +53,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  themeColor: "white",
 };
 
 const geistSans = Geist({
@@ -117,19 +114,16 @@ export default async function LocaleLayout({
           // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD structured data
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ThemeProvider>
-          <NextIntlClientProvider>
-            <ORPCReactProvider>
-              <AttributionTracker />
-              {children}
-            </ORPCReactProvider>
-            <div className="absolute right-4 bottom-4 flex items-center gap-2">
-              <LocaleSwitcher />
-              <ThemeToggle />
-            </div>
-            <Toaster />
-          </NextIntlClientProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider>
+          <ORPCReactProvider>
+            <AttributionTracker />
+            {children}
+          </ORPCReactProvider>
+          <div className="absolute right-4 bottom-4 flex items-center gap-2">
+            <LocaleSwitcher />
+          </div>
+          <Toaster />
+        </NextIntlClientProvider>
         <Analytics />
       </body>
     </html>

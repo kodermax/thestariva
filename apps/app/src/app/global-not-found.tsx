@@ -11,22 +11,10 @@ export const metadata: Metadata = {
   description: "The page you are looking for does not exist.",
 };
 
-// Runs before paint so the page follows the OS color scheme; this file
-// bypasses the root layout, so no theme provider is available.
-const themeScript = `
-if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-  document.documentElement.classList.add("dark");
-}
-`;
-
 export default function GlobalNotFound() {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-background text-foreground min-h-screen font-sans antialiased">
-        <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: static theme bootstrap
-          dangerouslySetInnerHTML={{ __html: themeScript }}
-        />
         <ErrorPageShell
           code="404"
           title="This thread leads nowhere"

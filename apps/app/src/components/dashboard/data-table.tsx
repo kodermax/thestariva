@@ -165,7 +165,7 @@ function TargetCell({ row }: { row: Row<DataGridFeatures, DataTableItem> }) {
               </FormLabel>
               <FormControl>
                 <Input
-                  className="hover:bg-input/30 focus-visible:bg-background dark:hover:bg-input/30 dark:focus-visible:bg-input/30 ms-auto h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border dark:bg-transparent"
+                  className="hover:bg-input/30 focus-visible:bg-background ms-auto h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border"
                   id={`${row.original.id}-target`}
                   {...field}
                 />
@@ -211,7 +211,7 @@ function LimitCell({ row }: { row: Row<DataGridFeatures, DataTableItem> }) {
               </FormLabel>
               <FormControl>
                 <Input
-                  className="hover:bg-input/30 focus-visible:bg-background dark:hover:bg-input/30 dark:focus-visible:bg-input/30 ms-auto h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border dark:bg-transparent"
+                  className="hover:bg-input/30 focus-visible:bg-background ms-auto h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border"
                   id={`${row.original.id}-limit`}
                   {...field}
                 />
