@@ -1,7 +1,7 @@
 import "server-only";
 
 import { initAuth } from "@thestariva/auth";
-import { logger } from "@thestariva/config";
+import { type EmailLocale, logger } from "@thestariva/config";
 import { dispatchEmail } from "@thestariva/jobs";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
@@ -45,11 +45,13 @@ export const auth = initAuth({
     otp,
     url,
     type,
+    locale,
   }: {
     email: string;
     otp?: string;
     url?: string;
     type: "sign-in" | "email-verification" | "forget-password" | "change-email";
+    locale: EmailLocale;
   }) => {
     if (type === "forget-password") {
       if (!url) {
@@ -61,8 +63,7 @@ export const auth = initAuth({
       await dispatchEmail({
         template: "reset-password",
         to: [email],
-        subject: "Password reset",
-        props: { resetLink: url },
+        props: { resetLink: url, locale },
       });
     } else {
       if (!otp) {
@@ -72,11 +73,7 @@ export const auth = initAuth({
       await dispatchEmail({
         template: "otp-sign-in",
         to: [email],
-        subject:
-          type === "sign-in"
-            ? "Your sign-in code"
-            : "Confirm your email address",
-        props: { otp, isSignUp: type !== "sign-in" },
+        props: { otp, type, locale },
       });
     }
   },

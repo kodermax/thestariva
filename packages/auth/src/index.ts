@@ -1,10 +1,11 @@
-import { logger } from "@thestariva/config";
-import { type Database, db } from "@thestariva/db";
+import { type EmailLocale, logger } from "@thestariva/config";
+import { type Database, db, eq, user as userTable } from "@thestariva/db";
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, emailOTP, oAuthProxy } from "better-auth/plugins";
 
+import { resolveAuthEmailLocale } from "./email-locale";
 import { ADMIN_ROLE, hasAdminRole, isAdminEmail } from "./roles";
 import { getSessionMetadata } from "./session-metadata";
 
@@ -21,6 +22,8 @@ export function initAuth<
     otp?: string;
     url?: string;
     type: "sign-in" | "email-verification" | "forget-password" | "change-email";
+    /** Resolved from the account preference, locale cookie or browser language. */
+    locale: EmailLocale;
   }) => Promise<void>;
   /**
    * Runs a promise after the response is sent (e.g. Next.js `after`, Vercel
@@ -31,8 +34,17 @@ export function initAuth<
   /** Defaults to the app database; tests pass an in-memory PGlite one. */
   database?: Database;
 }) {
+  const database = options.database ?? db;
+  const getUserLanguage = async (email: string) => {
+    const rows = await database
+      .select({ language: userTable.language })
+      .from(userTable)
+      .where(eq(userTable.email, email))
+      .limit(1);
+    return rows[0]?.language;
+  };
   const config = {
-    database: drizzleAdapter(options.database ?? db, {
+    database: drizzleAdapter(database, {
       provider: "pg",
     }),
     baseURL: options.baseUrl,
@@ -64,6 +76,16 @@ export function initAuth<
       window: 60,
       max: 100,
     },
+    user: {
+      additionalFields: {
+        language: {
+          type: "string",
+          required: false,
+          input: false,
+          defaultValue: "en",
+        },
+      },
+    },
     session: {
       additionalFields: {
         city: { type: "string", required: false, input: false },
@@ -78,12 +100,17 @@ export function initAuth<
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
-      sendResetPassword: async ({ user, url }) => {
+      sendResetPassword: async ({ user, url }, request) => {
         if (options.sendEmail) {
+          const locale = resolveAuthEmailLocale({
+            userLanguage: await getUserLanguage(user.email),
+            headers: request?.headers,
+          });
           await options.sendEmail({
             email: user.email,
             url,
             type: "forget-password",
+            locale,
           });
         }
       },
@@ -93,12 +120,21 @@ export function initAuth<
         productionURL: options.productionUrl,
       }),
       emailOTP({
-        async sendVerificationOTP(data) {
+        async sendVerificationOTP(data, ctx) {
           if (options.sendEmail) {
+            const accountEmail =
+              data.type === "change-email"
+                ? (ctx?.context.session?.user.email ?? data.email)
+                : data.email;
+            const locale = resolveAuthEmailLocale({
+              userLanguage: await getUserLanguage(accountEmail),
+              headers: ctx?.headers,
+            });
             await options.sendEmail({
               email: data.email,
               otp: data.otp,
               type: data.type,
+              locale,
             });
           }
         },
@@ -116,9 +152,11 @@ export function initAuth<
     databaseHooks: {
       user: {
         create: {
-          async before(user) {
-            if (!isAdminEmail(user.email)) return;
-            return { data: { ...user, role: ADMIN_ROLE } };
+          async before(user, ctx) {
+            const language = resolveAuthEmailLocale({ headers: ctx?.headers });
+            const data = { ...user, language };
+            if (!isAdminEmail(user.email)) return { data };
+            return { data: { ...data, role: ADMIN_ROLE } };
           },
         },
       },
