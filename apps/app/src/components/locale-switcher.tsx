@@ -9,7 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@acme/ui";
-import { ChevronDown, Globe } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
@@ -22,6 +22,21 @@ const localeMeta: Record<
   fr: { flag: "🇫🇷", nativeName: "Français", englishName: "French" },
   es: { flag: "🇪🇸", nativeName: "Español", englishName: "Spanish" },
 };
+
+function FlagTile({ flag, size }: { flag: string; size: "sm" | "md" }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-lg bg-muted",
+        "ring-1 ring-foreground/10 ring-inset shadow-[0_1px_2px_rgb(0_0_0/0.06)]",
+        size === "sm" ? "size-6 text-sm" : "size-9 text-xl",
+      )}
+    >
+      {flag}
+    </span>
+  );
+}
 
 export function LocaleSwitcher() {
   const t = useTranslations("LocaleSwitcher");
@@ -36,29 +51,36 @@ export function LocaleSwitcher() {
       <DropdownMenuTrigger
         aria-label={t("label")}
         className={cn(
-          "group flex items-center gap-1.5 rounded-full border border-border/60",
-          "bg-background/80 py-1.5 pr-2.5 pl-2 text-sm font-medium shadow-sm",
-          "backdrop-blur-sm transition-colors",
-          "hover:border-border hover:bg-accent hover:text-accent-foreground",
-          "focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
-          "data-popup-open:border-border data-popup-open:bg-accent",
+          "group flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5",
+          "border border-border/70 bg-background/85 shadow-md",
+          "shadow-foreground/[0.04] backdrop-blur-md",
+          "text-sm font-medium transition-all duration-200",
+          "hover:-translate-y-px hover:border-border hover:shadow-lg",
+          "hover:shadow-foreground/[0.08]",
+          "focus-visible:outline-2 focus-visible:outline-ring",
+          "focus-visible:outline-offset-2",
+          "data-popup-open:border-border data-popup-open:bg-background",
+          "data-popup-open:shadow-lg",
         )}
       >
-        <Globe className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
-        <span aria-hidden className="text-base leading-none">
-          {current.flag}
+        <span className="flex items-center justify-center rounded-full bg-muted p-1 ring-1 ring-foreground/10 ring-inset">
+          <span aria-hidden className="text-sm leading-none">
+            {current.flag}
+          </span>
         </span>
         <span className="hidden sm:inline">{current.nativeName}</span>
-        <span className="uppercase sm:hidden">{locale}</span>
-        <ChevronDown className="size-3.5 text-muted-foreground transition-transform duration-200 group-data-popup-open:rotate-180" />
+        <span className="text-xs uppercase sm:hidden">{locale}</span>
+        <ChevronDown className="size-3.5 text-muted-foreground transition-transform duration-300 ease-out group-data-popup-open:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
         side="top"
-        sideOffset={8}
-        className="w-52 min-w-52"
+        sideOffset={10}
+        className="w-60 min-w-60 rounded-xl p-1.5 shadow-xl shadow-foreground/[0.08]"
       >
-        <DropdownMenuLabel>{t("label")}</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-2.5 pt-2 pb-1">
+          {t("label")}
+        </DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={locale}
           onValueChange={(value) => {
@@ -75,14 +97,17 @@ export function LocaleSwitcher() {
               <DropdownMenuRadioItem
                 key={localeOption}
                 value={localeOption}
-                className="py-2"
+                className={cn(
+                  "cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5",
+                  "transition-colors duration-150",
+                  "[&_[data-slot=dropdown-menu-radio-item-indicator]]:hidden",
+                  isActive && "bg-accent/70",
+                )}
               >
-                <span aria-hidden className="text-lg leading-none">
-                  {meta.flag}
-                </span>
-                <span className="flex flex-col">
+                <FlagTile flag={meta.flag} size="md" />
+                <span className="flex flex-1 flex-col">
                   <span
-                    className={cn("leading-tight", isActive && "font-medium")}
+                    className={cn("leading-tight", isActive && "font-semibold")}
                   >
                     {meta.nativeName}
                   </span>
@@ -91,6 +116,17 @@ export function LocaleSwitcher() {
                       {meta.englishName}
                     </span>
                   )}
+                </span>
+                <span
+                  className={cn(
+                    "flex size-5 items-center justify-center rounded-full",
+                    "transition-all duration-200",
+                    isActive
+                      ? "scale-100 bg-primary text-primary-foreground opacity-100"
+                      : "scale-75 opacity-0",
+                  )}
+                >
+                  <Check className="size-3" strokeWidth={3} />
                 </span>
               </DropdownMenuRadioItem>
             );
