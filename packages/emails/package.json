@@ -31,8 +31,8 @@
     "nodemailer": "^10.6.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-email": "6.11.18",
-    "resend": "^6.41.0"
+    "react-email": "6.11.19",
+    "resend": "^6.42.0"
   },
   "devDependencies": {
     "@react-email/preview-server": "5.2.10",
