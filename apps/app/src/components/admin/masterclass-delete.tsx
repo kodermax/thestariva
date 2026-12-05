@@ -1,11 +1,23 @@
 "use client";
 
 import { paths } from "@acme/config";
-import { Button, toast } from "@acme/ui";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Button,
+  toast,
+} from "@acme/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { orpc } from "~/orpc/react";
 
 export function MasterclassDelete({
@@ -16,6 +28,7 @@ export function MasterclassDelete({
   title: string;
 }) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
 
   const deleteMasterclass = useMutation({
     ...orpc.admin.masterclasses.delete.mutationOptions(),
@@ -27,23 +40,39 @@ export function MasterclassDelete({
   });
 
   return (
-    <Button
-      type="button"
-      variant="destructive"
-      size="sm"
-      disabled={deleteMasterclass.isPending}
-      onClick={() => {
-        if (
-          confirm(
-            `Удалить мастер-класс «${title}» вместе со всеми уроками? Это действие нельзя отменить.`,
-          )
-        ) {
-          deleteMasterclass.mutate({ id });
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger
+        render={
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={deleteMasterclass.isPending}
+          />
         }
-      }}
-    >
-      <Trash2 className="size-4" />
-      Удалить мастер-класс
-    </Button>
+      >
+        <Trash2 className="size-4" />
+        Удалить мастер-класс
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Удалить мастер-класс?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Мастер-класс «{title}» будет удалён вместе со всеми уроками. Это
+            действие нельзя отменить.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Отмена</AlertDialogCancel>
+          <Button
+            variant="destructive"
+            disabled={deleteMasterclass.isPending}
+            onClick={() => deleteMasterclass.mutate({ id })}
+          >
+            Удалить
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
