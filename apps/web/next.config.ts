@@ -54,6 +54,10 @@ const config: NextConfig = {
     globalNotFound: true,
   },
   partialPrefetching: true,
+  images: {
+    /** Legacy CDN hosting the imported covers, until the media migration. */
+    remotePatterns: [{ protocol: "https", hostname: "cdn.stariva.ru" }],
+  },
   async headers() {
     return securityHeaders;
   },

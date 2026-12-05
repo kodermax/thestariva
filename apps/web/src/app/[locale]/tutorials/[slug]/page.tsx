@@ -6,7 +6,13 @@ import { getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
 import { languageAlternates, localizedPath } from "~/i18n/metadata";
 import { Link } from "~/i18n/navigation";
-import { routing } from "~/i18n/routing";
+import { type Locale, routing } from "~/i18n/routing";
+import {
+  formatDuration,
+  formatPrice,
+  localizeMasterclass,
+} from "~/lib/masterclasses";
+import { getPublishedMasterclass } from "~/lib/masterclasses.server";
 import { SITE_URL, SUPPORT_EMAIL } from "~/lib/site";
 import {
   breadcrumbNode,
@@ -16,27 +22,24 @@ import {
 } from "~/lib/structured-data";
 import { StudioDestination } from "../../../studio-destination";
 import { StudioImage } from "../../../studio-home";
-import { getTutorial, tutorialCatalog } from "../../../studio-tutorials";
 
 type TutorialProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-export function generateStaticParams() {
-  return tutorialCatalog.map(({ slug }) => ({ slug }));
-}
-
 async function tutorialFromParams(params: TutorialProps["params"]) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  return getTutorial(locale, slug) ?? notFound();
+  if (!/^[a-z0-9-]{1,128}$/.test(slug)) notFound();
+  const raw = await getPublishedMasterclass(slug);
+  if (!raw) notFound();
+  return { locale, tutorial: localizeMasterclass(raw, locale as Locale) };
 }
 
 export async function generateMetadata({
   params,
 }: TutorialProps): Promise<Metadata> {
-  const { locale } = await params;
-  const tutorial = await tutorialFromParams(params);
+  const { locale, tutorial } = await tutorialFromParams(params);
   const path = `/tutorials/${tutorial.slug}`;
 
   return {
@@ -60,11 +63,16 @@ export default function TutorialPage({ params }: TutorialProps) {
 }
 
 async function TutorialDetails({ params }: TutorialProps) {
-  const { locale } = await params;
-  const tutorial = await tutorialFromParams(params);
+  const { locale, tutorial } = await tutorialFromParams(params);
   const t = await getTranslations("Tutorial");
+  const tHome = await getTranslations("Home");
   const path = `/tutorials/${tutorial.slug}`;
   const url = `${SITE_URL}${localizedPath(locale, path)}`;
+  const levelLabels = {
+    beginner: tHome("difficultyBeginner"),
+    intermediate: tHome("difficultyIntermediate"),
+    advanced: tHome("difficultyAdvanced"),
+  } as const;
 
   return (
     <>
@@ -74,8 +82,9 @@ async function TutorialDetails({ params }: TutorialProps) {
           productNode({
             name: tutorial.title,
             description: tutorial.description,
-            image: `${SITE_URL}/images/${tutorial.slug}.webp`,
-            price: tutorial.price,
+            image: tutorial.coverUrl ?? `${SITE_URL}/opengraph-image`,
+            price: tutorial.priceCents / 100,
+            currency: tutorial.currency,
             url,
           }),
           breadcrumbNode([
@@ -95,7 +104,7 @@ async function TutorialDetails({ params }: TutorialProps) {
         <article className="studio-lesson">
           <div className="studio-lesson-heading">
             <p className="studio-kicker">
-              {tutorial.level} · {t("masterclassPreview")}
+              {levelLabels[tutorial.level]} · {t("masterclassPreview")}
             </p>
             <h1 className="studio-destination-title">{tutorial.title}</h1>
             <p className="studio-intro">{tutorial.description}</p>
@@ -110,8 +119,8 @@ async function TutorialDetails({ params }: TutorialProps) {
               data-studio-reveal=""
             >
               <StudioImage
-                src={`/images/${tutorial.slug}.webp`}
-                alt={tutorial.alt}
+                src={tutorial.coverUrl ?? ""}
+                alt={tutorial.title}
                 sizes="(max-width: 767px) 100vw, 580px"
               />
             </div>
@@ -124,14 +133,17 @@ async function TutorialDetails({ params }: TutorialProps) {
             >
               <li>
                 <Play aria-hidden="true" />{" "}
-                {t("videoLessons", { count: tutorial.lessons })}
+                {t("videoLessons", { count: tutorial.lessonsCount })}
               </li>
               <li>
-                <Clock3 aria-hidden="true" /> {tutorial.duration}
+                <Clock3 aria-hidden="true" />{" "}
+                {formatDuration(tutorial.durationSec)}
               </li>
-              <li>
-                <FileText aria-hidden="true" /> {t("pdfPattern")}
-              </li>
+              {tutorial.hasPdf ? (
+                <li>
+                  <FileText aria-hidden="true" /> {t("pdfPattern")}
+                </li>
+              ) : null}
             </ul>
             <dl className="studio-lesson-facts" data-studio-reveal="">
               {[
@@ -147,7 +159,9 @@ async function TutorialDetails({ params }: TutorialProps) {
             </dl>
             <div className="studio-lesson-access" data-studio-reveal="">
               <p className="studio-price">
-                ${tutorial.price} <small>USD</small>
+                {tutorial.priceCents === 0
+                  ? tHome("priceFree")
+                  : formatPrice(tutorial.priceCents, tutorial.currency, locale)}
               </p>
               <a
                 className="studio-button studio-dark"

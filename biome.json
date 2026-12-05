@@ -16,6 +16,7 @@
       "!**/apps/app/**/*.css",
       "!**/apps/web/**/*.css",
       "!**/.claude/**/*.md",
+      "!**/.agents/**/*.md",
       "!**/packages/db/migrations"
     ]
   },

@@ -30,12 +30,14 @@ export function productNode({
   description,
   image,
   price,
+  currency,
   url,
 }: {
   name: string;
   description: string;
   image: string;
   price: number;
+  currency: string;
   url: string;
 }) {
   return {
@@ -47,7 +49,7 @@ export function productNode({
     offers: {
       "@type": "Offer",
       price,
-      priceCurrency: "USD",
+      priceCurrency: currency,
       url,
     },
   };

@@ -15,7 +15,9 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { languageAlternates, localizedPath } from "~/i18n/metadata";
 import { Link } from "~/i18n/navigation";
-import { routing } from "~/i18n/routing";
+import { type Locale, routing } from "~/i18n/routing";
+import { localizeCatalog } from "~/lib/masterclasses";
+import { getPublishedMasterclasses } from "~/lib/masterclasses.server";
 import { SITE_NAME } from "~/lib/site";
 import {
   organizationNode,
@@ -100,6 +102,11 @@ export default async function Page({ params }: HomePageProps) {
     [t("footerPrivacy"), "/privacy"],
   ] as const;
 
+  const catalog = localizeCatalog(
+    await getPublishedMasterclasses(),
+    locale as Locale,
+  );
+
   return (
     <div className="studio studio-home">
       <script type="application/ld+json">
@@ -134,7 +141,7 @@ export default async function Page({ params }: HomePageProps) {
                   </a>
                 </div>
               </div>
-              <FeaturedProjects />
+              <FeaturedProjects items={catalog} />
             </div>
             <ul className="studio-shell studio-benefits">
               {trustItems.map(({ icon: Icon, label }) => (
@@ -145,7 +152,7 @@ export default async function Page({ params }: HomePageProps) {
               ))}
             </ul>
           </section>
-          <TutorialGrid />
+          <TutorialGrid items={catalog} />
           <section
             className="studio-process"
             id="how-it-works"
