@@ -1,0 +1,118 @@
+"use client";
+
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  toast,
+} from "@acme/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Ban, ChevronDown, KeyRound, Shield, ShieldOff } from "lucide-react";
+import { useRouter } from "~/i18n/navigation";
+import { orpc } from "~/orpc/react";
+
+export function AdminUserActions({
+  id,
+  isAdmin,
+  banned,
+  isSelf,
+}: {
+  id: string;
+  isAdmin: boolean;
+  banned: boolean;
+  isSelf: boolean;
+}) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
+    router.refresh();
+  };
+
+  const setRole = useMutation({
+    ...orpc.admin.users.setRole.mutationOptions(),
+    onSuccess: async () => {
+      toast.success("Роль обновлена");
+      await invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const setBanned = useMutation({
+    ...orpc.admin.users.setBanned.mutationOptions(),
+    onSuccess: async () => {
+      toast.success("Статус блокировки обновлён");
+      await invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const revokeSessions = useMutation({
+    ...orpc.admin.users.revokeSessions.mutationOptions(),
+    onSuccess: async (result) => {
+      toast.success(`Отозвано сессий: ${result.revoked}`);
+      await invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const pending =
+    setRole.isPending || setBanned.isPending || revokeSessions.isPending;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="outline" size="sm" disabled={pending}>
+            Действия <ChevronDown className="size-4" />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end" className="min-w-56">
+        <DropdownMenuItem
+          disabled={pending || isSelf}
+          onClick={() =>
+            setRole.mutate({ id, role: isAdmin ? "user" : "admin" })
+          }
+        >
+          {isAdmin ? <ShieldOff /> : <Shield />}
+          {isAdmin ? "Снять права администратора" : "Сделать администратором"}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          variant={banned ? "default" : "destructive"}
+          disabled={pending || isSelf}
+          onClick={() => {
+            if (banned) {
+              setBanned.mutate({ id, banned: false });
+              return;
+            }
+            const reason = prompt("Причина блокировки (необязательно):");
+            if (reason === null) return;
+            setBanned.mutate({
+              id,
+              banned: true,
+              reason: reason === "" ? undefined : reason,
+            });
+          }}
+        >
+          <Ban />
+          {banned ? "Разблокировать" : "Заблокировать"}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={pending}
+          onClick={() => {
+            if (confirm("Отозвать все активные сессии пользователя?")) {
+              revokeSessions.mutate({ id });
+            }
+          }}
+        >
+          <KeyRound />
+          Отозвать сессии
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

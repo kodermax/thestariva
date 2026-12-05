@@ -1,0 +1,204 @@
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { account, session as sessionTable, UserAttribution } from "@acme/db";
+import { call, isDefinedError } from "@orpc/server";
+
+import {
+  ADMIN_EMAIL,
+  createSession,
+  setupTestApi,
+} from "../../../../test/helpers";
+import { adminUsersRouter } from ".";
+
+let api: Awaited<ReturnType<typeof setupTestApi>>;
+
+beforeAll(async () => {
+  api = await setupTestApi();
+});
+afterAll(() => api.close());
+
+async function createAdmin() {
+  return createSession(api.db, { role: "admin", name: "Admin" });
+}
+
+async function insertSession(
+  userId: string,
+  ipAddress = "203.0.113.10",
+  createdAt = new Date(),
+) {
+  const now = createdAt;
+  const [row] = await api.db
+    .insert(sessionTable)
+    .values({
+      id: crypto.randomUUID(),
+      token: crypto.randomUUID(),
+      userId,
+      ipAddress,
+      userAgent: "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0",
+      city: "Москва",
+      country: "RU",
+      expiresAt: new Date(now.getTime() + 60_000),
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
+  if (!row) throw new Error("Failed to insert session");
+  return row;
+}
+
+describe("admin.users.list", () => {
+  it("returns users with attribution and latest session metadata", async () => {
+    const admin = await createAdmin();
+    const target = await createSession(api.db, {
+      email: "lead@test.local",
+      name: "Lead",
+    });
+    await insertSession(
+      target.user.id,
+      "198.51.100.10",
+      new Date("2026-01-01T10:00:00Z"),
+    );
+    await insertSession(
+      target.user.id,
+      "203.0.113.10",
+      new Date("2026-01-02T10:00:00Z"),
+    );
+    await api.db.insert(UserAttribution).values({
+      userId: target.user.id,
+      firstIpAddress: "203.0.113.10",
+      firstCity: "Москва",
+      firstCountry: "RU",
+      utmSource: "yandex",
+      utmCampaign: "spring",
+      yclid: "click-1",
+    });
+
+    const result = await call(
+      adminUsersRouter.list,
+      { limit: 20, offset: 0, query: "lead" },
+      { context: api.context(admin) },
+    );
+
+    expect(result.total).toBe(1);
+    expect(result.items[0]).toMatchObject({
+      email: "lead@test.local",
+      attribution: { utmSource: "yandex", firstCity: "Москва" },
+      latestSession: { ipAddress: "203.0.113.10", city: "Москва" },
+    });
+    expect(result.items[0]?.latestSession).not.toHaveProperty("token");
+  });
+});
+
+describe("admin.users.byId", () => {
+  it("returns detail without session tokens or account secrets", async () => {
+    const admin = await createAdmin();
+    const target = await createSession(api.db);
+    await insertSession(target.user.id);
+    await api.db.insert(account).values({
+      id: crypto.randomUUID(),
+      accountId: "google-account-id",
+      providerId: "google",
+      userId: target.user.id,
+      accessToken: "secret-access-token",
+      password: "secret-password",
+    });
+
+    const result = await call(
+      adminUsersRouter.byId,
+      { id: target.user.id },
+      { context: api.context(admin) },
+    );
+
+    expect(result.user.id).toBe(target.user.id);
+    expect(result.sessions[0]).toMatchObject({
+      ipAddress: "203.0.113.10",
+      city: "Москва",
+      browser: "Chrome",
+      os: "Windows",
+    });
+    expect(result.sessions[0]).not.toHaveProperty("token");
+    expect(result.accounts[0]).toMatchObject({ providerId: "google" });
+    expect(result.accounts[0]).not.toHaveProperty("accessToken");
+    expect(result.accounts[0]).not.toHaveProperty("password");
+  });
+});
+
+describe("admin.users moderation", () => {
+  it("does not let admins remove their own admin role", async () => {
+    const admin = await createAdmin();
+    const error = await call(
+      adminUsersRouter.setRole,
+      { id: admin.user.id, role: "user" },
+      { context: api.context(admin) },
+    ).catch((e) => e);
+
+    expect(isDefinedError(error)).toBe(true);
+    expect(error.code).toBe("CONFLICT");
+  });
+
+  it("bans a user and revokes existing sessions", async () => {
+    const admin = await createAdmin();
+    const target = await createSession(api.db);
+    await insertSession(target.user.id);
+
+    const updated = await call(
+      adminUsersRouter.setBanned,
+      { id: target.user.id, banned: true, reason: "spam" },
+      { context: api.context(admin) },
+    );
+    const detail = await call(
+      adminUsersRouter.byId,
+      { id: target.user.id },
+      { context: api.context(admin) },
+    );
+
+    expect(updated).toMatchObject({ banned: true, banReason: "spam" });
+    expect(detail.stats.sessions).toBe(0);
+  });
+
+  it("rejects demoting a bootstrap admin email", async () => {
+    const admin = await createAdmin();
+    const bootstrapAdmin = await createSession(api.db, {
+      email: ADMIN_EMAIL,
+      role: "admin",
+    });
+
+    const error = await call(
+      adminUsersRouter.setRole,
+      { id: bootstrapAdmin.user.id, role: "user" },
+      { context: api.context(admin) },
+    ).catch((e) => e);
+
+    expect(isDefinedError(error)).toBe(true);
+    expect(error.code).toBe("CONFLICT");
+    expect(error.message).toContain("ADMIN_EMAILS");
+  });
+
+  it("counts sessions actually removed by revokeSessions", async () => {
+    const admin = await createAdmin();
+    const target = await createSession(api.db);
+    await insertSession(
+      target.user.id,
+      "203.0.113.10",
+      new Date("2026-01-01T10:00:00Z"),
+    );
+    await insertSession(
+      target.user.id,
+      "203.0.113.11",
+      new Date("2026-01-02T10:00:00Z"),
+    );
+
+    const result = await call(
+      adminUsersRouter.revokeSessions,
+      { id: target.user.id },
+      { context: api.context(admin) },
+    );
+    const detail = await call(
+      adminUsersRouter.byId,
+      { id: target.user.id },
+      { context: api.context(admin) },
+    );
+
+    expect(result.revoked).toBe(2);
+    expect(detail.stats.sessions).toBe(0);
+  });
+});

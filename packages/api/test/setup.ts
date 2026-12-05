@@ -7,4 +7,5 @@
  */
 process.env.POSTGRES_URL = "postgres://test:test@localhost:5432/test";
 process.env.ADMIN_EMAILS = "admin@test.local";
+process.env.TRUSTED_PROXY_CLIENT_IP_HEADER = "cf-connecting-ip";
 process.env.LOG_LEVEL = "warn";

@@ -18,6 +18,8 @@ export const paths = {
   },
   admin: {
     root: "/admin",
+    users: "/admin/users",
+    user: (id: string) => `/admin/users/${id}` as const,
     masterclasses: "/admin/masterclasses",
     masterclassNew: "/admin/masterclasses/new",
     masterclass: (id: string) => `/admin/masterclasses/${id}` as const,

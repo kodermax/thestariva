@@ -131,6 +131,7 @@
   },
   "Navigation": {
     "platform": "Plateforme",
+    "adminUsers": "Admin — Utilisateurs",
     "adminPanel": "Admin — Masterclasses",
     "dashboard": "Tableau de bord",
     "overview": "Aperçu",

@@ -6,6 +6,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, emailOTP, oAuthProxy } from "better-auth/plugins";
 
 import { ADMIN_ROLE, hasAdminRole, isAdminEmail } from "./roles";
+import { getSessionMetadata } from "./session-metadata";
 
 export function initAuth<
   TExtraPlugins extends BetterAuthPlugin[] = [],
@@ -63,6 +64,17 @@ export function initAuth<
       window: 60,
       max: 100,
     },
+    session: {
+      additionalFields: {
+        city: { type: "string", required: false, input: false },
+        region: { type: "string", required: false, input: false },
+        country: { type: "string", required: false, input: false },
+        timezone: { type: "string", required: false, input: false },
+        latitude: { type: "string", required: false, input: false },
+        longitude: { type: "string", required: false, input: false },
+        locale: { type: "string", required: false, input: false },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
@@ -112,6 +124,12 @@ export function initAuth<
       },
       session: {
         create: {
+          async before(session, ctx) {
+            if (!ctx?.headers) return;
+            const metadata = getSessionMetadata(ctx.headers);
+            if (Object.keys(metadata).length === 0) return;
+            return { data: { ...session, ...metadata } };
+          },
           async after(session, ctx) {
             if (!ctx) return;
             const adapter = ctx.context.internalAdapter;

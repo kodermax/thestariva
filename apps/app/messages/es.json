@@ -131,6 +131,7 @@
   },
   "Navigation": {
     "platform": "Plataforma",
+    "adminUsers": "Admin — Usuarios",
     "adminPanel": "Admin — Clases magistrales",
     "dashboard": "Panel",
     "overview": "Resumen",
