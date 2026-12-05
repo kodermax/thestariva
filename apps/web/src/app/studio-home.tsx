@@ -7,8 +7,6 @@ import {
   AccordionTrigger,
   Badge,
   cn,
-  ToggleGroup,
-  ToggleGroupItem,
 } from "@thestariva/ui";
 import {
   ArrowLeft,
@@ -20,7 +18,7 @@ import {
 } from "lucide-react";
 import Image, { type ImageProps } from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useDeferredValue, useState, ViewTransition } from "react";
+import { useState, ViewTransition } from "react";
 import { Link } from "~/i18n/navigation";
 
 import {
@@ -29,12 +27,7 @@ import {
   formatPrice,
 } from "~/lib/masterclasses";
 
-const difficultyKeys = ["all", "beginner", "intermediate", "advanced"] as const;
-
-type DifficultyKey = (typeof difficultyKeys)[number];
-
 const difficultyLabelKeys = {
-  all: "difficultyAll",
   beginner: "difficultyBeginner",
   intermediate: "difficultyIntermediate",
   advanced: "difficultyAdvanced",
@@ -159,12 +152,6 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
 export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
   const t = useTranslations("Home");
   const locale = useLocale();
-  const [difficulty, setDifficulty] = useState<DifficultyKey>("all");
-  const displayedDifficulty = useDeferredValue(difficulty);
-  const visibleTutorials = items.filter(
-    ({ level }) =>
-      displayedDifficulty === "all" || level === displayedDifficulty,
-  );
 
   return (
     <section
@@ -176,102 +163,77 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
         <h2 id="tutorial-title" className="studio-h2">
           {t("catalogTitle")}
         </h2>
-        <ToggleGroup
-          aria-label={t("filterLabel")}
-          value={[difficulty]}
-          onValueChange={([value]) =>
-            value && setDifficulty(value as DifficultyKey)
-          }
-          spacing={0}
-          className="studio-filters flex-wrap"
-        >
-          {difficultyKeys.map((level) => (
-            <ToggleGroupItem key={level} value={level}>
-              {t(difficultyLabelKeys[level])}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
       </div>
       <p className="studio-catalog-count" role="status">
-        {t("masterclassCount", { count: visibleTutorials.length })}
+        {t("masterclassCount", { count: items.length })}
       </p>
-      <ViewTransition
-        key={displayedDifficulty}
-        name="studio-catalog-results"
-        share="studio-filter-swap"
-        default="none"
-      >
-        <div className="studio-card-grid">
-          {visibleTutorials.map((tutorial) => (
-            <article
-              className="studio-card"
-              key={tutorial.slug}
-              data-studio-reveal=""
+      <div className="studio-card-grid">
+        {items.map((tutorial) => (
+          <article
+            className="studio-card"
+            key={tutorial.slug}
+            data-studio-reveal=""
+          >
+            <ViewTransition
+              name={`studio-cover-${tutorial.slug}`}
+              default="none"
+              share={{
+                "studio-cover": "studio-cover-morph",
+                default: "none",
+              }}
             >
-              <ViewTransition
-                name={`studio-cover-${tutorial.slug}`}
-                default="none"
-                share={{
-                  "studio-cover": "studio-cover-morph",
-                  default: "none",
-                }}
-              >
-                <div className="studio-card-image">
-                  <StudioImage
-                    src={tutorial.coverUrl ?? ""}
-                    alt={tutorial.title}
-                    sizes={
-                      displayedDifficulty === "all"
-                        ? "(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
-                        : "(max-width: 580px) 94vw, (max-width: 1200px) 45vw, 510px"
-                    }
-                  />
-                  <Badge className="studio-level">
-                    {t(difficultyLabelKeys[tutorial.level])}
-                  </Badge>
-                </div>
-              </ViewTransition>
-              <div className="studio-card-copy">
-                <p className="studio-card-meta">
-                  <Clock3 aria-hidden="true" />{" "}
-                  {formatDuration(tutorial.durationSec)}{" "}
-                  <span aria-hidden="true">·</span>{" "}
-                  {tutorial.hasPdf
-                    ? t("lessonsPdf", { count: tutorial.lessonsCount })
-                    : t("lessons", { count: tutorial.lessonsCount })}
-                </p>
-                <h3 className="studio-h3">{tutorial.title}</h3>
-                <p className="studio-card-blurb">{tutorial.description}</p>
-                <p className="studio-card-material">{tutorial.material}</p>
-                <div className="studio-card-bottom">
-                  <p className="studio-price">
-                    {tutorial.priceCents === 0
-                      ? t("priceFree")
-                      : formatPrice(
-                          tutorial.priceCents,
-                          tutorial.currency,
-                          locale,
-                        )}
-                  </p>
-                  <Link
-                    className="studio-text-link studio-card-link"
-                    href={`/tutorials/${tutorial.slug}`}
-                    transitionTypes={["studio-nav", "studio-cover"]}
-                    aria-label={t("viewClassWithTitle", {
-                      title: tutorial.title,
-                    })}
-                  >
-                    {t("viewClass")}{" "}
-                    <span>
-                      <ArrowUpRight aria-hidden="true" />
-                    </span>
-                  </Link>
-                </div>
+              <div className="studio-card-image">
+                <StudioImage
+                  src={tutorial.coverUrl ?? ""}
+                  alt={tutorial.title}
+                  className="object-contain"
+                  sizes="(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
+                />
+                <Badge className="studio-level">
+                  {t(difficultyLabelKeys[tutorial.level])}
+                </Badge>
               </div>
-            </article>
-          ))}
-        </div>
-      </ViewTransition>
+            </ViewTransition>
+            <div className="studio-card-copy">
+              <p className="studio-card-meta">
+                <Clock3 aria-hidden="true" />{" "}
+                {formatDuration(tutorial.durationSec)}{" "}
+                <span aria-hidden="true">·</span>{" "}
+                {tutorial.hasPdf
+                  ? t("lessonsPdf", { count: tutorial.lessonsCount })
+                  : t("lessons", { count: tutorial.lessonsCount })}
+              </p>
+              <h3 className="studio-h3">{tutorial.title}</h3>
+              <p className="studio-card-blurb">{tutorial.description}</p>
+              <p className="studio-card-material">{tutorial.material}</p>
+              <div className="studio-card-bottom">
+                <p className="studio-price">
+                  {tutorial.priceCents === 0
+                    ? t("priceFree")
+                    : formatPrice(
+                        tutorial.priceCents,
+                        tutorial.currency,
+                        locale,
+                      )}
+                </p>
+                <Link
+                  className="studio-text-link studio-card-link"
+                  href={`/tutorials/${tutorial.slug}`}
+                  transitionTypes={["studio-nav", "studio-cover"]}
+                  aria-label={t("viewClassWithTitle", {
+                    title: tutorial.title,
+                  })}
+                >
+                  {t("viewClass")}{" "}
+                  <span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
@@ -296,7 +258,7 @@ export function StudioFaq() {
         </h2>
         <p className="max-w-88 text-[0.94rem] leading-[1.7] text-muted-foreground">
           {t("faqIntro")}{" "}
-          <a className="studio-text-link" href="mailto:hello@thestariva.com">
+          <a className="studio-text-link" href="mailto:info@thestariva.com">
             {t("writeToUs")} <ArrowRight aria-hidden="true" />
           </a>
         </p>
