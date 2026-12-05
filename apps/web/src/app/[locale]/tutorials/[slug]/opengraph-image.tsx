@@ -7,7 +7,7 @@ import { type Locale, routing } from "~/i18n/routing";
 import { BrandMark, CREAM, INK, MUTED, OLIVE } from "~/lib/brand";
 import {
   formatDuration,
-  formatPriceMajor,
+  formatPrice,
   localizeMasterclass,
 } from "~/lib/masterclasses";
 import { getPublishedMasterclass } from "~/lib/masterclasses.server";
@@ -104,7 +104,7 @@ async function renderCard(
       <div style={{ color: OLIVE, display: "flex", fontSize: 48 }}>
         {tutorial.priceCents === 0
           ? freeLabel
-          : `$${formatPriceMajor(tutorial.priceCents)} USD`}
+          : formatPrice(tutorial.priceCents, tutorial.currency, locale)}
       </div>
     </div>
   );

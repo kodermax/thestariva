@@ -23,6 +23,7 @@ export interface RawMasterclass {
     >
   >;
   lessonsCount: number;
+  hasPdf: boolean;
   /** Total duration of all lessons, seconds. */
   durationSec: number;
 }
@@ -40,6 +41,7 @@ export interface CatalogMasterclass {
   /** First line of the materials list — shown as the "cord" fact. */
   material: string;
   lessonsCount: number;
+  hasPdf: boolean;
   durationSec: number;
 }
 
@@ -64,6 +66,7 @@ export function localizeMasterclass(
     coverUrl: raw.coverUrl,
     material: materials[0] ?? "",
     lessonsCount: raw.lessonsCount,
+    hasPdf: raw.hasPdf,
     durationSec: raw.durationSec,
   };
 }
@@ -84,8 +87,17 @@ export function formatDuration(totalSec: number): string {
   return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
 }
 
-/** `900` → "9", `1250` → "12.50" — major units without trailing zeros. */
-export function formatPriceMajor(priceCents: number): string {
-  const major = priceCents / 100;
-  return major % 1 === 0 ? String(major) : major.toFixed(2);
+/** Formats a cent-denominated price in its ISO currency for one locale. */
+export function formatPrice(
+  priceCents: number,
+  currency: string,
+  locale: string,
+): string {
+  const fractionDigits = priceCents % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(priceCents / 100);
 }

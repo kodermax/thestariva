@@ -19,14 +19,14 @@ import {
   X,
 } from "lucide-react";
 import Image, { type ImageProps } from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useDeferredValue, useState, ViewTransition } from "react";
 import { Link } from "~/i18n/navigation";
 
 import {
   type CatalogMasterclass,
   formatDuration,
-  formatPriceMajor,
+  formatPrice,
 } from "~/lib/masterclasses";
 
 const difficultyKeys = ["all", "beginner", "intermediate", "advanced"] as const;
@@ -158,6 +158,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
 
 export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
   const t = useTranslations("Home");
+  const locale = useLocale();
   const [difficulty, setDifficulty] = useState<DifficultyKey>("all");
   const displayedDifficulty = useDeferredValue(difficulty);
   const visibleTutorials = items.filter(
@@ -235,21 +236,22 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                   <Clock3 aria-hidden="true" />{" "}
                   {formatDuration(tutorial.durationSec)}{" "}
                   <span aria-hidden="true">·</span>{" "}
-                  {t("lessonsPdf", { count: tutorial.lessonsCount })}
+                  {tutorial.hasPdf
+                    ? t("lessonsPdf", { count: tutorial.lessonsCount })
+                    : t("lessons", { count: tutorial.lessonsCount })}
                 </p>
                 <h3 className="studio-h3">{tutorial.title}</h3>
                 <p className="studio-card-blurb">{tutorial.description}</p>
                 <p className="studio-card-material">{tutorial.material}</p>
                 <div className="studio-card-bottom">
                   <p className="studio-price">
-                    {tutorial.priceCents === 0 ? (
-                      t("priceFree")
-                    ) : (
-                      <>
-                        ${formatPriceMajor(tutorial.priceCents)}{" "}
-                        <small>USD</small>
-                      </>
-                    )}
+                    {tutorial.priceCents === 0
+                      ? t("priceFree")
+                      : formatPrice(
+                          tutorial.priceCents,
+                          tutorial.currency,
+                          locale,
+                        )}
                   </p>
                   <Link
                     className="studio-text-link studio-card-link"

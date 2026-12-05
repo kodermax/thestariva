@@ -35,6 +35,9 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
     materials: row.materials,
     translations: row.translations,
     lessonsCount: row.lessons.length,
+    hasPdf: row.materialFiles.some(({ key }) =>
+      key.toLowerCase().endsWith(".pdf"),
+    ),
     durationSec: row.lessons.reduce(
       (total, lesson) => total + (lesson.durationSec ?? 0),
       0,

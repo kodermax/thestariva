@@ -9,7 +9,7 @@ import { Link } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
 import {
   formatDuration,
-  formatPriceMajor,
+  formatPrice,
   localizeMasterclass,
 } from "~/lib/masterclasses";
 import { getPublishedMasterclass } from "~/lib/masterclasses.server";
@@ -83,6 +83,7 @@ async function TutorialDetails({ params }: TutorialProps) {
             description: tutorial.description,
             image: tutorial.coverUrl ?? `${SITE_URL}/opengraph-image`,
             price: tutorial.priceCents / 100,
+            currency: tutorial.currency,
             url,
           }),
           breadcrumbNode([
@@ -155,13 +156,9 @@ async function TutorialDetails({ params }: TutorialProps) {
             </dl>
             <div className="studio-lesson-access" data-studio-reveal="">
               <p className="studio-price">
-                {tutorial.priceCents === 0 ? (
-                  tHome("priceFree")
-                ) : (
-                  <>
-                    ${formatPriceMajor(tutorial.priceCents)} <small>USD</small>
-                  </>
-                )}
+                {tutorial.priceCents === 0
+                  ? tHome("priceFree")
+                  : formatPrice(tutorial.priceCents, tutorial.currency, locale)}
               </p>
               <a
                 className="studio-button studio-dark"
