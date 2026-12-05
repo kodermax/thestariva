@@ -1,39 +1,62 @@
 "use client";
 
 import { Button } from "@acme/ui";
+import { House, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { MacrameHanging } from "~/components/error-page";
+import { Link } from "~/i18n/navigation";
 
 export default function DashboardError({
   error,
-  reset,
+  retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
-  const t = useTranslations("Common");
+  const t = useTranslations("ErrorPages");
+  const tCommon = useTranslations("Common");
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
+  const digest =
+    error instanceof Error && "digest" in error
+      ? (error.digest as string)
+      : undefined;
+
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-10">
-      <div className="text-center space-y-2">
-        <h2 className="text-xl font-semibold tracking-tight">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 p-10 text-center">
+      <MacrameHanging className="h-16 w-40 text-primary/60" />
+      <div className="space-y-2">
+        <h2 className="font-semibold text-xl tracking-tight">
           {t("errorTitle")}
         </h2>
-        <p className="text-muted-foreground text-sm max-w-sm">
-          {error.message || t("unexpectedError")}
+        <p className="max-w-sm text-balance text-muted-foreground text-sm">
+          {t("errorDescription")}
         </p>
-        {error.digest && (
-          <p className="text-muted-foreground/60 font-mono text-xs">
-            {t("errorId")}&nbsp;{error.digest}
+        {digest ? (
+          <p className="font-mono text-muted-foreground/60 text-xs">
+            {tCommon("errorId")}&nbsp;{digest}
           </p>
-        )}
+        ) : null}
       </div>
-      <Button onClick={reset} variant="outline" size="sm">
-        {t("retry")}
-      </Button>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Button onClick={() => retry()} size="sm">
+          <RotateCcw data-icon="inline-start" />
+          {t("tryAgain")}
+        </Button>
+        <Button
+          nativeButton={false}
+          variant="outline"
+          size="sm"
+          render={<Link href="/" />}
+        >
+          <House data-icon="inline-start" />
+          {t("backHome")}
+        </Button>
+      </div>
     </div>
   );
 }
