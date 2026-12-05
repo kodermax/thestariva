@@ -165,6 +165,11 @@ and run `tsc` by hand, build them first.
 
 ## Gotchas
 
+- With `skipValidation` (CI) t3-env never applies Zod `.default()`s — treat
+  every env var as potentially undefined in code paths that run in CI builds.
+- `apps/web` prerenders the public catalog at build time (`"use cache"` runs
+  during static generation), so `next build` needs a reachable, migrated
+  Postgres — the CI `check` job spins one up like the `e2e` job.
 - `.env` lives at the repo root; package scripts load it with
   `bun --env-file=../../.env`. Never commit it or print its values.
 - `src/proxy.ts` is only an optimistic redirect — always enforce auth in the

@@ -16,7 +16,10 @@ const vercelUrl =
       ? `https://${env.VERCEL_URL}`
       : undefined;
 
-const baseUrl = env.SITE_URL ?? vercelUrl ?? `http://localhost:${env.PORT}`;
+// `env.PORT` can be undefined despite its schema default: with
+// `skipValidation` (CI) t3-env never runs the Zod default.
+const baseUrl =
+  env.SITE_URL ?? vercelUrl ?? `http://localhost:${env.PORT ?? 3001}`;
 const productionUrl = env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   : baseUrl;

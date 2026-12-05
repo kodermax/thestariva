@@ -5,6 +5,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, emailOTP, oAuthProxy } from "better-auth/plugins";
 
+import { recordUserAuthEvent } from "./auth-events";
 import { resolveAuthEmailLocale } from "./email-locale";
 import { ADMIN_ROLE, hasAdminRole, isAdminEmail } from "./roles";
 import { getSessionMetadata } from "./session-metadata";
@@ -169,6 +170,7 @@ export function initAuth<
             return { data: { ...session, ...metadata } };
           },
           async after(session, ctx) {
+            await recordUserAuthEvent(database, session, ctx);
             if (!ctx) return;
             const adapter = ctx.context.internalAdapter;
             const user = await adapter.findUserById(session.userId);

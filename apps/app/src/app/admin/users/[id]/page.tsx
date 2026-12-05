@@ -70,6 +70,19 @@ function languageLabel(language: string | null | undefined) {
   return labels[language] ?? language;
 }
 
+function authMethodLabel(method: string | null | undefined) {
+  if (!method) return "—";
+  const labels: Record<string, string> = {
+    email: "email + пароль",
+    "email-otp": "email-код",
+    google: "Google",
+    "magic-link": "magic link",
+    passkey: "passkey",
+    "admin-impersonation": "impersonation админом",
+  };
+  return labels[method] ?? method;
+}
+
 export default function AdminUserDetailPage({ params }: { params: Params }) {
   return (
     <>
@@ -101,7 +114,7 @@ async function UserDetail({ params }: { params: Params }) {
     }
     throw error;
   });
-  const { user, attribution, sessions, accounts, stats } = data;
+  const { user, attribution, sessions, authEvents, accounts, stats } = data;
   const latestSession = sessions[0];
   const device = {
     browser: latestSession?.browser ?? data.attributionDevice.browser,
@@ -293,10 +306,71 @@ async function UserDetail({ params }: { params: Params }) {
 
       <Card>
         <CardHeader>
+          <CardTitle>Авторизации</CardTitle>
+          <CardDescription>
+            Последние 50 авторизаций. История сохраняется после выхода, отзыва
+            или истечения сессии.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Когда</TableHead>
+                <TableHead>Способ</TableHead>
+                <TableHead>IP</TableHead>
+                <TableHead>Город</TableHead>
+                <TableHead>Устройство</TableHead>
+                <TableHead>User-Agent</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {authEvents.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>{formatDateTime(item.createdAt)}</TableCell>
+                  <TableCell>{authMethodLabel(item.method)}</TableCell>
+                  <TableCell>{valueOrDash(item.ipAddress)}</TableCell>
+                  <TableCell className="max-w-44 whitespace-normal">
+                    {locationLabel({
+                      city: item.city,
+                      region: item.region,
+                      country: item.country,
+                    })}
+                  </TableCell>
+                  <TableCell className="max-w-44 whitespace-normal">
+                    {[item.browser, item.os, item.deviceType]
+                      .filter(Boolean)
+                      .join(" · ") || "—"}
+                  </TableCell>
+                  <TableCell
+                    className="max-w-80 truncate"
+                    title={item.userAgent ?? undefined}
+                  >
+                    {valueOrDash(item.userAgent)}
+                  </TableCell>
+                </TableRow>
+              ))}
+              {authEvents.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="text-muted-foreground h-20 text-center"
+                  >
+                    Авторизаций пока нет.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Сессии</CardTitle>
           <CardDescription>
-            Последние 20 входов. Токены сессий не показываются в API и
-            интерфейсе.
+            Последние 20 активных или ещё хранящихся сессий. Токены сессий не
+            показываются в API и интерфейсе.
           </CardDescription>
         </CardHeader>
         <CardContent>

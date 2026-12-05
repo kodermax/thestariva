@@ -5,6 +5,7 @@ import {
   session,
   sql,
   UserAttribution,
+  UserAuthEvent,
   user,
 } from "@thestariva/db";
 import { z } from "zod";
@@ -54,6 +55,28 @@ export const byId = adminProcedure
       .orderBy(desc(session.createdAt))
       .limit(20);
 
+    const authEvents = await context.db
+      .select({
+        id: UserAuthEvent.id,
+        sessionId: UserAuthEvent.sessionId,
+        method: UserAuthEvent.method,
+        createdAt: UserAuthEvent.createdAt,
+        ipAddress: UserAuthEvent.ipAddress,
+        userAgent: UserAuthEvent.userAgent,
+        city: UserAuthEvent.city,
+        region: UserAuthEvent.region,
+        country: UserAuthEvent.country,
+        timezone: UserAuthEvent.timezone,
+        latitude: UserAuthEvent.latitude,
+        longitude: UserAuthEvent.longitude,
+        locale: UserAuthEvent.locale,
+        impersonatedBy: UserAuthEvent.impersonatedBy,
+      })
+      .from(UserAuthEvent)
+      .where(eq(UserAuthEvent.userId, input.id))
+      .orderBy(desc(UserAuthEvent.createdAt))
+      .limit(50);
+
     const accounts = await context.db
       .select({
         id: account.id,
@@ -78,6 +101,10 @@ export const byId = adminProcedure
         attribution?.lastUserAgent ?? attribution?.firstUserAgent,
       ),
       sessions: sessions.map((row) => ({
+        ...row,
+        ...parseUserAgent(row.userAgent),
+      })),
+      authEvents: authEvents.map((row) => ({
         ...row,
         ...parseUserAgent(row.userAgent),
       })),
