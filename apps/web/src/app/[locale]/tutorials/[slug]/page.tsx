@@ -1,38 +1,51 @@
 import { ArrowUpRight, Clock3, FileText, Play } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
-import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "~/lib/site";
+import { languageAlternates, localizedPath } from "~/i18n/metadata";
+import { Link } from "~/i18n/navigation";
+import { routing } from "~/i18n/routing";
+import { SITE_URL, SUPPORT_EMAIL } from "~/lib/site";
 import {
   breadcrumbNode,
   organizationNode,
   productNode,
   structuredData,
 } from "~/lib/structured-data";
-import { StudioDestination } from "../../studio-destination";
-import { StudioImage } from "../../studio-home";
-import { tutorials } from "../../studio-tutorials";
+import { StudioDestination } from "../../../studio-destination";
+import { StudioImage } from "../../../studio-home";
+import { getTutorial, tutorialCatalog } from "../../../studio-tutorials";
 
-type TutorialProps = Pick<PageProps<"/tutorials/[slug]">, "params">;
+type TutorialProps = {
+  params: Promise<{ locale: string; slug: string }>;
+};
 
 export function generateStaticParams() {
-  return tutorials.map(({ slug }) => ({ slug }));
+  return tutorialCatalog.map(({ slug }) => ({ slug }));
 }
 
-async function getTutorial(params: TutorialProps["params"]) {
-  const { slug } = await params;
-  return tutorials.find((tutorial) => tutorial.slug === slug) ?? notFound();
+async function tutorialFromParams(params: TutorialProps["params"]) {
+  const { locale, slug } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  return getTutorial(locale, slug) ?? notFound();
 }
 
 export async function generateMetadata({
   params,
 }: TutorialProps): Promise<Metadata> {
-  const tutorial = await getTutorial(params);
+  const { locale } = await params;
+  const tutorial = await tutorialFromParams(params);
+  const path = `/tutorials/${tutorial.slug}`;
+
   return {
-    title: `${tutorial.title} | ${SITE_NAME}`,
+    title: tutorial.title,
     description: tutorial.description,
-    alternates: { canonical: `/tutorials/${tutorial.slug}` },
+    alternates: {
+      canonical: localizedPath(locale, path),
+      languages: languageAlternates(path),
+    },
   };
 }
 
@@ -47,8 +60,11 @@ export default function TutorialPage({ params }: TutorialProps) {
 }
 
 async function TutorialDetails({ params }: TutorialProps) {
-  const tutorial = await getTutorial(params);
-  const url = `${SITE_URL}/tutorials/${tutorial.slug}`;
+  const { locale } = await params;
+  const tutorial = await tutorialFromParams(params);
+  const t = await getTranslations("Tutorial");
+  const path = `/tutorials/${tutorial.slug}`;
+  const url = `${SITE_URL}${localizedPath(locale, path)}`;
 
   return (
     <>
@@ -63,10 +79,13 @@ async function TutorialDetails({ params }: TutorialProps) {
             url,
           }),
           breadcrumbNode([
-            { name: "Home", item: SITE_URL },
             {
-              name: "The masterclasses",
-              item: `${SITE_URL}/#tutorials`,
+              name: t("breadcrumbHome"),
+              item: `${SITE_URL}${localizedPath(locale)}`,
+            },
+            {
+              name: t("breadcrumbMasterclasses"),
+              item: `${SITE_URL}${localizedPath(locale)}/#tutorials`,
             },
             { name: tutorial.title },
           ]),
@@ -76,7 +95,7 @@ async function TutorialDetails({ params }: TutorialProps) {
         <article className="studio-lesson">
           <div className="studio-lesson-heading">
             <p className="studio-kicker">
-              {tutorial.level} · Masterclass preview
+              {tutorial.level} · {t("masterclassPreview")}
             </p>
             <h1 className="studio-destination-title">{tutorial.title}</h1>
             <p className="studio-intro">{tutorial.description}</p>
@@ -100,24 +119,25 @@ async function TutorialDetails({ params }: TutorialProps) {
           <div className="studio-lesson-details">
             <ul
               className="studio-lesson-format"
-              aria-label="Course format"
+              aria-label={t("formatLabel")}
               data-studio-reveal=""
             >
               <li>
-                <Play aria-hidden="true" /> {tutorial.lessons} video lessons
+                <Play aria-hidden="true" />{" "}
+                {t("videoLessons", { count: tutorial.lessons })}
               </li>
               <li>
                 <Clock3 aria-hidden="true" /> {tutorial.duration}
               </li>
               <li>
-                <FileText aria-hidden="true" /> PDF pattern
+                <FileText aria-hidden="true" /> {t("pdfPattern")}
               </li>
             </ul>
             <dl className="studio-lesson-facts" data-studio-reveal="">
               {[
-                ["Cord", tutorial.material],
-                ["Measurements", "Inches and millimeters"],
-                ["Access", "Lifetime"],
+                [t("cord"), tutorial.material],
+                [t("measurements"), t("measurementsValue")],
+                [t("access"), t("accessValue")],
               ].map(([term, value]) => (
                 <div key={term}>
                   <dt>{term}</dt>
@@ -133,7 +153,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                 className="studio-button studio-dark"
                 href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`}
               >
-                Ask about this class <ArrowUpRight aria-hidden="true" />
+                {t("askAbout")} <ArrowUpRight aria-hidden="true" />
               </a>
             </div>
             <Link
@@ -142,7 +162,7 @@ async function TutorialDetails({ params }: TutorialProps) {
               transitionTypes={["studio-nav"]}
               data-studio-reveal=""
             >
-              Already have an access code? <ArrowUpRight aria-hidden="true" />
+              {t("alreadyHaveCode")} <ArrowUpRight aria-hidden="true" />
             </Link>
           </div>
         </article>

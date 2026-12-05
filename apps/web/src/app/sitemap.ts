@@ -1,20 +1,26 @@
 import type { MetadataRoute } from "next";
+import { localizedPath } from "~/i18n/metadata";
+import { routing } from "~/i18n/routing";
 import { SITE_URL } from "~/lib/site";
-import { tutorials } from "./studio-tutorials";
+import { tutorialCatalog } from "./studio-tutorials";
 
 /** Public, indexable routes only — `/dashboard` and `/login` are utility pages. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
+  return routing.locales.flatMap((locale) => [
+    {
+      url: `${SITE_URL}${localizedPath(locale)}`,
+      changeFrequency: "weekly" as const,
+      priority: 1,
+    },
     ...["/privacy", "/terms"].map((path) => ({
-      url: `${SITE_URL}${path}`,
+      url: `${SITE_URL}${localizedPath(locale, path)}`,
       changeFrequency: "yearly" as const,
       priority: 0.3,
     })),
-    ...tutorials.map(({ slug }) => ({
-      url: `${SITE_URL}/tutorials/${slug}`,
+    ...tutorialCatalog.map(({ slug }) => ({
+      url: `${SITE_URL}${localizedPath(locale, `/tutorials/${slug}`)}`,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-  ];
+  ]);
 }

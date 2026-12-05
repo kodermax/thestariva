@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { Link } from "~/i18n/navigation";
 import { SITE_NAME } from "~/lib/site";
 import { StudioHeader } from "./studio-header";
 import { StudioPageTransition } from "./studio-page-transition";
@@ -12,6 +13,8 @@ export function StudioDestination({
   children: ReactNode;
   backToTutorials?: boolean;
 }) {
+  const t = useTranslations("Destination");
+
   return (
     <div className="studio">
       <StudioHeader />
@@ -24,7 +27,9 @@ export function StudioDestination({
               transitionTypes={["studio-nav"]}
             >
               <ArrowLeft aria-hidden="true" />
-              {backToTutorials ? "Back to tutorials" : `Back to ${SITE_NAME}`}
+              {backToTutorials
+                ? t("backToTutorials")
+                : t("backHome", { siteName: SITE_NAME })}
             </Link>
             {children}
           </div>

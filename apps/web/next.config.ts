@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 import "./src/env";
 
@@ -30,6 +31,8 @@ const securityHeaders = [
   },
 ];
 
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
 const config: NextConfig = {
   output: "standalone",
   /** Workspace package consumed as TypeScript source (`exports` → src/). */
@@ -40,10 +43,14 @@ const config: NextConfig = {
   reactCompiler: true,
   /** Cache Components + Partial Prerendering, matching the main app. */
   cacheComponents: true,
+  experimental: {
+    /** Full-document 404 for unmatched URLs (the root layout is inside [locale]). */
+    globalNotFound: true,
+  },
   partialPrefetching: true,
   async headers() {
     return securityHeaders;
   },
 };
 
-export default config;
+export default withNextIntl(config);

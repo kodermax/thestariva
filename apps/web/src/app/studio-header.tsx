@@ -1,17 +1,20 @@
 "use client";
 
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
+import { Link } from "~/i18n/navigation";
 import { BrandMark } from "~/lib/brand";
 import { SITE_NAME } from "~/lib/site";
+import { LocaleSwitcher } from "./locale-switcher";
 
 export function Wordmark() {
+  const t = useTranslations("Header");
   return (
     <Link
       className="studio-wordmark"
       href="/"
-      aria-label={`${SITE_NAME} home`}
+      aria-label={t("homeAria", { siteName: SITE_NAME })}
       transitionTypes={["studio-nav"]}
     >
       <span className="studio-wordmark-icon">
@@ -23,12 +26,13 @@ export function Wordmark() {
 }
 
 const navigation = [
-  ["Tutorials", "/#tutorials"],
-  ["How It Works", "/#how-it-works"],
-  ["About", "/#about"],
+  ["tutorials", "/#tutorials"],
+  ["howItWorks", "/#how-it-works"],
+  ["about", "/#about"],
 ] as const;
 
 function StudioNavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useTranslations("Header");
   return navigation.map(([label, href]) => (
     <Link
       key={href}
@@ -36,12 +40,13 @@ function StudioNavLinks({ onNavigate }: { onNavigate?: () => void }) {
       onClick={onNavigate}
       transitionTypes={["studio-nav"]}
     >
-      {label}
+      {t(label)}
     </Link>
   ));
 }
 
 function StudioAccountLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useTranslations("Header");
   return (
     <>
       <Link
@@ -50,7 +55,7 @@ function StudioAccountLinks({ onNavigate }: { onNavigate?: () => void }) {
         transitionTypes={["studio-nav"]}
         onClick={onNavigate}
       >
-        Redeem Code
+        {t("redeemCode")}
       </Link>
       {/* Hands off to the account app, so it stays a plain link. */}
       <a
@@ -58,13 +63,14 @@ function StudioAccountLinks({ onNavigate }: { onNavigate?: () => void }) {
         href="/login"
         onClick={onNavigate}
       >
-        Studio Login <ArrowUpRight aria-hidden="true" />
+        {t("studioLogin")} <ArrowUpRight aria-hidden="true" />
       </a>
     </>
   );
 }
 
 export function StudioHeader() {
+  const t = useTranslations("Header");
   const menu = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
 
@@ -79,10 +85,11 @@ export function StudioHeader() {
     <header className="studio-header">
       <div className="studio-shell studio-header-inner">
         <Wordmark />
-        <nav aria-label="Main navigation" className="studio-header-nav">
+        <nav aria-label={t("mainNavigation")} className="studio-header-nav">
           <StudioNavLinks />
         </nav>
         <div className="studio-header-actions">
+          <LocaleSwitcher />
           <StudioAccountLinks />
         </div>
         <details
@@ -101,14 +108,15 @@ export function StudioHeader() {
           }}
         >
           <summary ref={summary}>
-            Menu <Menu aria-hidden="true" /> <X aria-hidden="true" />
+            {t("menu")} <Menu aria-hidden="true" /> <X aria-hidden="true" />
           </summary>
           <div className="studio-mobile-panel">
-            <nav aria-label="Main navigation">
+            <nav aria-label={t("mainNavigation")}>
               <StudioNavLinks onNavigate={closeMenu} />
             </nav>
             <div className="studio-mobile-account">
               <StudioAccountLinks onNavigate={closeMenu} />
+              <LocaleSwitcher onNavigate={closeMenu} />
             </div>
           </div>
         </details>
