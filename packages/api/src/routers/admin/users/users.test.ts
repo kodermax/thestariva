@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { account, session as sessionTable, UserAttribution } from "@acme/db";
+import {
+  account,
+  eq,
+  session as sessionTable,
+  UserAttribution,
+  user as userTable,
+} from "@acme/db";
 import { call, isDefinedError } from "@orpc/server";
 
 import {
@@ -200,5 +206,59 @@ describe("admin.users moderation", () => {
 
     expect(result.revoked).toBe(2);
     expect(detail.stats.sessions).toBe(0);
+  });
+
+  it("deletes a user with cascading sessions, accounts and attribution", async () => {
+    const admin = await createAdmin();
+    const target = await createSession(api.db);
+    await insertSession(target.user.id);
+    await api.db.insert(account).values({
+      id: crypto.randomUUID(),
+      accountId: "google-account-id",
+      providerId: "google",
+      userId: target.user.id,
+    });
+    await api.db.insert(UserAttribution).values({ userId: target.user.id });
+
+    const result = await call(
+      adminUsersRouter.delete,
+      { id: target.user.id },
+      { context: api.context(admin) },
+    );
+
+    expect(result).toEqual({ id: target.user.id });
+    const remainingUsers = await api.db
+      .select()
+      .from(userTable)
+      .where(eq(userTable.id, target.user.id));
+    const remainingSessions = await api.db
+      .select()
+      .from(sessionTable)
+      .where(eq(sessionTable.userId, target.user.id));
+    const remainingAccounts = await api.db
+      .select()
+      .from(account)
+      .where(eq(account.userId, target.user.id));
+    const remainingAttributions = await api.db
+      .select()
+      .from(UserAttribution)
+      .where(eq(UserAttribution.userId, target.user.id));
+
+    expect(remainingUsers).toHaveLength(0);
+    expect(remainingSessions).toHaveLength(0);
+    expect(remainingAccounts).toHaveLength(0);
+    expect(remainingAttributions).toHaveLength(0);
+  });
+
+  it("does not let admins delete their own account", async () => {
+    const admin = await createAdmin();
+    const error = await call(
+      adminUsersRouter.delete,
+      { id: admin.user.id },
+      { context: api.context(admin) },
+    ).catch((e) => e);
+
+    expect(isDefinedError(error)).toBe(true);
+    expect(error.code).toBe("CONFLICT");
   });
 });

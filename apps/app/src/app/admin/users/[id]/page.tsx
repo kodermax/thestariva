@@ -225,6 +225,7 @@ async function UserDetail({ params }: { params: Params }) {
                 isAdmin={hasAdminRole(user.role)}
                 banned={Boolean(user.banned)}
                 isSelf={user.id === session.user.id}
+                redirectAfterDelete
               />
             </CardAction>
           </CardHeader>

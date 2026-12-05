@@ -1,5 +1,6 @@
 "use client";
 
+import { paths } from "@acme/config";
 import {
   Button,
   DropdownMenu,
@@ -10,7 +11,14 @@ import {
   toast,
 } from "@acme/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Ban, ChevronDown, KeyRound, Shield, ShieldOff } from "lucide-react";
+import {
+  Ban,
+  ChevronDown,
+  KeyRound,
+  Shield,
+  ShieldOff,
+  Trash2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { orpc } from "~/orpc/react";
 
@@ -19,11 +27,13 @@ export function AdminUserActions({
   isAdmin,
   banned,
   isSelf,
+  redirectAfterDelete = false,
 }: {
   id: string;
   isAdmin: boolean;
   banned: boolean;
   isSelf: boolean;
+  redirectAfterDelete?: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -57,9 +67,25 @@ export function AdminUserActions({
     },
     onError: (error) => toast.error(error.message),
   });
+  const deleteUser = useMutation({
+    ...orpc.admin.users.delete.mutationOptions(),
+    onSuccess: async () => {
+      toast.success("Пользователь удалён");
+      await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
+      if (redirectAfterDelete) {
+        router.push(paths.admin.users);
+      } else {
+        router.refresh();
+      }
+    },
+    onError: (error) => toast.error(error.message),
+  });
 
   const pending =
-    setRole.isPending || setBanned.isPending || revokeSessions.isPending;
+    setRole.isPending ||
+    setBanned.isPending ||
+    revokeSessions.isPending ||
+    deleteUser.isPending;
 
   return (
     <DropdownMenu>
@@ -111,6 +137,23 @@ export function AdminUserActions({
         >
           <KeyRound />
           Отозвать сессии
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={pending || isSelf}
+          onClick={() => {
+            if (
+              confirm(
+                "Удалить пользователя и все связанные данные? Это действие нельзя отменить.",
+              )
+            ) {
+              deleteUser.mutate({ id });
+            }
+          }}
+        >
+          <Trash2 />
+          Удалить пользователя
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
