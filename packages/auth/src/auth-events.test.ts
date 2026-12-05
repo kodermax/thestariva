@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { eq, UserAuthEvent, user } from "@thestariva/db";
 import { createTestDb } from "@thestariva/db/testing";
 
+import { initAuth } from ".";
 import { recordUserAuthEvent, resolveLoginMethod } from "./auth-events";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -70,5 +71,44 @@ describe("recordUserAuthEvent", () => {
       locale: "fr-FR",
       createdAt,
     });
+  });
+});
+
+describe("sign-in audit hook", () => {
+  it("writes an auth event when Better Auth creates a session", async () => {
+    const hookDb = await createTestDb();
+    const auth = initAuth({
+      baseUrl: "http://localhost:3000",
+      productionUrl: "http://localhost:3000",
+      secret: "test-secret-0123456789-0123456789-abcdef",
+      database: hookDb.db,
+    });
+
+    await auth.api.signUpEmail({
+      body: {
+        email: "audit@test.local",
+        password: "test-password-123",
+        name: "Audit",
+      },
+      headers: new Headers({
+        "x-forwarded-for": "203.0.113.10",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0",
+        "x-vercel-ip-city": "Paris",
+        "x-vercel-ip-country": "FR",
+        "accept-language": "fr-FR,fr;q=0.9",
+      }),
+    });
+
+    const rows = await hookDb.db.select().from(UserAuthEvent);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      method: "email",
+      ipAddress: "203.0.113.10",
+      userAgent: "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0",
+      city: "Paris",
+      country: "FR",
+      locale: "fr-FR",
+    });
+    await hookDb.close();
   });
 });
