@@ -131,8 +131,6 @@
   },
   "Navigation": {
     "platform": "Platform",
-    "adminUsers": "Admin — Users",
-    "adminPanel": "Admin — Masterclasses",
     "dashboard": "Dashboard",
     "overview": "Overview",
     "analytics": "Analytics",
@@ -333,37 +331,6 @@
       "changing": "Changing password…",
       "changed": "Password changed successfully",
       "changeFailed": "Could not change the password"
-    }
-  },
-  "AdminMasterclasses": {
-    "title": "Masterclasses",
-    "masterclass": "Masterclass",
-    "newMasterclass": "New masterclass",
-    "empty": "No masterclasses yet.",
-    "lessons": "Lessons",
-    "lessonsCount": "{count, plural, one {# lesson} other {# lessons}}",
-    "lessonList": {
-      "moveUp": "Move lesson “{title}” up",
-      "moveDown": "Move lesson “{title}” down",
-      "delete": "Delete lesson “{title}”",
-      "reorderRetry": "The lesson list changed. It has been refreshed — try reordering again."
-    },
-    "published": "published",
-    "draft": "draft",
-    "form": {
-      "created": "Masterclass created",
-      "saved": "Saved",
-      "slugLabel": "Slug (URL)",
-      "titleLabel": "Title",
-      "descriptionLabel": "Description",
-      "publishedLabel": "Published",
-      "save": "Save",
-      "create": "Create"
-    },
-    "delete": {
-      "success": "Masterclass deleted",
-      "confirm": "Delete masterclass “{title}” together with all its lessons? This action cannot be undone.",
-      "button": "Delete masterclass"
     }
   },
   "ErrorPages": {

@@ -5,7 +5,6 @@ import { isDefinedError } from "@orpc/client";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
-import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { LessonsManager } from "~/components/admin/lessons-manager";
@@ -29,11 +28,10 @@ export default async function MasterclassAdminPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const t = await getTranslations("AdminMasterclasses");
 
   return (
     <>
-      <SiteHeader title={t("masterclass")} />
+      <SiteHeader title="Мастер-класс" />
       <div className="flex flex-1 flex-col gap-8 p-4 lg:px-6">
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           <MasterclassEditor id={id} />
@@ -57,8 +55,6 @@ async function MasterclassEditor({ id }: { id: string }) {
     });
   if (!masterclass) notFound();
 
-  const t = await getTranslations("AdminMasterclasses");
-
   return (
     <>
       <section className="space-y-4">
@@ -78,7 +74,7 @@ async function MasterclassEditor({ id }: { id: string }) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">{t("lessons")}</h2>
+        <h2 className="text-lg font-semibold">Уроки</h2>
         <LessonsManager
           masterclassId={masterclass.id}
           lessons={masterclass.lessons.map((lesson) => ({

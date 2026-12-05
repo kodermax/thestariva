@@ -24,7 +24,6 @@ import {
   IconUsers,
   IconVideo,
 } from "@tabler/icons-react";
-import { useTranslations } from "next-intl";
 import type * as React from "react";
 import {
   NavDocuments,
@@ -33,8 +32,12 @@ import {
   NavUser,
 } from "~/components/sidebar";
 import { Link } from "~/i18n/navigation";
+import {
+  type NavigationTranslations,
+  useNavigationTranslations,
+} from "~/i18n/use-navigation-translations";
 
-function getData(t: ReturnType<typeof useTranslations>) {
+function getData(t: NavigationTranslations) {
   return {
     navMain: [
       {
@@ -102,7 +105,7 @@ export function AppSidebar({
 }: React.ComponentProps<typeof Sidebar> & {
   user: { name: string; email: string; avatar: string; isAdmin?: boolean };
 }) {
-  const t = useTranslations("Navigation");
+  const t = useNavigationTranslations();
   const data = getData(t);
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -133,12 +136,12 @@ export function AppSidebar({
             user.isAdmin
               ? [
                   {
-                    title: t("adminUsers"),
+                    title: "Админ — пользователи",
                     url: paths.admin.users,
                     icon: IconUsers,
                   },
                   {
-                    title: t("adminPanel"),
+                    title: "Админ — мастер-классы",
                     url: paths.admin.masterclasses,
                     icon: IconVideo,
                   },

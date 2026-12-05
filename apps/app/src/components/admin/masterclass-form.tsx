@@ -4,7 +4,6 @@ import { paths } from "@acme/config";
 import { Button, Input, Label, Switch, Textarea, toast } from "@acme/ui";
 import { isDefinedError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "~/i18n/navigation";
 import { orpc } from "~/orpc/react";
@@ -26,7 +25,6 @@ export function MasterclassForm({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const t = useTranslations("AdminMasterclasses.form");
   const [slug, setSlug] = useState(initialData?.slug ?? "");
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [description, setDescription] = useState(
@@ -43,7 +41,7 @@ export function MasterclassForm({
   const create = useMutation({
     ...orpc.admin.masterclasses.create.mutationOptions(),
     onSuccess: async (created) => {
-      toast.success(t("created"));
+      toast.success("Мастер-класс создан");
       await invalidate();
       router.push(paths.admin.masterclass(created.id));
     },
@@ -59,7 +57,7 @@ export function MasterclassForm({
   const update = useMutation({
     ...orpc.admin.masterclasses.update.mutationOptions(),
     onSuccess: async () => {
-      toast.success(t("saved"));
+      toast.success("Сохранено");
       await invalidate();
     },
     onError: (error) => {
@@ -93,7 +91,7 @@ export function MasterclassForm({
     <form onSubmit={onSubmit} className="max-w-xl space-y-4">
       {!initialData && (
         <div className="space-y-2">
-          <Label htmlFor="slug">{t("slugLabel")}</Label>
+          <Label htmlFor="slug">Слаг (URL)</Label>
           <Input
             id="slug"
             value={slug}
@@ -107,7 +105,7 @@ export function MasterclassForm({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="title">{t("titleLabel")}</Label>
+        <Label htmlFor="title">Название</Label>
         <Input
           id="title"
           value={title}
@@ -117,7 +115,7 @@ export function MasterclassForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">{t("descriptionLabel")}</Label>
+        <Label htmlFor="description">Описание</Label>
         <Textarea
           id="description"
           value={description}
@@ -133,12 +131,12 @@ export function MasterclassForm({
             checked={published}
             onCheckedChange={setPublished}
           />
-          <Label htmlFor="published">{t("publishedLabel")}</Label>
+          <Label htmlFor="published">Опубликован</Label>
         </div>
       )}
 
       <Button type="submit" disabled={pending}>
-        {initialData ? t("save") : t("create")}
+        {initialData ? "Сохранить" : "Создать"}
       </Button>
     </form>
   );

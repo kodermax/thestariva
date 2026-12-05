@@ -11,14 +11,16 @@ import {
   SidebarTrigger,
 } from "@acme/ui";
 import { useTranslations } from "next-intl";
+import { useNavigationTranslations } from "~/i18n/use-navigation-translations";
 
 interface SiteHeaderProps {
   title?: string;
 }
 
 export function SiteHeader({ title }: SiteHeaderProps) {
-  const t = useTranslations("Navigation");
+  const t = useNavigationTranslations();
   const td = useTranslations("Dashboard");
+
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
       <div className="flex items-center gap-2 px-4">

@@ -98,7 +98,7 @@ async function UsersTable({ searchParams }: { searchParams: SearchParams }) {
           type="search"
           name="query"
           defaultValue={query}
-          placeholder="Поиск по имени или email"
+          placeholder="Поиск по имени или электронной почте"
         />
         <Button type="submit" variant="outline">
           Найти
@@ -169,7 +169,7 @@ async function UsersTable({ searchParams }: { searchParams: SearchParams }) {
                   <TableCell>{formatDateTime(item.createdAt)}</TableCell>
                   <TableCell>
                     <div className="flex flex-col items-start gap-1">
-                      {hasAdminRole(item.role) && <Badge>admin</Badge>}
+                      {hasAdminRole(item.role) && <Badge>админ</Badge>}
                       {item.banned ? (
                         <Badge variant="destructive">заблокирован</Badge>
                       ) : (

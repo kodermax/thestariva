@@ -24,9 +24,9 @@ import {
   IconNotification,
   IconUserCircle,
 } from "@tabler/icons-react";
-import { useTranslations } from "next-intl";
 import { authClient } from "~/auth/client";
 import { useRouter } from "~/i18n/navigation";
+import { useNavigationTranslations } from "~/i18n/use-navigation-translations";
 
 function getInitials(name: string): string {
   return name
@@ -47,7 +47,7 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
-  const t = useTranslations("Navigation");
+  const t = useNavigationTranslations();
   const router = useRouter();
   const initials = getInitials(user.name);
 

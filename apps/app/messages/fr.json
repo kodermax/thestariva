@@ -131,8 +131,6 @@
   },
   "Navigation": {
     "platform": "Plateforme",
-    "adminUsers": "Admin — Utilisateurs",
-    "adminPanel": "Admin — Masterclasses",
     "dashboard": "Tableau de bord",
     "overview": "Aperçu",
     "analytics": "Analytique",
@@ -333,37 +331,6 @@
       "changing": "Modification du mot de passe…",
       "changed": "Mot de passe modifié avec succès",
       "changeFailed": "Impossible de modifier le mot de passe"
-    }
-  },
-  "AdminMasterclasses": {
-    "title": "Masterclasses",
-    "masterclass": "Masterclass",
-    "newMasterclass": "Nouvelle masterclass",
-    "empty": "Aucune masterclass pour le moment.",
-    "lessons": "Leçons",
-    "lessonsCount": "{count, plural, one {# leçon} other {# leçons}}",
-    "lessonList": {
-      "moveUp": "Monter la leçon « {title} »",
-      "moveDown": "Descendre la leçon « {title} »",
-      "delete": "Supprimer la leçon « {title} »",
-      "reorderRetry": "La liste des leçons a changé. Elle a été actualisée — réessayez de la réorganiser."
-    },
-    "published": "publiée",
-    "draft": "brouillon",
-    "form": {
-      "created": "Masterclass créée",
-      "saved": "Enregistré",
-      "slugLabel": "Slug (URL)",
-      "titleLabel": "Titre",
-      "descriptionLabel": "Description",
-      "publishedLabel": "Publiée",
-      "save": "Enregistrer",
-      "create": "Créer"
-    },
-    "delete": {
-      "success": "Masterclass supprimée",
-      "confirm": "Supprimer la masterclass « {title} » avec toutes ses leçons ? Cette action est irréversible.",
-      "button": "Supprimer la masterclass"
     }
   },
   "ErrorPages": {

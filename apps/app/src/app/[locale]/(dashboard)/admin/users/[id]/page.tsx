@@ -44,6 +44,32 @@ export const instant = false;
 
 type Params = Promise<{ id: string }>;
 
+function roleLabel(role: string | null | undefined) {
+  if (!role) return "—";
+  const labels: Record<string, string> = {
+    admin: "администратор",
+    user: "пользователь",
+  };
+  return role
+    .split(",")
+    .map((part) => {
+      const normalized = part.trim();
+      return labels[normalized] ?? normalized;
+    })
+    .join(", ");
+}
+
+function languageLabel(language: string | null | undefined) {
+  if (!language) return "—";
+  const labels: Record<string, string> = {
+    en: "английский",
+    fr: "французский",
+    es: "испанский",
+    ru: "русский",
+  };
+  return labels[language] ?? language;
+}
+
 export default function AdminUserDetailPage({ params }: { params: Params }) {
   return (
     <>
@@ -85,10 +111,10 @@ async function UserDetail({ params }: { params: Params }) {
 
   const profileFields: DetailField[] = [
     ["ID", user.id, true],
-    ["Username", valueOrDash(user.username)],
-    ["Email подтверждён", user.emailVerified ? "да" : "нет"],
-    ["Язык", valueOrDash(user.language)],
-    ["Роль", valueOrDash(user.role)],
+    ["Имя пользователя", valueOrDash(user.username)],
+    ["Электронная почта подтверждена", user.emailVerified ? "да" : "нет"],
+    ["Язык", languageLabel(user.language)],
+    ["Роль", roleLabel(user.role)],
     [
       "Блокировка",
       user.banned ? `да${user.banReason ? ` — ${user.banReason}` : ""}` : "нет",
@@ -100,17 +126,20 @@ async function UserDetail({ params }: { params: Params }) {
   ];
   const acquisitionFields: DetailField[] = [
     ["Источник", sourceLabel(attribution)],
-    ["UTM source", valueOrDash(attribution?.utmSource)],
-    ["UTM medium", valueOrDash(attribution?.utmMedium)],
-    ["UTM campaign", valueOrDash(attribution?.utmCampaign)],
-    ["UTM term", valueOrDash(attribution?.utmTerm)],
-    ["UTM content", valueOrDash(attribution?.utmContent)],
+    ["UTM-источник", valueOrDash(attribution?.utmSource)],
+    ["UTM-канал", valueOrDash(attribution?.utmMedium)],
+    ["UTM-кампания", valueOrDash(attribution?.utmCampaign)],
+    ["UTM-ключевое слово", valueOrDash(attribution?.utmTerm)],
+    ["UTM-содержание", valueOrDash(attribution?.utmContent)],
     ["gclid", valueOrDash(attribution?.gclid), true],
     ["yclid", valueOrDash(attribution?.yclid), true],
     ["fbclid", valueOrDash(attribution?.fbclid), true],
     ["msclkid", valueOrDash(attribution?.msclkid), true],
     ["ttclid", valueOrDash(attribution?.ttclid), true],
-    ["Домен referrer", valueOrDash(hostnameOf(attribution?.firstReferrer))],
+    [
+      "Домен источника перехода",
+      valueOrDash(hostnameOf(attribution?.firstReferrer)),
+    ],
   ];
   const networkFields: DetailField[] = [
     ["Первый IP", valueOrDash(attribution?.firstIpAddress), true],
@@ -140,10 +169,10 @@ async function UserDetail({ params }: { params: Params }) {
         country: latestSession?.country,
       }),
     ],
-    ["Timezone edge", valueOrDash(latestSession?.timezone)],
-    ["Timezone браузера", valueOrDash(attribution?.clientTimezone)],
-    ["Locale edge", valueOrDash(latestSession?.locale)],
-    ["Locale браузера", valueOrDash(attribution?.clientLocale)],
+    ["Часовой пояс edge-запроса", valueOrDash(latestSession?.timezone)],
+    ["Часовой пояс браузера", valueOrDash(attribution?.clientTimezone)],
+    ["Язык edge-запроса", valueOrDash(latestSession?.locale)],
+    ["Язык браузера", valueOrDash(attribution?.clientLocale)],
     ["Первый визит", formatDateTime(attribution?.firstSeenAt)],
     ["Последняя активность", formatDateTime(attribution?.lastSeenAt)],
   ];
@@ -174,7 +203,7 @@ async function UserDetail({ params }: { params: Params }) {
           <p className="text-muted-foreground text-sm">{user.email}</p>
         </div>
         <div className="flex items-center gap-2">
-          {hasAdminRole(user.role) && <Badge>admin</Badge>}
+          {hasAdminRole(user.role) && <Badge>админ</Badge>}
           {user.banned ? (
             <Badge variant="destructive">заблокирован</Badge>
           ) : (
@@ -208,17 +237,20 @@ async function UserDetail({ params }: { params: Params }) {
           <CardHeader>
             <CardTitle>Реклама и первый источник</CardTitle>
             <CardDescription>
-              First-touch атрибуция: откуда пользователь изначально пришёл.
+              Первичная атрибуция: откуда пользователь изначально пришёл.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <DetailFields fields={acquisitionFields} />
             <div className="mt-4 space-y-3 text-sm">
               <UrlField
-                label="Первая посадочная"
+                label="Первая посадочная страница"
                 value={attribution?.firstLandingPage}
               />
-              <UrlField label="Referrer" value={attribution?.firstReferrer} />
+              <UrlField
+                label="Источник перехода"
+                value={attribution?.firstReferrer}
+              />
             </div>
           </CardContent>
         </Card>
@@ -239,18 +271,18 @@ async function UserDetail({ params }: { params: Params }) {
           <CardHeader>
             <CardTitle>Устройство и браузер</CardTitle>
             <CardDescription>
-              Технический fingerprint последней активности пользователя.
+              Технические данные последней активности пользователя.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <DetailFields fields={deviceFields} />
             <div className="mt-4 space-y-3">
               <UserAgentField
-                label="Первый user-agent"
+                label="User-Agent первого визита"
                 value={attribution?.firstUserAgent}
               />
               <UserAgentField
-                label="Последний user-agent"
+                label="User-Agent последней активности"
                 value={attribution?.lastUserAgent}
               />
             </div>
@@ -274,9 +306,9 @@ async function UserDetail({ params }: { params: Params }) {
                 <TableHead>IP</TableHead>
                 <TableHead>Город</TableHead>
                 <TableHead>Устройство</TableHead>
-                <TableHead>Locale</TableHead>
+                <TableHead>Язык</TableHead>
                 <TableHead>Истекает</TableHead>
-                <TableHead>User-agent</TableHead>
+                <TableHead>User-Agent</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -325,8 +357,8 @@ async function UserDetail({ params }: { params: Params }) {
         <CardHeader>
           <CardTitle>Способы входа</CardTitle>
           <CardDescription>
-            OAuth и credential-аккаунты без access token, refresh token и
-            паролей.
+            Связанные способы входа; токены доступа, токены обновления и пароли
+            не показываются.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -334,8 +366,8 @@ async function UserDetail({ params }: { params: Params }) {
             <TableHeader>
               <TableRow>
                 <TableHead>Провайдер</TableHead>
-                <TableHead>Account ID</TableHead>
-                <TableHead>Scope</TableHead>
+                <TableHead>ID аккаунта</TableHead>
+                <TableHead>Область доступа</TableHead>
                 <TableHead>Создан</TableHead>
               </TableRow>
             </TableHeader>

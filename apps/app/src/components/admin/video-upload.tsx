@@ -73,18 +73,22 @@ export function VideoUpload({
     let lastError: unknown;
     for (let attempt = 0; attempt < PART_RETRIES; attempt++) {
       if (session.cancelled) throw new UploadCancelledError();
-      if (session.failed) throw new Error("Upload already failed");
+      if (session.failed) throw new Error("Загрузка уже завершилась ошибкой");
       try {
         const res = await fetch(url, {
           method: "PUT",
           body,
           signal: session.controller.signal,
         });
-        if (!res.ok) throw new Error(`Part upload failed: HTTP ${res.status}`);
+        if (!res.ok) {
+          throw new Error(
+            `Не удалось загрузить часть файла: HTTP ${res.status}`,
+          );
+        }
         const etag = res.headers.get("etag")?.replaceAll('"', "");
         if (!etag) {
           throw new Error(
-            "Part upload returned no ETag — check the R2 bucket CORS policy exposes ETag",
+            "Загрузка части файла не вернула ETag — проверьте, что CORS-политика бакета R2 раскрывает заголовок ETag",
           );
         }
         return etag;
@@ -94,7 +98,7 @@ export function VideoUpload({
     }
     throw lastError instanceof Error
       ? lastError
-      : new Error("Part upload failed");
+      : new Error("Не удалось загрузить часть файла");
   }
 
   async function uploadFile(file: File) {
@@ -165,7 +169,7 @@ export function VideoUpload({
       if (session.cancelled) throw new UploadCancelledError();
       if (firstError) throw firstError;
       if (parts.length !== partCount) {
-        throw new Error("Part upload finished incomplete");
+        throw new Error("Загрузка частей файла завершилась неполностью");
       }
 
       session.completing = true;

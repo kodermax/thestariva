@@ -10,6 +10,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
+import { isAdminPathname } from "~/i18n/use-navigation-translations";
 
 const localeNames: Record<Locale, string> = {
   en: "English",
@@ -22,6 +23,8 @@ export function LocaleSwitcher() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+
+  if (isAdminPathname(pathname)) return null;
 
   return (
     <Select
