@@ -19,17 +19,17 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="en">
+    <html lang="ru">
       <body className="bg-background text-foreground min-h-screen font-sans antialiased">
-        <title>Something went wrong</title>
+        <title>Что-то пошло не так</title>
         <ErrorPageShell
           code="500"
-          title="Something got tangled"
-          description="Do not worry, it happens to every maker. Take a breath and try again — your work is safe."
+          title="Что-то запуталось"
+          description="Не переживайте, это бывает у каждой мастерицы. Сделайте вдох и попробуйте снова — ваша работа в безопасности."
         >
           <Button onClick={() => retry()}>
             <RotateCcw data-icon="inline-start" />
-            Try again
+            Попробовать снова
           </Button>
         </ErrorPageShell>
       </body>

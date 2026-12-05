@@ -8,7 +8,6 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { AttributionTracker } from "~/components/analytics/attribution-tracker";
-import { LocaleSwitcher } from "~/components/locale-switcher";
 import { routing } from "~/i18n/routing";
 import { baseUrl, buildMetadata } from "~/lib/seo";
 import { ORPCReactProvider } from "~/orpc/react";
@@ -57,11 +56,11 @@ export const viewport: Viewport = {
 };
 
 const geistSans = Geist({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-sans",
 });
 const geistMono = Geist_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-mono",
 });
 
@@ -119,9 +118,6 @@ export default async function LocaleLayout({
             <AttributionTracker />
             {children}
           </ORPCReactProvider>
-          <div className="absolute right-4 bottom-4 flex items-center gap-2">
-            <LocaleSwitcher />
-          </div>
           <Toaster />
         </NextIntlClientProvider>
         <Analytics />

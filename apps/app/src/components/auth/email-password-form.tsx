@@ -26,12 +26,10 @@ import { z } from "zod";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
 
-const signInSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-});
-
-type SignInFormData = z.infer<typeof signInSchema>;
+type SignInFormData = {
+  email: string;
+  password: string;
+};
 
 export function EmailPasswordForm({
   mode = "signin",
@@ -42,7 +40,13 @@ export function EmailPasswordForm({
   const [loading, setLoading] = useState(false);
   const t = useTranslations("Auth");
   const tc = useTranslations("Common");
+  const tv = useTranslations("Validation");
   const router = useRouter();
+
+  const signInSchema = z.object({
+    email: z.string().email(tv("emailInvalid")),
+    password: z.string().min(8, tv("passwordMin", { min: 8 })),
+  });
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),

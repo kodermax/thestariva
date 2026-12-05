@@ -6,9 +6,7 @@ export const baseUrl = APP_CONFIG.url.replace(/\/$/, "");
 
 /** OpenGraph locale codes (language_TERRITORY) for each app locale. */
 const ogLocales: Record<string, string> = {
-  en: "en_US",
-  fr: "fr_FR",
-  es: "es_ES",
+  ru: "ru_RU",
 };
 
 function localizedPath(locale: string, path: string) {
