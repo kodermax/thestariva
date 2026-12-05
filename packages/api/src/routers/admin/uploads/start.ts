@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 
-import { logger } from "@acme/config";
-import { eq, Lesson } from "@acme/db";
+import { logger } from "@thestariva/config";
+import { eq, Lesson } from "@thestariva/db";
 import {
   abortMultipartUpload,
   createMultipartUpload,
   deleteObject,
   isNoSuchUploadError,
-} from "@acme/storage";
+} from "@thestariva/storage";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

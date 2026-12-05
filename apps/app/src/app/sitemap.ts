@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "@acme/config";
+import { APP_CONFIG } from "@thestariva/config";
 import type { MetadataRoute } from "next";
 import { routing } from "~/i18n/routing";
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { paths } from "@thestariva/config";
 import {
   Button,
   Card,
@@ -16,9 +17,8 @@ import {
   FormLabel,
   FormMessage,
   Input,
-} from "@acme/ui";
-import { type LoginFormData, loginFormSchema } from "@acme/validators";
-import { zodResolver } from "@hookform/resolvers/zod";
+} from "@thestariva/ui";
+import { type LoginFormData, loginFormSchema } from "@thestariva/validators";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";

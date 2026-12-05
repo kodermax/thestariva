@@ -1,4 +1,4 @@
-import { paths } from "@acme/config";
+import { paths } from "@thestariva/config";
 import type { Metadata } from "next";
 import { locale as rootLocale } from "next/root-params";
 import { type ReactNode, Suspense } from "react";

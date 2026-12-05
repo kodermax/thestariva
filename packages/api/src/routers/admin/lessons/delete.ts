@@ -1,6 +1,6 @@
-import { logger } from "@acme/config";
-import { eq, Lesson } from "@acme/db";
-import { abortMultipartUpload, isNoSuchUploadError } from "@acme/storage";
+import { logger } from "@thestariva/config";
+import { eq, Lesson } from "@thestariva/db";
+import { abortMultipartUpload, isNoSuchUploadError } from "@thestariva/storage";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

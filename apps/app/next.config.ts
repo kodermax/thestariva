@@ -48,16 +48,16 @@ const config: NextConfig = {
   output: "standalone",
   /**
    * Workspace packages consumed as TypeScript source (`exports` → src/).
-   * Packages that ship a built `dist/` (@acme/config, @acme/emails,
-   * @acme/storage) don't belong here.
+   * Packages that ship a built `dist/` (@thestariva/config, @thestariva/emails,
+   * @thestariva/storage) don't belong here.
    */
   transpilePackages: [
-    "@acme/api",
-    "@acme/auth",
-    "@acme/db",
-    "@acme/jobs",
-    "@acme/ui",
-    "@acme/validators",
+    "@thestariva/api",
+    "@thestariva/auth",
+    "@thestariva/db",
+    "@thestariva/jobs",
+    "@thestariva/ui",
+    "@thestariva/validators",
   ],
   /** `Link href` / `router.push` are checked against the app's routes. */
   typedRoutes: true,

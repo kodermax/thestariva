@@ -1,6 +1,13 @@
 "use client";
 
-import { APP_CONFIG, paths } from "@acme/config";
+import {
+  IconDashboard,
+  IconInnerShadowTop,
+  IconSettings,
+  IconUsers,
+  IconVideo,
+} from "@tabler/icons-react";
+import { APP_CONFIG, paths } from "@thestariva/config";
 import {
   Sidebar,
   SidebarContent,
@@ -10,14 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-} from "@acme/ui";
-import {
-  IconDashboard,
-  IconInnerShadowTop,
-  IconSettings,
-  IconUsers,
-  IconVideo,
-} from "@tabler/icons-react";
+} from "@thestariva/ui";
 import { useTranslations } from "next-intl";
 import type * as React from "react";
 import { NavMain, NavSecondary, NavUser } from "~/components/sidebar";

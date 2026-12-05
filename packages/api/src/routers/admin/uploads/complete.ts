@@ -1,7 +1,7 @@
-import { logger } from "@acme/config";
-import { and, eq, Lesson } from "@acme/db";
-import { dispatchVideoTranscode } from "@acme/jobs";
-import { completeMultipartUpload } from "@acme/storage";
+import { logger } from "@thestariva/config";
+import { and, eq, Lesson } from "@thestariva/db";
+import { dispatchVideoTranscode } from "@thestariva/jobs";
+import { completeMultipartUpload } from "@thestariva/storage";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

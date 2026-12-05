@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@acme/ui";
+import { Button } from "@thestariva/ui";
 import { RotateCcw } from "lucide-react";
 import { useEffect } from "react";
 import { ErrorPageShell } from "~/components/error-page";

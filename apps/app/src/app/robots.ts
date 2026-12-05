@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "@acme/config";
+import { APP_CONFIG } from "@thestariva/config";
 import type { MetadataRoute } from "next";
 
 const baseUrl = APP_CONFIG.url.replace(/\/$/, "");

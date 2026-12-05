@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-
-import { env, logger } from "@acme/config";
 import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
@@ -12,6 +10,7 @@ import {
   UploadPartCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { env, logger } from "@thestariva/config";
 
 /**
  * Object storage.

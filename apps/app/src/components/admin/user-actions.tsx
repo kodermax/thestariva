@@ -1,6 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { paths } from "@thestariva/config";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -18,8 +19,7 @@ import {
   Input,
   Label,
   toast,
-} from "@acme/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+} from "@thestariva/ui";
 import {
   Ban,
   ChevronDown,

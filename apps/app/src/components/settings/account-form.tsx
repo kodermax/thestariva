@@ -1,5 +1,7 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Button,
   Form,
@@ -14,13 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
-} from "@acme/ui";
+} from "@thestariva/ui";
 import {
   type AccountFormValues,
   createAccountFormSchema,
-} from "@acme/validators";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+} from "@thestariva/validators";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 

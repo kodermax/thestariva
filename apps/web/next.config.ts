@@ -37,11 +37,11 @@ const config: NextConfig = {
   output: "standalone",
   /** Workspace package consumed as TypeScript source (`exports` → src/). */
   transpilePackages: [
-    "@acme/web-api",
-    "@acme/ui",
-    "@acme/auth",
-    "@acme/db",
-    "@acme/jobs",
+    "@thestariva/web-api",
+    "@thestariva/ui",
+    "@thestariva/auth",
+    "@thestariva/db",
+    "@thestariva/jobs",
   ],
   /** `Link href` / `router.push` are checked against the app's routes. */
   typedRoutes: true,

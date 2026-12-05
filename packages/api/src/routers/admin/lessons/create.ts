@@ -5,7 +5,7 @@ import {
   Lesson,
   Masterclass,
   max,
-} from "@acme/db";
+} from "@thestariva/db";
 
 import { adminProcedure } from "../../../orpc";
 

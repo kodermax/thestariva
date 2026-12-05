@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-import { env, logger } from "@acme/config";
-import { eq, Masterclass } from "@acme/db";
+import { env, logger } from "@thestariva/config";
+import { eq, Masterclass } from "@thestariva/db";
 import { del, put } from "@vercel/blob";
 import { z } from "zod";
 

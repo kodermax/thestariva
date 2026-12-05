@@ -1,6 +1,6 @@
-import { createWebORPCContext, webApiRouter } from "@acme/web-api";
 import { RPCHandler } from "@orpc/server/fetch";
 import { CORSHandlerPlugin } from "@orpc/server/plugins";
+import { createWebORPCContext, webApiRouter } from "@thestariva/web-api";
 import { env } from "~/env";
 
 const handler = new RPCHandler(webApiRouter, {

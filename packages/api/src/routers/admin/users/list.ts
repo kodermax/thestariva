@@ -1,4 +1,11 @@
-import { desc, inArray, session, sql, UserAttribution, user } from "@acme/db";
+import {
+  desc,
+  inArray,
+  session,
+  sql,
+  UserAttribution,
+  user,
+} from "@thestariva/db";
 import { z } from "zod";
 
 import { parseUserAgent } from "../../../lib/request-metadata";

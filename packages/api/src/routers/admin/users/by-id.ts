@@ -6,7 +6,7 @@ import {
   sql,
   UserAttribution,
   user,
-} from "@acme/db";
+} from "@thestariva/db";
 import { z } from "zod";
 
 import { parseUserAgent } from "../../../lib/request-metadata";

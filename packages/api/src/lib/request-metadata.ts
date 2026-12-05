@@ -1,4 +1,4 @@
-import { env } from "@acme/config";
+import { env } from "@thestariva/config";
 
 function firstHeader(headers: Headers, names: string[]) {
   for (const name of names) {

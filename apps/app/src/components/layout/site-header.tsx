@@ -9,7 +9,7 @@ import {
   BreadcrumbSeparator,
   Separator,
   SidebarTrigger,
-} from "@acme/ui";
+} from "@thestariva/ui";
 import { useTranslations } from "next-intl";
 
 interface SiteHeaderProps {

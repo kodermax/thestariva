@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { session } from "@acme/db";
-import { createTestDb } from "@acme/db/testing";
+import { session } from "@thestariva/db";
+import { createTestDb } from "@thestariva/db/testing";
 
 import { initAuth } from ".";
 import { getSessionMetadata } from "./session-metadata";

@@ -1,4 +1,4 @@
-import { eq, Lesson, UpdateLessonSchema } from "@acme/db";
+import { eq, Lesson, UpdateLessonSchema } from "@thestariva/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

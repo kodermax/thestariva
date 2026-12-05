@@ -1,5 +1,5 @@
-import { eq, Lesson } from "@acme/db";
-import { presignUploadPart } from "@acme/storage";
+import { eq, Lesson } from "@thestariva/db";
+import { presignUploadPart } from "@thestariva/storage";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

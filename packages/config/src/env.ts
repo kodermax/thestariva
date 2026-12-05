@@ -43,7 +43,7 @@ export const env = createEnv({
     BLOB_PUBLIC_STORE_ID: z.string().optional(),
     BLOB_PUBLIC_READ_WRITE_TOKEN: z.string().optional(),
 
-    // Hatchet (background jobs). Unset: @acme/jobs runs work inline.
+    // Hatchet (background jobs). Unset: @thestariva/jobs runs work inline.
     HATCHET_CLIENT_TOKEN: z.string().optional(),
 
     // Object storage. Cloudflare R2 is the primary provider;

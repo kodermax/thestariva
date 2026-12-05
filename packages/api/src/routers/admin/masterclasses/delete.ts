@@ -1,4 +1,4 @@
-import { eq, Masterclass } from "@acme/db";
+import { eq, Masterclass } from "@thestariva/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

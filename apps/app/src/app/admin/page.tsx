@@ -1,4 +1,4 @@
-import { paths } from "@acme/config";
+import { paths } from "@thestariva/config";
 import { redirect } from "next/navigation";
 
 export default function AdminPage() {

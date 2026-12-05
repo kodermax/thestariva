@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "@acme/config";
+import { APP_CONFIG } from "@thestariva/config";
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 import { routing } from "~/i18n/routing";

@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { call, isDefinedError } from "@orpc/server";
 import {
   account,
   eq,
   session as sessionTable,
   UserAttribution,
   user as userTable,
-} from "@acme/db";
-import { call, isDefinedError } from "@orpc/server";
+} from "@thestariva/db";
 
 import {
   ADMIN_EMAIL,

@@ -12,7 +12,7 @@ export type { TranscodeVideoInput };
  *
  * Steps: download source from R2 → probe → ffmpeg (multi-rendition HLS with
  * a master playlist) → upload segments back to R2 → mark the lesson `ready`
- * (or `failed`). Enqueue through `dispatchVideoTranscode` from `@acme/jobs`.
+ * (or `failed`). Enqueue through `dispatchVideoTranscode` from `@thestariva/jobs`.
  */
 export const transcodeVideoTask = hatchet.task({
   name: "transcode-video",

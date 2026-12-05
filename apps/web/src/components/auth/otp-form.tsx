@@ -1,6 +1,6 @@
 "use client";
 
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@acme/ui";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@thestariva/ui";
 import { MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";

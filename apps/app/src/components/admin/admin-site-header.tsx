@@ -1,4 +1,4 @@
-import { paths } from "@acme/config";
+import { paths } from "@thestariva/config";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -8,7 +8,7 @@ import {
   BreadcrumbSeparator,
   Separator,
   SidebarTrigger,
-} from "@acme/ui";
+} from "@thestariva/ui";
 
 export function AdminSiteHeader({ title }: { title: string }) {
   return (

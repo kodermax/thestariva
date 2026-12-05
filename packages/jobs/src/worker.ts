@@ -1,4 +1,4 @@
-import { env, logger } from "@acme/config";
+import { env, logger } from "@thestariva/config";
 
 /**
  * Hatchet worker — long-running process that polls the Hatchet engine

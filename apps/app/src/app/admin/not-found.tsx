@@ -1,5 +1,5 @@
-import { paths } from "@acme/config";
-import { Button } from "@acme/ui";
+import { paths } from "@thestariva/config";
+import { Button } from "@thestariva/ui";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { ErrorPageShell } from "~/components/error-page";

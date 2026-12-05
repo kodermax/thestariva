@@ -1,4 +1,4 @@
-import { db } from "@acme/db";
+import { db } from "@thestariva/db";
 
 import type { RawMasterclass } from "./masterclasses";
 

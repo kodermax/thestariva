@@ -1,4 +1,4 @@
-import { Button } from "@acme/ui";
+import { Button } from "@thestariva/ui";
 import { House } from "lucide-react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";

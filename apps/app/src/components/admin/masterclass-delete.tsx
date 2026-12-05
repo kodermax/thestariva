@@ -1,6 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { useMutation } from "@tanstack/react-query";
+import { paths } from "@thestariva/config";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,8 +13,7 @@ import {
   AlertDialogTrigger,
   Button,
   toast,
-} from "@acme/ui";
-import { useMutation } from "@tanstack/react-query";
+} from "@thestariva/ui";
 import { Trash2 } from "lucide-react";
 
 import { useRouter } from "next/navigation";

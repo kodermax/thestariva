@@ -1,6 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { IconDotsVertical, IconLogout } from "@tabler/icons-react";
+import { paths } from "@thestariva/config";
 import {
   Avatar,
   AvatarFallback,
@@ -16,8 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@acme/ui";
-import { IconDotsVertical, IconLogout } from "@tabler/icons-react";
+} from "@thestariva/ui";
 import { useTranslations } from "next-intl";
 import { authClient } from "~/auth/client";
 import { useRouter } from "~/i18n/navigation";

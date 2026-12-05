@@ -1,12 +1,12 @@
 {
-  "name": "@acme/root",
+  "name": "@thestariva/root",
   "private": true,
   "engines": {
     "node": ">=24.11.1 <25",
     "bun": ">=1.4.0 <2"
   },
   "scripts": {
-    "auth:generate": "bun run --filter @acme/auth generate",
+    "auth:generate": "bun run --filter @thestariva/auth generate",
     "build": "turbo run build",
     "check": "biome check . --skip-parse-errors",
     "check:fix": "biome check --write . --skip-parse-errors",
@@ -18,12 +18,12 @@
     "db:import-masterclasses": "bun run --cwd packages/db import:masterclasses",
     "db:migrate": "bun run --cwd packages/db migrate",
     "db:migrate-masterclass-images": "bun run --cwd packages/db migrate:masterclass-images",
-    "db:push": "turbo -F @acme/db push",
-    "db:studio": "turbo -F @acme/db studio",
-    "dev": "turbo watch dev -F @acme/app...",
+    "db:push": "turbo -F @thestariva/db push",
+    "db:studio": "turbo -F @thestariva/db studio",
+    "dev": "turbo watch dev -F @thestariva/app...",
     "dev:all": "turbo watch dev --continue",
-    "dev:next": "turbo watch dev -F @acme/app...",
-    "dev:web": "turbo watch dev -F @acme/web...",
+    "dev:next": "turbo watch dev -F @thestariva/app...",
+    "dev:web": "turbo watch dev -F @thestariva/web...",
     "e2e": "turbo run e2e",
     "format": "biome format . --skip-parse-errors",
     "format:fix": "biome format --write . --skip-parse-errors",

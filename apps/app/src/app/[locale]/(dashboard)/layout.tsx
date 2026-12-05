@@ -1,12 +1,12 @@
-import { isAdmin } from "@acme/auth/roles";
-import { paths } from "@acme/config";
+import { isAdmin } from "@thestariva/auth/roles";
+import { paths } from "@thestariva/config";
 import {
   Sidebar,
   SidebarContent,
   SidebarInset,
   SidebarProvider,
   Skeleton,
-} from "@acme/ui";
+} from "@thestariva/ui";
 import { locale as rootLocale } from "next/root-params";
 import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";

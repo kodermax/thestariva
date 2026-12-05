@@ -1,5 +1,5 @@
-import { isAdmin } from "@acme/auth/roles";
-import { paths } from "@acme/config";
+import { isAdmin } from "@thestariva/auth/roles";
+import { paths } from "@thestariva/config";
 import type { Metadata, Route } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";

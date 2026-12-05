@@ -1,6 +1,6 @@
-import { isAdmin } from "@acme/auth/roles";
-import { paths } from "@acme/config";
-import { Badge, Button, Skeleton } from "@acme/ui";
+import { isAdmin } from "@thestariva/auth/roles";
+import { paths } from "@thestariva/config";
+import { Badge, Button, Skeleton } from "@thestariva/ui";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";

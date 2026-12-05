@@ -166,7 +166,7 @@ test('uploads in-memory CSV', async ({ page }) => {
   await fileInput.setInputFiles({
     name: 'contacts.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from('name,email\nAlice,alice@acme.com\nBob,bob@acme.com'),
+    buffer: Buffer.from('name,email\nAlice,alice@thestariva.com\nBob,bob@thestariva.com'),
   });
 
   await expect(page.getByText('contacts.csv')).toBeVisible();

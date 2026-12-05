@@ -1,7 +1,7 @@
-import { isAdmin } from "@acme/auth/roles";
-import { paths } from "@acme/config";
-import { Skeleton } from "@acme/ui";
 import { isDefinedError } from "@orpc/client";
+import { isAdmin } from "@thestariva/auth/roles";
+import { paths } from "@thestariva/config";
+import { Skeleton } from "@thestariva/ui";
 import type { Metadata, Route } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";

@@ -1,5 +1,6 @@
 "use client";
 
+import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
 import {
   Card,
   CardAction,
@@ -7,9 +8,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@acme/ui";
-import { Badge } from "@acme/ui/reui/badge";
-import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
+} from "@thestariva/ui";
+import { Badge } from "@thestariva/ui/reui/badge";
 import { useFormatter, useTranslations } from "next-intl";
 
 const metrics = {

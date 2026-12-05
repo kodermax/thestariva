@@ -1,5 +1,6 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
   Checkbox,
@@ -12,14 +13,13 @@ import {
   FormMessage,
   PasswordInput,
   toast,
-} from "@acme/ui";
-import { Alert, AlertDescription, AlertTitle } from "@acme/ui/reui/alert";
+} from "@thestariva/ui";
+import { Alert, AlertDescription, AlertTitle } from "@thestariva/ui/reui/alert";
 import {
   type ChangePasswordFormValues,
   changePasswordFormSchema,
   PASSWORD_MIN_LENGTH,
-} from "@acme/validators";
-import { zodResolver } from "@hookform/resolvers/zod";
+} from "@thestariva/validators";
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

@@ -1,6 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { paths } from "@thestariva/config";
 import {
   Button,
   Card,
@@ -15,8 +16,7 @@ import {
   FormLabel,
   FormMessage,
   PasswordInput,
-} from "@acme/ui";
-import { zodResolver } from "@hookform/resolvers/zod";
+} from "@thestariva/ui";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

@@ -1,7 +1,7 @@
-import { appRouter, createORPCContext } from "@acme/api";
-import { logger } from "@acme/config";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
+import { appRouter, createORPCContext } from "@thestariva/api";
+import { logger } from "@thestariva/config";
 
 const handler = new RPCHandler(appRouter, {
   interceptors: [

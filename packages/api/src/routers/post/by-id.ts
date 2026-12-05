@@ -1,4 +1,4 @@
-import { eq, Post } from "@acme/db";
+import { eq, Post } from "@thestariva/db";
 import { z } from "zod";
 
 import { publicProcedure } from "../../orpc";

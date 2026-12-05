@@ -1,4 +1,8 @@
-import { CreateUserAttributionSchema, sql, UserAttribution } from "@acme/db";
+import {
+  CreateUserAttributionSchema,
+  sql,
+  UserAttribution,
+} from "@thestariva/db";
 import { z } from "zod";
 
 import { getClientIp, getGeoMetadata } from "../../lib/request-metadata";

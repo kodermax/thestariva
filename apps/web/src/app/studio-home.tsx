@@ -9,7 +9,7 @@ import {
   cn,
   ToggleGroup,
   ToggleGroupItem,
-} from "@acme/ui";
+} from "@thestariva/ui";
 import {
   ArrowLeft,
   ArrowRight,

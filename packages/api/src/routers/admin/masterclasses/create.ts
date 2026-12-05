@@ -2,7 +2,7 @@ import {
   CreateMasterclassSchema,
   isUniqueViolation,
   Masterclass,
-} from "@acme/db";
+} from "@thestariva/db";
 
 import { adminProcedure } from "../../../orpc";
 

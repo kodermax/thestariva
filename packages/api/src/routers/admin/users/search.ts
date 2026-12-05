@@ -1,4 +1,4 @@
-import { sql, user } from "@acme/db";
+import { sql, user } from "@thestariva/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "@acme/config";
+import { APP_CONFIG } from "@thestariva/config";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 180, height: 180 };

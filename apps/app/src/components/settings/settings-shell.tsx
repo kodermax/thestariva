@@ -1,5 +1,5 @@
-import { Skeleton } from "@acme/ui";
-import { Frame, FramePanel } from "@acme/ui/reui/frame";
+import { Skeleton } from "@thestariva/ui";
+import { Frame, FramePanel } from "@thestariva/ui/reui/frame";
 
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";

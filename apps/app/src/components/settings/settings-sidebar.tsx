@@ -1,7 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
-import { cn } from "@acme/ui";
+import { paths } from "@thestariva/config";
+import { cn } from "@thestariva/ui";
 import { Circle, KeyRound, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "~/i18n/navigation";

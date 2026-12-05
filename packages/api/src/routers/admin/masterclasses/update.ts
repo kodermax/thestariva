@@ -3,7 +3,7 @@ import {
   isUniqueViolation,
   Masterclass,
   UpdateMasterclassSchema,
-} from "@acme/db";
+} from "@thestariva/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

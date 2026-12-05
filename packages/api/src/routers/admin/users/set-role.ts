@@ -1,5 +1,5 @@
-import { isAdminEmail } from "@acme/auth/roles";
-import { eq, user } from "@acme/db";
+import { isAdminEmail } from "@thestariva/auth/roles";
+import { eq, user } from "@thestariva/db";
 import { z } from "zod";
 
 import { adminProcedure } from "../../../orpc";

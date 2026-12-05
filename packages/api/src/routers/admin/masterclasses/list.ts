@@ -1,4 +1,4 @@
-import { count, eq, Lesson, Masterclass, sql } from "@acme/db";
+import { count, eq, Lesson, Masterclass, sql } from "@thestariva/db";
 
 import { adminProcedure } from "../../../orpc";
 

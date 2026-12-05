@@ -1,5 +1,5 @@
-import { hasAdminRole, isAdmin } from "@acme/auth/roles";
-import { paths } from "@acme/config";
+import { hasAdminRole, isAdmin } from "@thestariva/auth/roles";
+import { paths } from "@thestariva/config";
 import {
   Badge,
   Button,
@@ -16,7 +16,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@acme/ui";
+} from "@thestariva/ui";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";

@@ -1,5 +1,6 @@
-import { isAdmin } from "@acme/auth/roles";
-import { APP_CONFIG, env, paths } from "@acme/config";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { isAdmin } from "@thestariva/auth/roles";
+import { APP_CONFIG, env, paths } from "@thestariva/config";
 import {
   cn,
   Sidebar,
@@ -8,8 +9,7 @@ import {
   SidebarProvider,
   Skeleton,
   Toaster,
-} from "@acme/ui";
-import { GoogleAnalytics } from "@next/third-parties/google";
+} from "@thestariva/ui";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Route, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";

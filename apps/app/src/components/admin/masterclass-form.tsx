@@ -1,6 +1,8 @@
 "use client";
 
-import { paths } from "@acme/config";
+import { isDefinedError } from "@orpc/client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { paths } from "@thestariva/config";
 import {
   Button,
   Input,
@@ -17,9 +19,7 @@ import {
   TabsTrigger,
   Textarea,
   toast,
-} from "@acme/ui";
-import { isDefinedError } from "@orpc/client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+} from "@thestariva/ui";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

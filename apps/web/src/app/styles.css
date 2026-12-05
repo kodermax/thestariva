@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@acme/tailwind-config/theme";
+@import "@thestariva/tailwind-config/theme";
 
 /*
  * Only the kit components this app renders. Scanning the whole kit would ship

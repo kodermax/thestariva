@@ -1,6 +1,13 @@
 "use client";
 
-import { APP_CONFIG, paths } from "@acme/config";
+import {
+  IconDotsVertical,
+  IconInnerShadowTop,
+  IconLogout,
+  IconUsers,
+  IconVideo,
+} from "@tabler/icons-react";
+import { APP_CONFIG, paths } from "@thestariva/config";
 import {
   Avatar,
   AvatarFallback,
@@ -24,14 +31,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from "@acme/ui";
-import {
-  IconDotsVertical,
-  IconInnerShadowTop,
-  IconLogout,
-  IconUsers,
-  IconVideo,
-} from "@tabler/icons-react";
+} from "@thestariva/ui";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { authClient } from "~/auth/client";

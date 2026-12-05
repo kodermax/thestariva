@@ -7,8 +7,8 @@ import {
   it,
   mock,
 } from "bun:test";
-import { eq, Masterclass } from "@acme/db";
 import { call } from "@orpc/server";
+import { eq, Masterclass } from "@thestariva/db";
 
 import { createSession, setupTestApi } from "../../../../test/helpers";
 

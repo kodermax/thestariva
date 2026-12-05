@@ -1,6 +1,6 @@
-import { APP_CONFIG, env } from "@acme/config";
-import { cn, Toaster } from "@acme/ui";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { APP_CONFIG, env } from "@thestariva/config";
+import { cn, Toaster } from "@thestariva/ui";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";

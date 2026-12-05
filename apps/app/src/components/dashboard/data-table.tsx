@@ -1,5 +1,25 @@
 "use client";
 
+import type { DragEndEvent } from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  IconCircleCheckFilled,
+  IconDotsVertical,
+  IconLayoutColumns,
+  IconLoader,
+  IconPlus,
+  IconTrendingUp,
+} from "@tabler/icons-react";
+import {
+  type ColumnDef,
+  type ColumnVisibilityState,
+  type PaginationState,
+  type Row,
+  type RowSelectionState,
+  type SortingState,
+  useTable,
+} from "@tanstack/react-table";
 import {
   Button,
   type ChartConfig,
@@ -37,28 +57,28 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@acme/ui";
-import { useIsMobile } from "@acme/ui/hooks";
-import { Badge } from "@acme/ui/reui/badge";
+} from "@thestariva/ui";
+import { useIsMobile } from "@thestariva/ui/hooks";
+import { Badge } from "@thestariva/ui/reui/badge";
 import {
   DataGrid,
   type DataGridFeatures,
   dataGridFeatures,
-} from "@acme/ui/reui/data-grid/data-grid";
-import { DataGridColumnHeader } from "@acme/ui/reui/data-grid/data-grid-column-header";
-import { DataGridColumnVisibility } from "@acme/ui/reui/data-grid/data-grid-column-visibility";
-import type { DataGridI18nOverrides } from "@acme/ui/reui/data-grid/data-grid-i18n";
-import { DataGridPagination } from "@acme/ui/reui/data-grid/data-grid-pagination";
-import { DataGridScrollArea } from "@acme/ui/reui/data-grid/data-grid-scroll-area";
+} from "@thestariva/ui/reui/data-grid/data-grid";
+import { DataGridColumnHeader } from "@thestariva/ui/reui/data-grid/data-grid-column-header";
+import { DataGridColumnVisibility } from "@thestariva/ui/reui/data-grid/data-grid-column-visibility";
+import type { DataGridI18nOverrides } from "@thestariva/ui/reui/data-grid/data-grid-i18n";
+import { DataGridPagination } from "@thestariva/ui/reui/data-grid/data-grid-pagination";
+import { DataGridScrollArea } from "@thestariva/ui/reui/data-grid/data-grid-scroll-area";
 import {
   DataGridTableRowSelect,
   DataGridTableRowSelectAll,
-} from "@acme/ui/reui/data-grid/data-grid-table";
+} from "@thestariva/ui/reui/data-grid/data-grid-table";
 import {
   DataGridTableDndRowHandle,
   DataGridTableDndRows,
-} from "@acme/ui/reui/data-grid/data-grid-table-dnd-rows";
-import { Frame, FrameFooter, FramePanel } from "@acme/ui/reui/frame";
+} from "@thestariva/ui/reui/data-grid/data-grid-table-dnd-rows";
+import { Frame, FrameFooter, FramePanel } from "@thestariva/ui/reui/frame";
 import {
   type DataTableItemData,
   dataTableItemSchema,
@@ -66,34 +86,14 @@ import {
   limitFormSchema,
   type TargetFormData,
   targetFormSchema,
-} from "@acme/validators";
-import type { DragEndEvent } from "@dnd-kit/core";
-import { arrayMove } from "@dnd-kit/sortable";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  IconCircleCheckFilled,
-  IconDotsVertical,
-  IconLayoutColumns,
-  IconLoader,
-  IconPlus,
-  IconTrendingUp,
-} from "@tabler/icons-react";
-import {
-  type ColumnDef,
-  type ColumnVisibilityState,
-  type PaginationState,
-  type Row,
-  type RowSelectionState,
-  type SortingState,
-  useTable,
-} from "@tanstack/react-table";
+} from "@thestariva/validators";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { toast } from "sonner";
 import type { z } from "zod";
 
-// Use schema from @acme/validators
+// Use schema from @thestariva/validators
 export const schema = dataTableItemSchema;
 type DataTableItem = z.infer<typeof schema>;
 

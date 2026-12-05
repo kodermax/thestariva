@@ -16,7 +16,7 @@ export const status = publicProcedure
   .handler(({ input }) => {
     return {
       status: "ok" as const,
-      service: "@acme/web-api",
+      service: "@thestariva/web-api",
       version: "0.1.0",
       details: input.detailed ? "oRPC web API is ready to extend" : null,
     };

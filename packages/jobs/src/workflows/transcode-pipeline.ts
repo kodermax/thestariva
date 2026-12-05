@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { logger } from "@acme/config";
-import { and, db, eq, Lesson, ne } from "@acme/db";
+import { logger } from "@thestariva/config";
+import { and, db, eq, Lesson, ne } from "@thestariva/db";
 import {
   deleteObject,
   downloadObjectToFile,
   uploadBufferToS3,
-} from "@acme/storage";
+} from "@thestariva/storage";
 import ffmpegPath from "ffmpeg-static";
 import ffprobe from "ffprobe-static";
 
@@ -242,7 +242,7 @@ async function deleteRunArtifacts(
 
 /**
  * The actual pipeline, separated from the Hatchet wrapper so the inline
- * fallback (`@acme/jobs` without a token) can run the same code.
+ * fallback (`@thestariva/jobs` without a token) can run the same code.
  */
 export async function transcodeLessonVideo(
   lessonId: string,

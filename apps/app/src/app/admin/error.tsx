@@ -1,7 +1,7 @@
 "use client";
 
-import { paths } from "@acme/config";
-import { Button } from "@acme/ui";
+import { paths } from "@thestariva/config";
+import { Button } from "@thestariva/ui";
 import { RotateCcw } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";

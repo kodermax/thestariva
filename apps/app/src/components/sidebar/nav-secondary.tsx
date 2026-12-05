@@ -1,13 +1,13 @@
 "use client";
 
+import type { Icon } from "@tabler/icons-react";
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@acme/ui";
-import type { Icon } from "@tabler/icons-react";
+} from "@thestariva/ui";
 import type { Route } from "next";
 import Link from "next/link";
 import type * as React from "react";

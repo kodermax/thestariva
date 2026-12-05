@@ -16,7 +16,7 @@ describe("system.status", () => {
 
     expect(result).toEqual({
       status: "ok",
-      service: "@acme/web-api",
+      service: "@thestariva/web-api",
       version: "0.1.0",
       details: null,
     });
