@@ -3,6 +3,7 @@
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
+import { useSession } from "~/auth/client";
 import { Link } from "~/i18n/navigation";
 import { BrandMark } from "~/lib/brand";
 import { SITE_NAME } from "~/lib/site";
@@ -47,6 +48,12 @@ function StudioNavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function StudioAccountLinks({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("Header");
+  /*
+   * Session state arrives client-side; until it resolves we optimistically
+   * render the sign-in button, so anonymous visitors never see a flash of
+   * the signed-in state.
+   */
+  const { data: session } = useSession();
   return (
     <>
       <Link
@@ -57,14 +64,24 @@ function StudioAccountLinks({ onNavigate }: { onNavigate?: () => void }) {
       >
         {t("redeemCode")}
       </Link>
-      {/* Hands off to the account app, so it stays a plain link. */}
-      <a
-        className="studio-button studio-button-sm studio-dark"
-        href="/login"
-        onClick={onNavigate}
-      >
-        {t("studioLogin")} <ArrowUpRight aria-hidden="true" />
-      </a>
+      {session?.user ? (
+        <Link
+          className="studio-button studio-button-sm studio-dark"
+          href="/dashboard"
+          transitionTypes={["studio-nav"]}
+          onClick={onNavigate}
+        >
+          {t("myStudio")} <ArrowUpRight aria-hidden="true" />
+        </Link>
+      ) : (
+        <a
+          className="studio-button studio-button-sm studio-dark"
+          href="/login"
+          onClick={onNavigate}
+        >
+          {t("studioLogin")} <ArrowUpRight aria-hidden="true" />
+        </a>
+      )}
     </>
   );
 }

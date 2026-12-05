@@ -1,0 +1,108 @@
+"use client";
+
+import { ArrowLeft, MailCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { authClient } from "~/auth/client";
+import { Link } from "~/i18n/navigation";
+import { FieldError, FormError, SubmitButton } from "./shared";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function ForgotPasswordForm() {
+  const t = useTranslations("Auth");
+
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState<string>();
+  const [emailError, setEmailError] = useState<string>();
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setFormError(undefined);
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      setEmailError(t("invalidEmail"));
+      return;
+    }
+    setEmailError(undefined);
+    setLoading(true);
+    try {
+      const { error } = await authClient.requestPasswordReset({
+        email: email.trim(),
+        redirectTo: "/auth/reset-password",
+      });
+      if (error) {
+        setFormError(t("forgot.sendFailed"));
+        return;
+      }
+      setSent(true);
+    } catch {
+      setFormError(t("forgot.sendFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (sent) {
+    return (
+      <div className="studio-auth-panel" data-studio-reveal="">
+        <div className="studio-auth-heading">
+          <div className="studio-auth-icon">
+            <MailCheck aria-hidden="true" />
+          </div>
+          <h1 className="studio-destination-subtitle">
+            {t("forgot.sentTitle")}
+          </h1>
+          <p className="studio-auth-sub">
+            {t("forgot.sentBody", { email: email.trim() })}
+          </p>
+        </div>
+        <p className="studio-auth-note">
+          <Link href="/auth/login">{t("forgot.backToSignIn")}</Link>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="studio-auth-panel" data-studio-reveal="">
+      <div className="studio-auth-heading">
+        <h1 className="studio-destination-subtitle">{t("forgot.title")}</h1>
+        <p className="studio-auth-sub">{t("forgot.subtitle")}</p>
+      </div>
+
+      <form className="grid gap-4" onSubmit={submit} noValidate>
+        {formError && <FormError>{formError}</FormError>}
+        <div className="studio-field">
+          <label className="studio-field-label" htmlFor="forgot-email">
+            {t("email")}
+          </label>
+          <input
+            id="forgot-email"
+            className="studio-input"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            spellCheck={false}
+            placeholder={t("emailPlaceholder")}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={!!emailError}
+          />
+          <FieldError>{emailError}</FieldError>
+        </div>
+        <SubmitButton loading={loading}>
+          {loading ? t("sending") : t("forgot.submit")}
+        </SubmitButton>
+      </form>
+
+      <p className="studio-auth-note">
+        <Link href="/auth/login">
+          <ArrowLeft aria-hidden="true" className="inline size-4" />{" "}
+          {t("forgot.backToSignIn")}
+        </Link>
+      </p>
+    </div>
+  );
+}
