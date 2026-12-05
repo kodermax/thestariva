@@ -35,6 +35,14 @@ export const env = createEnv({
     // Comma-separated list of emails granted `adminProcedure` access
     ADMIN_EMAILS: z.string().optional(),
 
+    // Vercel Blob public image storage. On Vercel the SDK prefers managed
+    // OIDC credentials; static tokens are for local runs and migrations.
+    // BLOB_PUBLIC_* is the custom env prefix of the public store connection.
+    BLOB_STORE_ID: z.string().optional(),
+    BLOB_READ_WRITE_TOKEN: z.string().optional(),
+    BLOB_PUBLIC_STORE_ID: z.string().optional(),
+    BLOB_PUBLIC_READ_WRITE_TOKEN: z.string().optional(),
+
     // Hatchet (background jobs). Unset: @acme/jobs runs work inline.
     HATCHET_CLIENT_TOKEN: z.string().optional(),
 
@@ -77,6 +85,10 @@ export const env = createEnv({
     AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     ADMIN_EMAILS: process.env.ADMIN_EMAILS,
+    BLOB_STORE_ID: process.env.BLOB_STORE_ID,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    BLOB_PUBLIC_STORE_ID: process.env.BLOB_PUBLIC_STORE_ID,
+    BLOB_PUBLIC_READ_WRITE_TOKEN: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
     HATCHET_CLIENT_TOKEN: process.env.HATCHET_CLIENT_TOKEN,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,

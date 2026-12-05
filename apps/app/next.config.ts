@@ -70,6 +70,12 @@ const config: NextConfig = {
    * @see https://nextjs.org/docs/app/guides/authentication-with-cache-components
    */
   cacheComponents: true,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "**.blob.vercel-storage.com" },
+      { protocol: "https", hostname: "cdn.stariva.ru" },
+    ],
+  },
   experimental: {
     /** Full-document 404 for unmatched URLs (the root layout is inside [locale]). */
     globalNotFound: true,

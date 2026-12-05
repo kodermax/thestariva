@@ -36,11 +36,13 @@
     "baseline": "bun --env-file=../../.env run src/scripts/baseline.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit --emitDeclarationOnly false",
-    "import:masterclasses": "bun --env-file=../../.env run src/scripts/import-masterclasses.ts"
+    "import:masterclasses": "bun --env-file=../../.env run src/scripts/import-masterclasses.ts",
+    "migrate:masterclass-images": "bun --env-file=../../.env run src/scripts/migrate-masterclass-images.ts"
   },
   "dependencies": {
     "@acme/config": "workspace:*",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "2.9.0",
     "drizzle-orm": "0.45.4",
     "drizzle-zod": "0.8.3",
     "pg": "^8.23.1",

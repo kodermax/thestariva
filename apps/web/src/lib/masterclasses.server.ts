@@ -7,8 +7,8 @@ import type { RawMasterclass } from "./masterclasses";
  * catalog. Cached at the framework level — a fresh deploy or revalidate
  * picks up admin edits; the catalog is small and read-heavy.
  *
- * Covers still live on the legacy CDN (`legacyCoverUrl`) until the media
- * migration moves them into object storage.
+ * Cover URLs are canonical public URLs. New uploads live in Vercel Blob;
+ * unmigrated imported rows may still point at the legacy CDN temporarily.
  */
 export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
   "use cache";
@@ -31,7 +31,7 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
     priceCents: row.priceCents,
     currency: row.currency,
     featured: row.featured,
-    coverUrl: row.legacyCoverUrl,
+    coverUrl: row.coverUrl,
     materials: row.materials,
     translations: row.translations,
     lessonsCount: row.lessons.length,

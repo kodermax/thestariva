@@ -80,10 +80,10 @@ export const Masterclass = pgTable("masterclasses", (t) => ({
   /** Storage object key of the cover image. */
   coverKey: t.varchar({ length: 512 }),
   /**
-   * Absolute URL of a cover image still hosted on the legacy CDN, pending
-   * migration into object storage (then `coverKey` takes over).
+   * Absolute public URL of the cover image. New images live in Vercel Blob;
+   * rows imported before the media migration may still point at the legacy CDN.
    */
-  legacyCoverUrl: t.varchar({ length: 512 }),
+  coverUrl: t.varchar({ length: 512 }),
   status: masterclassStatus().notNull().default("draft"),
   category: masterclassCategory().notNull().default("other"),
   level: masterclassLevel().notNull().default("beginner"),
@@ -134,7 +134,7 @@ export const CreateMasterclassSchema = createInsertSchema(Masterclass, {
   subtitle: z.string().max(512).optional(),
   description: z.string().max(10000).optional(),
   coverKey: z.string().max(512).optional(),
-  legacyCoverUrl: z.string().max(512).optional(),
+  coverUrl: z.string().max(512).optional(),
   whatYouLearn: z.array(z.string().max(500)).max(50).optional(),
   materials: z.array(z.string().max(500)).max(100).optional(),
   materialFiles: z.array(materialFileSchema).max(50).optional(),
