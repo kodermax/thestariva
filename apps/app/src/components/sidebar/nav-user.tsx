@@ -17,13 +17,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@acme/ui";
-import {
-  IconCreditCard,
-  IconDotsVertical,
-  IconLogout,
-  IconNotification,
-  IconUserCircle,
-} from "@tabler/icons-react";
+import { IconDotsVertical, IconLogout } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { authClient } from "~/auth/client";
 import { useRouter } from "~/i18n/navigation";
@@ -103,21 +97,6 @@ export function NavUser({
                   </div>
                 </div>
               </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <IconUserCircle />
-                {t("account")}
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconCreditCard />
-                {t("billing")}
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconNotification />
-                {t("notifications")}
-              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
