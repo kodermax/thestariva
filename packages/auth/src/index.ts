@@ -170,7 +170,11 @@ export function initAuth<
             return { data: { ...session, ...metadata } };
           },
           async after(session, ctx) {
-            await recordUserAuthEvent(database, session, ctx);
+            // Changing the password (with revokeOtherSessions) rotates the
+            // current session; that is not a new sign-in.
+            if (ctx?.path !== "/change-password") {
+              await recordUserAuthEvent(database, session, ctx);
+            }
             if (!ctx) return;
             const adapter = ctx.context.internalAdapter;
             const user = await adapter.findUserById(session.userId);
