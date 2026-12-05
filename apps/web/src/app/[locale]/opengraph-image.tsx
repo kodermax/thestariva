@@ -1,12 +1,24 @@
 import { ImageResponse } from "next/og";
+import { getTranslations } from "next-intl/server";
+import { routing } from "~/i18n/routing";
 import { BrandMark, INK, LIME, MUTED, OLIVE } from "~/lib/brand";
 import { SITE_NAME } from "~/lib/site";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = `${SITE_NAME} — step-by-step macramé video tutorials and printable PDF patterns`;
 
-export default function OpenGraphImage() {
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export default async function OpenGraphImage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+
   return new ImageResponse(
     <div
       style={{
@@ -42,11 +54,11 @@ export default function OpenGraphImage() {
           lineHeight: 1.05,
         }}
       >
-        <span>Knot by knot.</span>
-        <span style={{ color: OLIVE }}>Macramé masterclasses</span>
+        <span>{t("ogLine1")}</span>
+        <span style={{ color: OLIVE }}>{t("ogLine2")}</span>
       </div>
       <div style={{ display: "flex", fontSize: 32, color: MUTED }}>
-        HD video masterclasses · printable PDF patterns
+        {t("ogFooter")}
       </div>
     </div>,
     { ...size },

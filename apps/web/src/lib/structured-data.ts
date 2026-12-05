@@ -14,14 +14,14 @@ export function organizationNode() {
   };
 }
 
-export function websiteNode() {
+export function websiteNode(locale: string) {
   return {
     "@type": "WebSite",
     "@id": websiteId,
     url: SITE_URL,
     name: SITE_NAME,
     publisher: { "@id": organizationId },
-    inLanguage: "en",
+    inLanguage: locale,
   };
 }
 
