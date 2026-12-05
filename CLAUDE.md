@@ -3,6 +3,20 @@
 Bun + Turborepo monorepo: a Next.js 16 app with an end-to-end typed oRPC API,
 Drizzle ORM (Postgres), Better Auth, React Email, and shadcn/ui.
 
+## Product context
+
+macrame-school is an **international product — not for users in Russia**.
+Audience: craftswomen ("мастерицы") learning macramé through online
+master-classes — mostly non-technical women, often on mobile, a large share
+on iOS. Implications:
+
+- No RU-specific integrations (no Yandex/VK OAuth, no Yandex-only flows).
+  `packages/storage` predates this; prefer the S3-compatible path for new work.
+- Auth must be low-friction: social sign-in (Google, Apple) and passwordless
+  (magic link / OTP) matter more than password complexity rules.
+- UI copy and emails should be simple, warm, non-technical; English-first
+  (i18n for other locales may follow).
+
 ## Commands
 
 Run from the repo root. **Use `bun run <script>` for `build` and `test`**: bare

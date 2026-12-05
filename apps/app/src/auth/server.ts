@@ -26,6 +26,8 @@ export const auth = initAuth({
   secret: env.AUTH_SECRET,
   googleClientId: env.AUTH_GOOGLE_ID,
   googleClientSecret: env.AUTH_GOOGLE_SECRET,
+  appleClientId: env.AUTH_APPLE_ID,
+  appleClientSecret: env.AUTH_APPLE_SECRET,
   extraPlugins: [nextCookies()],
   // Send emails after the response. `after` only works inside a request
   // (route handler, server action); elsewhere the promise, which Better Auth

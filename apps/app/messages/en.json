@@ -67,6 +67,7 @@
     "emailPasswordSignInDescription": "Enter your email and password to sign in",
     "emailPasswordSignUpDescription": "Enter your email and password to create an account",
     "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
     "signInWithGoogle": "Sign in with Google",
     "or": "Or",
     "orContinueWith": "Or continue with",

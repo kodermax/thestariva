@@ -16,6 +16,8 @@ export function initAuth<
   secret: string | undefined;
   googleClientId?: string;
   googleClientSecret?: string;
+  appleClientId?: string;
+  appleClientSecret?: string;
   sendEmail?: (data: {
     email: string;
     otp?: string;
@@ -142,8 +144,8 @@ export function initAuth<
         },
       },
     },
-    socialProviders:
-      options.googleClientId && options.googleClientSecret
+    socialProviders: {
+      ...(options.googleClientId && options.googleClientSecret
         ? {
             google: {
               clientId: options.googleClientId,
@@ -151,7 +153,23 @@ export function initAuth<
               redirectURI: `${options.productionUrl}/api/auth/callback/google`,
             },
           }
-        : {},
+        : {}),
+      /**
+       * Sign in with Apple. `clientId` is the Services ID from the Apple
+       * Developer portal; `clientSecret` is a JWT signed with the .p8 key
+       * (max lifetime 6 months — it must be regenerated periodically).
+       * @see https://www.better-auth.com/docs/authentication/apple
+       */
+      ...(options.appleClientId && options.appleClientSecret
+        ? {
+            apple: {
+              clientId: options.appleClientId,
+              clientSecret: options.appleClientSecret,
+              redirectURI: `${options.productionUrl}/api/auth/callback/apple`,
+            },
+          }
+        : {}),
+    },
     onAPIError: {
       onError(error) {
         logger.error("auth.api_error", error);
