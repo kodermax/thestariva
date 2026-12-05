@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { session } from "@thestariva/db";
 import { createTestDb } from "@thestariva/db/testing";
 
@@ -32,39 +32,41 @@ describe("getSessionMetadata", () => {
 });
 
 describe("session metadata persistence", () => {
+  let testDb: Awaited<ReturnType<typeof createTestDb>>;
+  let auth: ReturnType<typeof initAuth>;
+
+  beforeAll(async () => {
+    testDb = await createTestDb();
+    auth = initAuth({
+      baseUrl: "http://localhost:3000",
+      productionUrl: "http://localhost:3000",
+      secret: "test-secret-0123456789-0123456789-abcdef",
+      database: testDb.db,
+    });
+  });
+  afterAll(() => testDb.close());
+
   it("stores edge geo fields on the session created at sign-up", async () => {
-    const testDb = await createTestDb();
-    try {
-      const auth = initAuth({
-        baseUrl: "http://localhost:3000",
-        productionUrl: "http://localhost:3000",
-        secret: "test-secret-0123456789-0123456789-abcdef",
-        database: testDb.db,
-      });
+    await auth.api.signUpEmail({
+      body: {
+        email: "geo@test.local",
+        password: "test-password-123",
+        name: "Geo",
+      },
+      headers: new Headers({
+        "x-vercel-ip-city": "%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0",
+        "x-vercel-ip-country": "RU",
+        "x-vercel-ip-timezone": "Europe%2FMoscow",
+        "accept-language": "ru-RU,ru;q=0.9",
+      }),
+    });
 
-      await auth.api.signUpEmail({
-        body: {
-          email: "geo@test.local",
-          password: "test-password-123",
-          name: "Geo",
-        },
-        headers: new Headers({
-          "x-vercel-ip-city": "%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0",
-          "x-vercel-ip-country": "RU",
-          "x-vercel-ip-timezone": "Europe%2FMoscow",
-          "accept-language": "ru-RU,ru;q=0.9",
-        }),
-      });
-
-      const rows = await testDb.db.select().from(session);
-      expect(rows[0]).toMatchObject({
-        city: "Москва",
-        country: "RU",
-        timezone: "Europe/Moscow",
-        locale: "ru-RU",
-      });
-    } finally {
-      await testDb.close();
-    }
+    const rows = await testDb.db.select().from(session);
+    expect(rows[0]).toMatchObject({
+      city: "Москва",
+      country: "RU",
+      timezone: "Europe/Moscow",
+      locale: "ru-RU",
+    });
   });
 });

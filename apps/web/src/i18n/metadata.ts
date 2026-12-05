@@ -1,7 +1,8 @@
 import { routing } from "./routing";
 
 export function localizedPath(locale: string, path = "") {
-  return `/${locale}${path}`;
+  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+  return `${prefix}${path}` || "/";
 }
 
 export function languageAlternates(path = "") {

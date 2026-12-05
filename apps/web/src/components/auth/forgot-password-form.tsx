@@ -4,6 +4,7 @@ import { ArrowLeft, MailCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { authClient } from "~/auth/client";
+import { localizedPath } from "~/i18n/metadata";
 import { Link } from "~/i18n/navigation";
 import { FieldError, FormError, SubmitButton } from "./shared";
 
@@ -31,7 +32,7 @@ export function ForgotPasswordForm() {
     try {
       const { error } = await authClient.requestPasswordReset({
         email: email.trim(),
-        redirectTo: `/${locale}/auth/reset-password`,
+        redirectTo: localizedPath(locale, "/auth/reset-password"),
       });
       if (error) {
         setFormError(t("forgot.sendFailed"));
