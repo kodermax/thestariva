@@ -35,7 +35,8 @@
     "migrate": "bun --env-file=../../.env run src/scripts/migrate.ts",
     "baseline": "bun --env-file=../../.env run src/scripts/baseline.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false",
+    "import:masterclasses": "bun --env-file=../../.env run src/scripts/import-masterclasses.ts"
   },
   "dependencies": {
     "@acme/config": "workspace:*",

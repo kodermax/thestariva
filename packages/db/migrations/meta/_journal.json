@@ -29,6 +29,13 @@
       "when": 1796405583370,
       "tag": "0003_user_attribution_geo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796460279065,
+      "tag": "0004_faithful_major_mapleleaf",
+      "breakpoints": true
     }
   ]
 }
