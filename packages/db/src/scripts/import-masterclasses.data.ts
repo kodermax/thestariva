@@ -122,7 +122,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         subtitle:
           "Masterclass gratuite : une ceinture tressée avec un motif en cœur",
         description:
-          "J’ai créé cette masterclass gratuite pour vous faire découvrir le macramé : tressez une ceinture avec un motif en cœur en une seule leçon vidéo. C’est une bonne façon d'essayer la technique avant de vous lancer dans un cours plus complet.",
+          "J’ai créé cette masterclass gratuite pour vous faire découvrir le macramé : tressez une ceinture avec un motif en cœur en une seule leçon vidéo. C’est une bonne façon d’essayer la technique avant de vous lancer dans un cours plus complet.",
         whatYouLearn: [
           "Les nœuds de macramé de base pour une ceinture",
           "Le tressage du motif en cœur",
@@ -211,7 +211,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         title: "Sapin de Noël en macramé 50 × 110 cm",
         subtitle: "Leçons vidéo de macramé : tressez un sapin mural pas à pas",
         description:
-          "Je vous montre pas à pas comment tresser un sapin de 50 × 110 cm — du choix du cordon jusqu'au panneau mural terminé.",
+          "Je vous montre pas à pas comment tresser un sapin de 50 × 110 cm — du choix du cordon jusqu’au panneau mural terminé.",
         whatYouLearn: TREE_WYL.fr,
         materials: [
           "Cordon en coton — 100 m, 5 mm d'épaisseur",
