@@ -34,7 +34,7 @@ export default async function RedeemPage() {
         <a
           className="studio-button studio-primary"
           data-studio-reveal=""
-          href="mailto:hello@thestariva.com?subject=Studio%20access%20help"
+          href="mailto:info@thestariva.com?subject=Studio%20access%20help"
         >
           {t("contactSupport")}
         </a>
