@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Geist } from "next/font/google";
 import type { ReactNode } from "react";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "~/lib/site";
+import { StudioMotion } from "./studio-motion";
 
 import "~/app/styles.css";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8f5",
+  themeColor: "#f7f6ef",
 };
 
 const geistSans = Geist({
@@ -33,6 +34,7 @@ export default function RootLayout(props: { children: ReactNode }) {
         className={`${geistSans.variable} ${studioSerif.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
         {props.children}
+        <StudioMotion />
       </body>
     </html>
   );

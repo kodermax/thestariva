@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { CLAY, CREAM, INK, MUTED } from "~/lib/brand";
+import { BrandMark, CREAM, INK, MUTED, OLIVE } from "~/lib/brand";
 import { SITE_NAME } from "~/lib/site";
 import { tutorials } from "../../studio-tutorials";
 
@@ -57,13 +57,15 @@ async function renderCard(slug: string): Promise<ArrayBuffer | null> {
     >
       <div
         style={{
-          color: CLAY,
+          alignItems: "center",
+          color: OLIVE,
           display: "flex",
           fontSize: 28,
-          letterSpacing: 6,
+          gap: 12,
         }}
       >
-        {SITE_NAME.toUpperCase()}
+        <BrandMark size={32} color={OLIVE} />
+        {SITE_NAME}
       </div>
       <div
         style={{
@@ -80,7 +82,7 @@ async function renderCard(slug: string): Promise<ArrayBuffer | null> {
         {tutorial.level} · {tutorial.lessons} lessons + PDF ·{" "}
         {tutorial.duration}
       </div>
-      <div style={{ color: CLAY, display: "flex", fontSize: 48 }}>
+      <div style={{ color: OLIVE, display: "flex", fontSize: 48 }}>
         ${tutorial.price} USD
       </div>
     </div>
