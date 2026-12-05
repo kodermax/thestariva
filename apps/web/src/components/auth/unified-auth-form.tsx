@@ -1,0 +1,255 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { authClient } from "~/auth/client";
+import { Link, useRouter } from "~/i18n/navigation";
+import {
+  FieldError,
+  FormError,
+  GoogleButton,
+  PasswordInput,
+  SubmitButton,
+} from "./shared";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
+  const t = useTranslations("Auth");
+  const router = useRouter();
+
+  const [method, setMethod] = useState<"code" | "password">("code");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [formError, setFormError] = useState<string>();
+  const [emailError, setEmailError] = useState<string>();
+  const [passwordError, setPasswordError] = useState<string>();
+
+  function validateEmail(): boolean {
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      setEmailError(t("invalidEmail"));
+      return false;
+    }
+    setEmailError(undefined);
+    return true;
+  }
+
+  function validatePassword(): boolean {
+    if (password.length < 8) {
+      setPasswordError(t("passwordTooShort"));
+      return false;
+    }
+    setPasswordError(undefined);
+    return true;
+  }
+
+  async function submitCode(event: React.FormEvent) {
+    event.preventDefault();
+    setFormError(undefined);
+    if (!validateEmail()) return;
+    setLoading(true);
+    try {
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
+        email: email.trim(),
+        type: "sign-in",
+      });
+      if (error) {
+        setFormError(t("otpSendFailed"));
+        return;
+      }
+      localStorage.setItem("studio_otp_email", email.trim());
+      router.push("/auth/otp");
+    } catch {
+      setFormError(t("genericError"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function submitPassword(event: React.FormEvent) {
+    event.preventDefault();
+    setFormError(undefined);
+    if (!validateEmail() || !validatePassword()) return;
+    setLoading(true);
+    try {
+      if (mode === "signup") {
+        const { error } = await authClient.signUp.email({
+          email: email.trim(),
+          password,
+          name: email.trim().split("@")[0] ?? "maker",
+        });
+        if (error) {
+          setFormError(
+            error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
+              ? t("userExists")
+              : t("genericError"),
+          );
+          return;
+        }
+      } else {
+        const { error } = await authClient.signIn.email({
+          email: email.trim(),
+          password,
+        });
+        if (error) {
+          setFormError(t("invalidCredentials"));
+          return;
+        }
+      }
+      router.push("/dashboard");
+    } catch {
+      setFormError(t("genericError"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function signInWithGoogle() {
+    setFormError(undefined);
+    setGoogleLoading(true);
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+      if (error) {
+        setFormError(t("genericError"));
+        setGoogleLoading(false);
+      }
+    } catch {
+      setFormError(t("genericError"));
+      setGoogleLoading(false);
+    }
+  }
+
+  return (
+    <div className="studio-auth-panel" data-studio-reveal="">
+      <div className="studio-auth-heading">
+        <h1 className="studio-destination-subtitle">
+          {mode === "signup" ? t("signUpTitle") : t("signInTitle")}
+        </h1>
+        <p className="studio-auth-sub">
+          {mode === "signup" ? t("signUpSubtitle") : t("signInSubtitle")}
+        </p>
+      </div>
+
+      <GoogleButton loading={googleLoading} onClick={signInWithGoogle} />
+
+      <div className="studio-auth-divider">{t("orUseEmail")}</div>
+
+      <fieldset className="studio-auth-methods">
+        <legend className="sr-only">{t("orUseEmail")}</legend>
+        <button
+          type="button"
+          aria-pressed={method === "code"}
+          onClick={() => setMethod("code")}
+        >
+          {t("methodCode")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={method === "password"}
+          onClick={() => setMethod("password")}
+        >
+          {t("methodPassword")}
+        </button>
+      </fieldset>
+
+      {method === "code" ? (
+        <form className="grid gap-4" onSubmit={submitCode} noValidate>
+          {formError && <FormError>{formError}</FormError>}
+          <div className="studio-field">
+            <label className="studio-field-label" htmlFor="auth-email">
+              {t("email")}
+            </label>
+            <input
+              id="auth-email"
+              className="studio-input"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
+              placeholder={t("emailPlaceholder")}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={!!emailError}
+            />
+            <FieldError>{emailError}</FieldError>
+          </div>
+          <SubmitButton loading={loading}>
+            {loading ? t("sending") : t("sendCode")}
+          </SubmitButton>
+        </form>
+      ) : (
+        <form className="grid gap-4" onSubmit={submitPassword} noValidate>
+          {formError && <FormError>{formError}</FormError>}
+          <div className="studio-field">
+            <label className="studio-field-label" htmlFor="auth-email-password">
+              {t("email")}
+            </label>
+            <input
+              id="auth-email-password"
+              className="studio-input"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
+              placeholder={t("emailPlaceholder")}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={!!emailError}
+            />
+            <FieldError>{emailError}</FieldError>
+          </div>
+          <div className="studio-field">
+            <label className="studio-field-label" htmlFor="auth-password">
+              {t("password")}
+              {mode === "signin" && (
+                <Link href="/auth/forgot-password">{t("forgotPassword")}</Link>
+              )}
+            </label>
+            <PasswordInput
+              id="auth-password"
+              value={password}
+              onChange={setPassword}
+              autoComplete={
+                mode === "signup" ? "new-password" : "current-password"
+              }
+              invalid={!!passwordError}
+            />
+            {passwordError ? (
+              <FieldError>{passwordError}</FieldError>
+            ) : mode === "signup" ? (
+              <p className="text-xs text-muted-foreground">
+                {t("passwordHint")}
+              </p>
+            ) : null}
+          </div>
+          <SubmitButton loading={loading}>
+            {loading
+              ? mode === "signup"
+                ? t("creatingAccount")
+                : t("signingIn")
+              : mode === "signup"
+                ? t("createAccount")
+                : t("signIn")}
+          </SubmitButton>
+        </form>
+      )}
+
+      <p className="studio-auth-note">
+        {mode === "signup" ? (
+          <>
+            {t("haveAccount")} <Link href="/auth/login">{t("signInLink")}</Link>
+          </>
+        ) : (
+          <>
+            {t("noAccount")} <Link href="/auth/signup">{t("signUpLink")}</Link>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}

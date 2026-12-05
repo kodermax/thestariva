@@ -31,6 +31,12 @@ export const env = createEnv({
   server: {
     APP_URL: z.string().url(),
     PORT: z.coerce.number().default(3001),
+    /** Public origin of the studio site, used as the Better Auth base URL. */
+    SITE_URL: z.string().url().optional(),
+    /** Better Auth secret; optional in local development. */
+    AUTH_SECRET: z.string().optional(),
+    AUTH_GOOGLE_ID: z.string().optional(),
+    AUTH_GOOGLE_SECRET: z.string().optional(),
     /** Exact browser origins allowed to call the web API cross-origin. */
     WEB_API_ALLOWED_ORIGINS: commaSeparatedOrigins,
   },
