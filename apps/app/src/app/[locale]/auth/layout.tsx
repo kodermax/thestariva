@@ -4,6 +4,7 @@ import { locale as rootLocale } from "next/root-params";
 import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { redirect } from "~/i18n/navigation";
+import { routing } from "~/i18n/routing";
 
 /**
  * Auth pages are static (prerendered); the "already signed in" check reads
@@ -31,6 +32,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 async function RedirectIfSignedIn() {
   const session = await getSession();
   if (session?.user)
-    redirect({ href: paths.dashboard.root, locale: await rootLocale() });
+    redirect({
+      href: paths.dashboard.root,
+      locale: (await rootLocale()) ?? routing.defaultLocale,
+    });
   return null;
 }

@@ -12,6 +12,7 @@ import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { AppSidebar } from "~/components/sidebar";
 import { redirect } from "~/i18n/navigation";
+import { routing } from "~/i18n/routing";
 
 /**
  * The shell (sidebar frame, page slot) is static and prerendered; only the
@@ -35,7 +36,10 @@ async function SessionSidebar() {
   const user = session?.user;
   // proxy.ts already redirects without a session cookie; this enforces it.
   if (!user) {
-    return redirect({ href: paths.auth.login, locale: await rootLocale() });
+    return redirect({
+      href: paths.auth.login,
+      locale: (await rootLocale()) ?? routing.defaultLocale,
+    });
   }
 
   return (
