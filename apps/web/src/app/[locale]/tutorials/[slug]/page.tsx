@@ -30,6 +30,7 @@ type TutorialProps = {
 async function tutorialFromParams(params: TutorialProps["params"]) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  if (!/^[a-z0-9-]{1,128}$/.test(slug)) notFound();
   const raw = await getPublishedMasterclass(slug);
   if (!raw) notFound();
   return { locale, tutorial: localizeMasterclass(raw, locale as Locale) };
@@ -138,9 +139,11 @@ async function TutorialDetails({ params }: TutorialProps) {
                 <Clock3 aria-hidden="true" />{" "}
                 {formatDuration(tutorial.durationSec)}
               </li>
-              <li>
-                <FileText aria-hidden="true" /> {t("pdfPattern")}
-              </li>
+              {tutorial.hasPdf ? (
+                <li>
+                  <FileText aria-hidden="true" /> {t("pdfPattern")}
+                </li>
+              ) : null}
             </ul>
             <dl className="studio-lesson-facts" data-studio-reveal="">
               {[
