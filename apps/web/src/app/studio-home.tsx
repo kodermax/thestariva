@@ -257,7 +257,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                     className="studio-text-link studio-card-link"
                     href={`/tutorials/${tutorial.slug}`}
                     transitionTypes={["studio-nav", "studio-cover"]}
-                    aria-label={t("viewTutorialAria", {
+                    aria-label={t("viewClassWithTitle", {
                       title: tutorial.title,
                     })}
                   >
