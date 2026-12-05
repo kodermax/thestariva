@@ -21,7 +21,8 @@
     "dev:email": "bun --env-file=../../.env run email dev -p 3002",
     "build": "tsdown && tsc --tsBuildInfoFile dist/.tsbuildinfo",
     "export": "email export",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
   },
   "dependencies": {
     "@radix-ui/colors": "3.0.0",

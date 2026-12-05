@@ -5,7 +5,9 @@ import WelcomeEmail from "./emails/welcome";
 export { sendEmail, sendEmailHtml } from "./send";
 export {
   type EmailTemplate,
+  getEmailSubject,
   sendTemplateEmail,
   type TemplateEmail,
+  withEmailSubject,
 } from "./templates";
 export { OtpSignInEmail, ResetPasswordEmail, WelcomeEmail };
