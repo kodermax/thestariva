@@ -48,7 +48,6 @@ const geistSans = Geist({
 
 const studioSerif = Cormorant_Garamond({
   subsets: ["latin"],
-  style: ["normal", "italic"],
   variable: "--font-studio-serif",
 });
 

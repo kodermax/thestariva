@@ -47,7 +47,9 @@ export async function generateMetadata({
   const canonical = localizedPath(locale);
 
   return {
-    title: t("title"),
+    // `title.template` from the layout does not apply to the same segment, so
+    // the brand suffix is added here explicitly.
+    title: { absolute: `${t("title")} | ${SITE_NAME}` },
     description: t("description"),
     alternates: {
       canonical,
