@@ -12,9 +12,8 @@ import {
 import { isDefinedError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-
-import { useRouter } from "~/i18n/navigation";
 import { orpc } from "~/orpc/react";
 import { VideoUpload } from "./video-upload";
 

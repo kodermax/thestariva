@@ -12,13 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from "@acme/ui";
-import type { Metadata } from "next";
-import { locale as rootLocale } from "next/root-params";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
+import { AdminSiteHeader } from "~/components/admin/admin-site-header";
 import { AdminUserActions } from "~/components/admin/user-actions";
-import { SiteHeader } from "~/components/layout";
-import { Link, redirect } from "~/i18n/navigation";
 import {
   formatDateTime,
   locationLabel,
@@ -27,6 +27,7 @@ import {
 import { api } from "~/orpc/server";
 
 export const metadata: Metadata = {
+  title: "Пользователи",
   robots: { index: false, follow: false },
 };
 
@@ -41,12 +42,14 @@ function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function usersHref(page: number, query?: string) {
+function usersHref(page: number, query?: string): Route {
   const params = new URLSearchParams();
   if (query) params.set("query", query);
   if (page > 1) params.set("page", String(page));
   const suffix = params.toString();
-  return suffix ? `${paths.admin.users}?${suffix}` : paths.admin.users;
+  return (
+    suffix ? `${paths.admin.users}?${suffix}` : paths.admin.users
+  ) as Route;
 }
 
 export default function AdminUsersPage({
@@ -56,7 +59,7 @@ export default function AdminUsersPage({
 }) {
   return (
     <>
-      <SiteHeader title="Пользователи" />
+      <AdminSiteHeader title="Пользователи" />
       <div className="flex flex-1 flex-col gap-4 p-4 lg:px-6">
         <div>
           <h1 className="text-xl font-semibold">Пользователи</h1>
@@ -75,7 +78,7 @@ export default function AdminUsersPage({
 async function UsersTable({ searchParams }: { searchParams: SearchParams }) {
   const session = await getSession();
   if (!session?.user || !isAdmin(session.user)) {
-    return redirect({ href: paths.dashboard.root, locale: await rootLocale() });
+    return redirect(paths.dashboard.root as Route);
   }
 
   const params = await searchParams;

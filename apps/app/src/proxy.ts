@@ -16,6 +16,16 @@ function isLocale(value: string | null): value is Locale {
   return routing.locales.some((option) => option === value);
 }
 
+function isAdminPath(pathname: string) {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+function redirectPath(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  return NextResponse.redirect(url);
+}
+
 function getI18nLocale(
   request: NextRequest,
   response: NextResponse,
@@ -39,13 +49,25 @@ function getI18nLocale(
 }
 
 export function proxy(request: NextRequest) {
-  const i18nResponse = handleI18nRouting(request);
   const sessionCookie = getSessionCookie(request);
   const { pathname } = request.nextUrl;
   const pathLocale = getPathLocale(pathname);
   const pathnameWithoutLocale = pathLocale
     ? pathname.slice(`/${pathLocale}`.length) || "/"
     : pathname;
+
+  if (pathLocale && isAdminPath(pathnameWithoutLocale)) {
+    return redirectPath(request, pathnameWithoutLocale);
+  }
+
+  if (isAdminPath(pathname)) {
+    if (!sessionCookie) {
+      return redirectPath(request, "/auth/login");
+    }
+    return NextResponse.next();
+  }
+
+  const i18nResponse = handleI18nRouting(request);
   const isAuthPath =
     pathnameWithoutLocale === "/auth" ||
     pathnameWithoutLocale.startsWith("/auth/");

@@ -17,15 +17,14 @@ import {
   TableHeader,
   TableRow,
 } from "@acme/ui";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { locale as rootLocale } from "next/root-params";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
+import { AdminSiteHeader } from "~/components/admin/admin-site-header";
 import { AdminUserActions } from "~/components/admin/user-actions";
-import { SiteHeader } from "~/components/layout";
-import { Link, redirect } from "~/i18n/navigation";
 import {
   formatDateTime,
   hostnameOf,
@@ -37,6 +36,7 @@ import {
 import { api } from "~/orpc/server";
 
 export const metadata: Metadata = {
+  title: "Пользователь",
   robots: { index: false, follow: false },
 };
 
@@ -73,7 +73,7 @@ function languageLabel(language: string | null | undefined) {
 export default function AdminUserDetailPage({ params }: { params: Params }) {
   return (
     <>
-      <SiteHeader title="Карточка пользователя" />
+      <AdminSiteHeader title="Карточка пользователя" />
       <div className="flex flex-1 flex-col gap-4 p-4 lg:px-6">
         <Suspense fallback={<Skeleton className="h-[42rem] w-full" />}>
           <UserDetail params={params} />
@@ -86,7 +86,7 @@ export default function AdminUserDetailPage({ params }: { params: Params }) {
 async function UserDetail({ params }: { params: Params }) {
   const session = await getSession();
   if (!session?.user || !isAdmin(session.user)) {
-    return redirect({ href: paths.dashboard.root, locale: await rootLocale() });
+    return redirect(paths.dashboard.root as Route);
   }
 
   const { id } = await params;

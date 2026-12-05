@@ -2,19 +2,18 @@ import { isAdmin } from "@acme/auth/roles";
 import { paths } from "@acme/config";
 import { Skeleton } from "@acme/ui";
 import { isDefinedError } from "@orpc/client";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { locale as rootLocale } from "next/root-params";
+import type { Metadata, Route } from "next";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
+import { AdminSiteHeader } from "~/components/admin/admin-site-header";
 import { LessonsManager } from "~/components/admin/lessons-manager";
 import { MasterclassDelete } from "~/components/admin/masterclass-delete";
 import { MasterclassForm } from "~/components/admin/masterclass-form";
-import { SiteHeader } from "~/components/layout";
-import { redirect } from "~/i18n/navigation";
 import { api } from "~/orpc/server";
 
 export const metadata: Metadata = {
+  title: "Мастер-класс",
   robots: { index: false, follow: false },
 };
 
@@ -31,7 +30,7 @@ export default async function MasterclassAdminPage({
 
   return (
     <>
-      <SiteHeader title="Мастер-класс" />
+      <AdminSiteHeader title="Мастер-класс" />
       <div className="flex flex-1 flex-col gap-8 p-4 lg:px-6">
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           <MasterclassEditor id={id} />
@@ -44,7 +43,7 @@ export default async function MasterclassAdminPage({
 async function MasterclassEditor({ id }: { id: string }) {
   const session = await getSession();
   if (!session?.user || !isAdmin(session.user)) {
-    return redirect({ href: paths.dashboard.root, locale: await rootLocale() });
+    return redirect(paths.dashboard.root as Route);
   }
 
   const masterclass = await api.admin.masterclasses

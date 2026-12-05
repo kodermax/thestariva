@@ -11,14 +11,13 @@ import {
   SidebarTrigger,
 } from "@acme/ui";
 import { useTranslations } from "next-intl";
-import { useNavigationTranslations } from "~/i18n/use-navigation-translations";
 
 interface SiteHeaderProps {
   title?: string;
 }
 
 export function SiteHeader({ title }: SiteHeaderProps) {
-  const t = useNavigationTranslations();
+  const t = useTranslations("Navigation");
   const td = useTranslations("Dashboard");
 
   return (

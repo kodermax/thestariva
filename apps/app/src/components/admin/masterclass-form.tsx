@@ -4,8 +4,8 @@ import { paths } from "@acme/config";
 import { Button, Input, Label, Switch, Textarea, toast } from "@acme/ui";
 import { isDefinedError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useRouter } from "~/i18n/navigation";
 import { orpc } from "~/orpc/react";
 
 /**

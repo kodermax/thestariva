@@ -15,8 +15,8 @@ import {
 } from "@acme/ui";
 import type { Icon } from "@tabler/icons-react";
 import { IconChevronRight } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 import { Link } from "~/i18n/navigation";
-import { useNavigationTranslations } from "~/i18n/use-navigation-translations";
 
 export function NavMain({
   items,
@@ -32,7 +32,7 @@ export function NavMain({
     }[];
   }[];
 }) {
-  const t = useNavigationTranslations();
+  const t = useTranslations("Navigation");
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{t("platform")}</SidebarGroupLabel>

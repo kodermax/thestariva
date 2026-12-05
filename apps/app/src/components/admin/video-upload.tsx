@@ -2,9 +2,8 @@
 
 import { Button, Progress, toast } from "@acme/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-
-import { useRouter } from "~/i18n/navigation";
 import { orpc } from "~/orpc/react";
 
 /**

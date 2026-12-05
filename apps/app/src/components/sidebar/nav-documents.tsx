@@ -21,8 +21,8 @@ import {
   IconShare3,
   IconTrash,
 } from "@tabler/icons-react";
+import { useTranslations } from "next-intl";
 import { Link } from "~/i18n/navigation";
-import { useNavigationTranslations } from "~/i18n/use-navigation-translations";
 
 export function NavDocuments({
   items,
@@ -34,7 +34,7 @@ export function NavDocuments({
   }[];
 }) {
   const { isMobile } = useSidebar();
-  const t = useNavigationTranslations();
+  const t = useTranslations("Navigation");
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">

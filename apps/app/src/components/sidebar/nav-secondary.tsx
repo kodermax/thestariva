@@ -8,8 +8,10 @@ import {
   SidebarMenuItem,
 } from "@acme/ui";
 import type { Icon } from "@tabler/icons-react";
+import type { Route } from "next";
+import Link from "next/link";
 import type * as React from "react";
-import { Link } from "~/i18n/navigation";
+import { Link as LocaleLink } from "~/i18n/navigation";
 
 export function NavSecondary({
   items,
@@ -25,17 +27,26 @@ export function NavSecondary({
     <SidebarGroup {...props}>
       <SidebarGroupContent>
         <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                tooltip={item.title}
-                render={<Link href={item.url} />}
-              >
-                <item.icon />
-                <span>{item.title}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {items.map((item) => {
+            const isAdminUrl = item.url.startsWith("/admin");
+            return (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton
+                  tooltip={item.title}
+                  render={
+                    isAdminUrl ? (
+                      <Link href={item.url as Route} />
+                    ) : (
+                      <LocaleLink href={item.url} />
+                    )
+                  }
+                >
+                  <item.icon />
+                  <span>{item.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

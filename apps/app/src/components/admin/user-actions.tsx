@@ -11,7 +11,7 @@ import {
 } from "@acme/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ban, ChevronDown, KeyRound, Shield, ShieldOff } from "lucide-react";
-import { useRouter } from "~/i18n/navigation";
+import { useRouter } from "next/navigation";
 import { orpc } from "~/orpc/react";
 
 export function AdminUserActions({

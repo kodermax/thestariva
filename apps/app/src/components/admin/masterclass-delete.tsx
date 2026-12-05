@@ -5,7 +5,7 @@ import { Button, toast } from "@acme/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 
-import { useRouter } from "~/i18n/navigation";
+import { useRouter } from "next/navigation";
 import { orpc } from "~/orpc/react";
 
 export function MasterclassDelete({
