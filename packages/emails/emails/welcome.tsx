@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "@thestariva/config";
+import { env } from "@thestariva/config";
 
 import { copyForLocale, formatEmailCopy } from "../translations";
 import { EmailButton, EmailLink, EmailParagraph } from "./components";
@@ -15,7 +15,7 @@ export default function WelcomeEmail({
 }: WelcomeEmailProps) {
   const resolved = copyForLocale(locale);
   const copy = resolved.copy.welcome;
-  const homeUrl = APP_CONFIG.url.replace(/\/+$/, "");
+  const homeUrl = env.APP_URL.replace(/\/+$/, "");
 
   return (
     <EmailLayout

@@ -6,8 +6,8 @@ import { createElement } from "react";
 import OtpSignInEmail from "./emails/otp-sign-in";
 import ResetPasswordEmail from "./emails/reset-password";
 import WelcomeEmail from "./emails/welcome";
-import { getEmailSubject } from "./templates";
-import { emailCopy } from "./translations";
+import { getEmailSubject, withEmailSubject } from "./templates";
+import { emailCopy, formatEmailCopy } from "./translations";
 
 describe("localized email templates", () => {
   for (const locale of emailLocales) {
@@ -61,5 +61,21 @@ describe("localized email templates", () => {
         locale: "es",
       }),
     ).toBe(emailCopy.es.resetPassword.subject);
+  });
+
+  it("adds a localized subject before an email crosses the jobs boundary", () => {
+    const message = withEmailSubject({
+      template: "otp-sign-in",
+      to: ["ada@example.com"],
+      props: { otp: "123456", type: "sign-in", locale: "fr" },
+    });
+
+    expect(message.subject).toBe(emailCopy.fr.otp["sign-in"].subject);
+  });
+
+  it("interpolates dollar signs in dynamic copy literally", () => {
+    expect(formatEmailCopy("Welcome, {username}", { username: "Ada $&" })).toBe(
+      "Welcome, Ada $&",
+    );
   });
 });

@@ -276,9 +276,9 @@ export function formatEmailCopy(
   template: string,
   values: Record<string, string> = {},
 ) {
-  let result = template.replaceAll("{siteName}", APP_CONFIG.shortName);
+  let result = template.replaceAll("{siteName}", () => APP_CONFIG.shortName);
   for (const [key, value] of Object.entries(values)) {
-    result = result.replaceAll(`{${key}}`, value);
+    result = result.replaceAll(`{${key}}`, () => value);
   }
   return result;
 }

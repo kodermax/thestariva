@@ -8,5 +8,6 @@ export {
   getEmailSubject,
   sendTemplateEmail,
   type TemplateEmail,
+  withEmailSubject,
 } from "./templates";
 export { OtpSignInEmail, ResetPasswordEmail, WelcomeEmail };

@@ -73,7 +73,7 @@ export const auth = initAuth({
       await dispatchEmail({
         template: "otp-sign-in",
         to: [email],
-        props: { otp, type, locale },
+        props: { otp, type, isSignUp: type !== "sign-in", locale },
       });
     }
   },

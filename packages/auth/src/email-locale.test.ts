@@ -39,6 +39,19 @@ describe("resolveAuthEmailLocale", () => {
     ).toBe("es");
   });
 
+  it("ignores locales with a zero Accept-Language quality", () => {
+    expect(
+      resolveAuthEmailLocale({
+        headers: new Headers({ "accept-language": "de,fr;q=0" }),
+      }),
+    ).toBe("en");
+    expect(
+      resolveAuthEmailLocale({
+        headers: new Headers({ "accept-language": "de,fr;q=0.8" }),
+      }),
+    ).toBe("fr");
+  });
+
   it("falls back to English for unsupported locales", () => {
     expect(
       resolveAuthEmailLocale({

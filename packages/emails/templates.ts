@@ -58,6 +58,15 @@ export function getEmailSubject<T extends EmailTemplate>(
   }
 }
 
+/** Adds the localized default subject before a payload crosses a process boundary. */
+export function withEmailSubject(message: TemplateEmail): TemplateEmail {
+  return {
+    ...message,
+    subject:
+      message.subject ?? getEmailSubject(message.template, message.props),
+  };
+}
+
 /** Renders `message.template` with its props and sends it. */
 export function sendTemplateEmail(message: TemplateEmail) {
   const { template, to, subject, props } = message;

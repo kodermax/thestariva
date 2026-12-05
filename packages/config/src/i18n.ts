@@ -32,7 +32,7 @@ export function emailLocalesFromAcceptLanguage(
         index,
       };
     })
-    .filter(({ tag }) => tag.length > 0)
+    .filter(({ tag, quality }) => tag.length > 0 && quality > 0)
     .sort((a, b) => b.quality - a.quality || a.index - b.index)
     .map(({ tag }) => tag);
 }

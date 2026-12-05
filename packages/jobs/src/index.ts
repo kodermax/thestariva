@@ -1,5 +1,9 @@
 import { env, logger } from "@thestariva/config";
-import { sendTemplateEmail, type TemplateEmail } from "@thestariva/emails";
+import {
+  sendTemplateEmail,
+  type TemplateEmail,
+  withEmailSubject,
+} from "@thestariva/emails";
 
 /**
  * App-facing entry of `@thestariva/jobs`: safe to import whether or not Hatchet is
@@ -16,10 +20,11 @@ export const jobsEnabled = Boolean(env.HATCHET_CLIENT_TOKEN);
  * sends it right away in this process.
  */
 export async function dispatchEmail(message: TemplateEmail): Promise<void> {
+  const payload = withEmailSubject(message);
   if (jobsEnabled) {
     try {
       const { sendEmailTask } = await import("./workflows/send-email");
-      await sendEmailTask.runNoWait(message);
+      await sendEmailTask.runNoWait(payload);
       return;
     } catch (error) {
       logger.warn("jobs.enqueue_failed", {
@@ -30,7 +35,7 @@ export async function dispatchEmail(message: TemplateEmail): Promise<void> {
     }
   }
 
-  await sendTemplateEmail(message);
+  await sendTemplateEmail(payload);
 }
 
 export interface TranscodeVideoInput {
