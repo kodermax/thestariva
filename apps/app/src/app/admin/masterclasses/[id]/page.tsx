@@ -81,6 +81,8 @@ async function MasterclassEditor({ id }: { id: string }) {
             sortOrder: masterclass.sortOrder,
             releaseAt: masterclass.releaseAt,
             supportChatUrl: masterclass.supportChatUrl,
+            coverUrl: masterclass.coverUrl,
+            briefImageUrl: masterclass.briefImageUrl,
             published: masterclass.status === "published",
           }}
         />

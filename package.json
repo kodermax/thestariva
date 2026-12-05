@@ -17,6 +17,7 @@
     "db:generate": "bun run --cwd packages/db generate",
     "db:import-masterclasses": "bun run --cwd packages/db import:masterclasses",
     "db:migrate": "bun run --cwd packages/db migrate",
+    "db:migrate-masterclass-images": "bun run --cwd packages/db migrate:masterclass-images",
     "db:push": "turbo -F @acme/db push",
     "db:studio": "turbo -F @acme/db studio",
     "dev": "turbo watch dev -F @acme/app...",

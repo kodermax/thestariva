@@ -55,18 +55,18 @@
     "stepCheckoutDescription": "Paga en USD o EUR con Visa, Mastercard o PayPal internacionales. Tu código único de acceso al Studio está dentro de la publicación.",
     "stepAccessTitle": "Accede a tu tutorial",
     "stepAccessDescription": "Visita Canjear código para recibir ayuda y activar el acceso a tus lecciones en vídeo HD y patrones PDF descargables.",
-    "aboutKicker": "Detrás del estudio",
-    "aboutTitle": "Conoce a la creadora.",
-    "aboutImageAlt": "La creadora de The Stariva sentada en su estudio de artesanía iluminado por el sol",
+    "aboutKicker": "Sobre mí",
+    "aboutTitle": "Hola, soy Olga.",
+    "aboutImageAlt": "Estoy sentada en mi estudio de artesanía iluminado por el sol",
     "aboutFirst": "Enseño macramé como me gusta practicarlo, con tiempo para ver cómo toma forma cada nudo. Grabo desde arriba para que puedas seguir por dónde va cada cuerda, y reduzco la velocidad en los nudos más difíciles para que practiques a tu propio ritmo.",
-    "aboutSecond": "Cada patrón incluye medidas imperiales y métricas, para que puedas trabajar con las herramientas y la cuerda que ya utilizas.",
+    "aboutSecond": "Incluyo medidas imperiales y métricas en cada patrón, para que puedas trabajar con las herramientas y la cuerda que ya utilizas.",
     "faqTitle": "Preguntas frecuentes",
     "faqIntro": "Todo sobre el acceso, las medidas y los formatos. ¿Aún tienes dudas?",
-    "writeToUs": "Escríbenos",
+    "writeToUs": "Escríbeme",
     "questionPayment": "¿Cómo pago y recibo acceso?",
     "answerPayment": "Completa el pago en Boosty y abre la publicación comprada para encontrar tu código de acceso al Studio. Visita Canjear código para recibir ayuda con la activación de tu tutorial.",
     "questionMeasurements": "¿Las medidas se indican tanto en pulgadas como en centímetros?",
-    "answerMeasurements": "Sí. Cada patrón incluye medidas imperiales estadounidenses y métricas, desde las dimensiones finales hasta la lista de cuerdas.",
+    "answerMeasurements": "Sí. Incluyo medidas imperiales estadounidenses y métricas en cada patrón, desde las dimensiones finales hasta la lista de cuerdas.",
     "questionExpiry": "¿Los tutoriales caducan?",
     "answerExpiry": "Los tutoriales activados incluyen acceso de por vida a sus lecciones en vídeo y patrones PDF.",
     "questionLevel": "¿Qué nivel necesito?",
@@ -76,13 +76,13 @@
     "footerTutorials": "Tutoriales",
     "footerTerms": "Términos de servicio",
     "footerPrivacy": "Política de privacidad",
-    "contactSupport": "Contactar con soporte",
+    "contactSupport": "Escríbeme",
     "copyright": "© 2026 {siteName}. Estudio internacional de artesanía digital. Todos los derechos reservados.",
     "featuredGroup": "Clases magistrales destacadas"
   },
   "RegionalNotice": {
     "text": "¿Buscas tutoriales en ruso y pagos con tarjetas locales?",
-    "link": "Visita nuestra tienda rusa en stariva.ru →",
+    "link": "Visita mi tienda rusa en stariva.ru →",
     "dismiss": "Cerrar el aviso regional",
     "label": "Tienda regional"
   },
@@ -100,7 +100,7 @@
     "measurementsValue": "Pulgadas y milímetros",
     "access": "Acceso",
     "accessValue": "De por vida",
-    "askAbout": "Preguntar sobre esta clase",
+    "askAbout": "Pregúntame sobre esta clase",
     "alreadyHaveCode": "¿Ya tienes un código de acceso?",
     "breadcrumbHome": "Inicio",
     "breadcrumbMasterclasses": "Las clases magistrales"
@@ -137,13 +137,13 @@
     "invalidEmail": "Introduce una dirección de email válida.",
     "passwordTooShort": "La contraseña necesita al menos 8 caracteres.",
     "passwordsDoNotMatch": "Las contraseñas no coinciden.",
-    "invalidCredentials": "Esa combinación de email y contraseña no coincide con nuestros registros.",
+    "invalidCredentials": "Esa combinación de email y contraseña no coincide con ninguna cuenta.",
     "userExists": "Ya existe una cuenta con este email. Prueba a iniciar sesión.",
-    "genericError": "Algo salió mal de nuestro lado. Inténtalo de nuevo en un momento.",
-    "otpSendFailed": "No pudimos enviar el código. Inténtalo de nuevo.",
+    "genericError": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "otpSendFailed": "No pude enviar el código. Inténtalo de nuevo.",
     "otp": {
       "title": "Revisa tu bandeja de entrada",
-      "subtitle": "Enviamos un código de acceso de 6 dígitos a {email}.",
+      "subtitle": "Envié un código de acceso de 6 dígitos a {email}.",
       "label": "Código de acceso",
       "verify": "Iniciar sesión",
       "verifying": "Comprobando el código…",
@@ -156,12 +156,12 @@
     },
     "forgot": {
       "title": "Restablece tu contraseña",
-      "subtitle": "Introduce tu email y te enviaremos un enlace de restablecimiento.",
+      "subtitle": "Introduce tu email y te enviaré un enlace de restablecimiento.",
       "submit": "Enviarme el enlace",
       "sentTitle": "Revisa tu bandeja de entrada",
       "sentBody": "Si existe una cuenta para {email}, el enlace está en camino. Será válido durante una hora.",
       "backToSignIn": "Volver a iniciar sesión",
-      "sendFailed": "No pudimos enviar el enlace. Inténtalo de nuevo."
+      "sendFailed": "No pude enviar el enlace. Inténtalo de nuevo."
     },
     "reset": {
       "title": "Elige una nueva contraseña",
@@ -171,14 +171,14 @@
       "invalidLinkTitle": "Este enlace ha caducado",
       "invalidLinkBody": "Los enlaces de restablecimiento son válidos durante una hora. Pide uno nuevo.",
       "requestNewLink": "Pedir un nuevo enlace",
-      "failed": "No pudimos restablecer tu contraseña. Puede que el enlace haya caducado — pide uno nuevo."
+      "failed": "No pude restablecer tu contraseña. Puede que el enlace haya caducado — pide uno nuevo."
     }
   },
   "Dashboard": {
     "metadataTitle": "Canjea tu código de acceso al Studio",
     "title": "Canjea tu código de acceso al Studio",
-    "body": "Abre la publicación de Boosty que compraste para encontrar tu código de acceso al Studio. El canje en línea no está disponible actualmente. Escribe al estudio indicando el nombre del tutorial y la referencia de tu pedido de Boosty para recibir ayuda.",
-    "contactSupport": "Contactar con soporte",
+    "body": "Abre la publicación de Boosty que compraste para encontrar tu código de acceso al Studio. El canje en línea no está disponible actualmente. Envíame el nombre del tutorial y la referencia de tu pedido de Boosty, y te ayudaré a obtener acceso.",
+    "contactSupport": "Escríbeme",
     "signIn": "Inicia sesión en tu cuenta del Studio"
   },
   "Terms": {
