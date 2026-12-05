@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
   Badge,
   Button,
   Card,
@@ -85,6 +92,7 @@ export function LessonsManager({
   const [editTitleFr, setEditTitleFr] = useState("");
   const [editTitleEs, setEditTitleEs] = useState("");
   const [editFree, setEditFree] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<LessonItem | null>(null);
 
   const invalidate = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
@@ -112,7 +120,10 @@ export function LessonsManager({
 
   const deleteLesson = useMutation({
     ...orpc.admin.lessons.delete.mutationOptions(),
-    onSuccess: invalidate,
+    onSuccess: async () => {
+      setDeleteTarget(null);
+      await invalidate();
+    },
     onError: (e) => toast.error(e.message),
   });
 
@@ -290,11 +301,7 @@ export function LessonsManager({
                     size="icon"
                     disabled={deleteLesson.isPending}
                     aria-label={`Удалить урок «${lesson.title}»`}
-                    onClick={() => {
-                      if (confirm(`Удалить урок «${lesson.title}»?`)) {
-                        deleteLesson.mutate({ id: lesson.id });
-                      }
-                    }}
+                    onClick={() => setDeleteTarget(lesson)}
                   >
                     <Trash2 className="size-4" />
                   </Button>
@@ -325,6 +332,35 @@ export function LessonsManager({
           Добавить урок
         </Button>
       </form>
+
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Удалить урок?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Урок «{deleteTarget?.title}» будет удалён. Это действие нельзя
+              отменить.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              disabled={deleteLesson.isPending}
+              onClick={() => {
+                if (deleteTarget) deleteLesson.mutate({ id: deleteTarget.id });
+              }}
+            >
+              Удалить
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
