@@ -1,0 +1,55 @@
+name: Migrate production database
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "migrate" to apply pending migrations to production'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-db-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: Validate manual confirmation
+        shell: bash
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "migrate" ]; then
+            echo "::error::Type exactly 'migrate' in the confirmation input."
+            exit 1
+          fi
+
+      - name: Validate branch
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production migrations can only run from main."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      - name: Apply pending migrations
+        env:
+          POSTGRES_URL: ${{ secrets.PRODUCTION_POSTGRES_URL }}
+        run: |
+          if [ -z "$POSTGRES_URL" ]; then
+            echo "::error::Configure the PRODUCTION_POSTGRES_URL secret in the production environment."
+            exit 1
+          fi
+          bun db:migrate
