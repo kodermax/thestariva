@@ -113,12 +113,12 @@ export function ErrorPageShell({
     >
       {/* woven texture + ambient glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--border)_0px,var(--border)_1px,transparent_1px,transparent_14px)] opacity-40 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_45%,black,transparent)]" />
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(-45deg,var(--border)_0px,var(--border)_1px,transparent_1px,transparent_14px)] opacity-40 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_45%,black,transparent)]" />
-        <div className="absolute top-1/4 left-1/2 size-[30rem] -translate-x-1/2 -translate-y-1/3 rounded-full bg-primary/8 blur-3xl" />
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--border)_0px,var(--border)_1px,transparent_1px,transparent_14px)] opacity-40 mask-[radial-gradient(ellipse_60%_50%_at_50%_45%,black,transparent)]" />
+        <div className="absolute inset-0 bg-[repeating-linear-gradient(-45deg,var(--border)_0px,var(--border)_1px,transparent_1px,transparent_14px)] opacity-40 mask-[radial-gradient(ellipse_60%_50%_at_50%_45%,black,transparent)]" />
+        <div className="absolute top-1/4 left-1/2 size-120 -translate-x-1/2 -translate-y-1/3 rounded-full bg-primary/8 blur-3xl" />
       </div>
 
-      <p className="bg-gradient-to-b from-foreground via-foreground/75 to-foreground/25 bg-clip-text font-mono text-[7rem] leading-none font-bold tracking-tighter text-transparent select-none sm:text-[9rem]">
+      <p className="bg-linear-to-b from-foreground via-foreground/75 to-foreground/25 bg-clip-text font-mono text-[7rem] leading-none font-bold tracking-tighter text-transparent select-none sm:text-[9rem]">
         {code}
       </p>
 
