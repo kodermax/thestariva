@@ -1,34 +1,278 @@
 "use client";
 
 import { paths } from "@acme/config";
-import { Button, Input, Label, Switch, Textarea, toast } from "@acme/ui";
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+  toast,
+} from "@acme/ui";
 import { isDefinedError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { orpc } from "~/orpc/react";
 
+type Category = "clothing" | "interior" | "accessories" | "decor" | "other";
+type Level = "beginner" | "intermediate" | "advanced";
+
+interface TranslationFields {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  whatYouLearn?: string[];
+  materials?: string[];
+  briefHowTo?: string;
+  briefOutro?: string;
+}
+
+type Translations = Partial<Record<"fr" | "es", TranslationFields>>;
+
+export interface MasterclassFormData {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  whatYouLearn: string[];
+  materials: string[];
+  briefHowTo: string;
+  briefOutro: string;
+  translations: Translations;
+  category: Category;
+  level: Level;
+  priceCents: number;
+  currency: string;
+  featured: boolean;
+  sortOrder: number;
+  releaseAt: Date | null;
+  supportChatUrl: string | null;
+  published: boolean;
+}
+
 /**
- * Create/edit form for a masterclass. Slug is only editable on creation —
- * it is part of public URLs, changing it later breaks links.
+ * Editable text of one locale. Lists are edited as newline-separated text —
+ * one bullet per line, empty lines are dropped on submit.
+ */
+interface LocaleFieldsState {
+  title: string;
+  subtitle: string;
+  description: string;
+  whatYouLearn: string;
+  materials: string;
+  briefHowTo: string;
+  briefOutro: string;
+}
+
+const emptyLocaleFields: LocaleFieldsState = {
+  title: "",
+  subtitle: "",
+  description: "",
+  whatYouLearn: "",
+  materials: "",
+  briefHowTo: "",
+  briefOutro: "",
+};
+
+function toLocaleFields(
+  source:
+    | {
+        title: string;
+        subtitle: string;
+        description: string;
+        whatYouLearn: string[];
+        materials: string[];
+        briefHowTo: string;
+        briefOutro: string;
+      }
+    | TranslationFields
+    | undefined,
+): LocaleFieldsState {
+  if (!source) return { ...emptyLocaleFields };
+  return {
+    title: source.title ?? "",
+    subtitle: source.subtitle ?? "",
+    description: source.description ?? "",
+    whatYouLearn: source.whatYouLearn?.join("\n") ?? "",
+    materials: source.materials?.join("\n") ?? "",
+    briefHowTo: source.briefHowTo ?? "",
+    briefOutro: source.briefOutro ?? "",
+  };
+}
+
+function splitLines(text: string): string[] {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+/** Empty strings mean "fall back to English" — drop them from translations. */
+function toTranslation(
+  fields: LocaleFieldsState,
+): TranslationFields | undefined {
+  const translation: TranslationFields = {};
+  if (fields.title.trim()) translation.title = fields.title.trim();
+  if (fields.subtitle.trim()) translation.subtitle = fields.subtitle.trim();
+  if (fields.description.trim())
+    translation.description = fields.description.trim();
+  const whatYouLearn = splitLines(fields.whatYouLearn);
+  if (whatYouLearn.length > 0) translation.whatYouLearn = whatYouLearn;
+  const materials = splitLines(fields.materials);
+  if (materials.length > 0) translation.materials = materials;
+  if (fields.briefHowTo.trim())
+    translation.briefHowTo = fields.briefHowTo.trim();
+  if (fields.briefOutro.trim())
+    translation.briefOutro = fields.briefOutro.trim();
+  return Object.keys(translation).length > 0 ? translation : undefined;
+}
+
+function toDatetimeLocalValue(date: Date | null): string {
+  if (!date) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const CATEGORY_LABELS: Record<Category, string> = {
+  clothing: "Одежда",
+  interior: "Интерьер",
+  accessories: "Аксессуары",
+  decor: "Декор",
+  other: "Другое",
+};
+
+const LEVEL_LABELS: Record<Level, string> = {
+  beginner: "Новичок",
+  intermediate: "Средний",
+  advanced: "Продвинутый",
+};
+
+function LocaleFields({
+  value,
+  onChange,
+  requireTitle,
+}: {
+  value: LocaleFieldsState;
+  onChange: (next: LocaleFieldsState) => void;
+  requireTitle: boolean;
+}) {
+  const set = <K extends keyof LocaleFieldsState>(
+    key: K,
+    next: LocaleFieldsState[K],
+  ) => onChange({ ...value, [key]: next });
+
+  return (
+    <div className="space-y-4 pt-2">
+      <div className="space-y-2">
+        <Label>Название</Label>
+        <Input
+          value={value.title}
+          onChange={(e) => set("title", e.target.value)}
+          required={requireTitle}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Подзаголовок</Label>
+        <Input
+          value={value.subtitle}
+          onChange={(e) => set("subtitle", e.target.value)}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Описание</Label>
+        <Textarea
+          value={value.description}
+          onChange={(e) => set("description", e.target.value)}
+          rows={4}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Чему научится ученик — по пункту на строку</Label>
+        <Textarea
+          value={value.whatYouLearn}
+          onChange={(e) => set("whatYouLearn", e.target.value)}
+          rows={4}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Материалы — по пункту на строку</Label>
+        <Textarea
+          value={value.materials}
+          onChange={(e) => set("materials", e.target.value)}
+          rows={4}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Бриф: как плести</Label>
+        <Textarea
+          value={value.briefHowTo}
+          onChange={(e) => set("briefHowTo", e.target.value)}
+          rows={3}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Бриф: финальное слово</Label>
+        <Textarea
+          value={value.briefOutro}
+          onChange={(e) => set("briefOutro", e.target.value)}
+          rows={3}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Create/edit form for a masterclass. English is the default locale and is
+ * stored in the base columns; French/Spanish panels edit the `translations`
+ * object — fields left empty there fall back to English. Slug is only
+ * editable on creation: it is part of public URLs.
  */
 export function MasterclassForm({
   initialData,
 }: {
-  initialData?: {
-    id: string;
-    slug: string;
-    title: string;
-    description: string;
-    published: boolean;
-  };
+  initialData?: MasterclassFormData;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [slug, setSlug] = useState(initialData?.slug ?? "");
-  const [title, setTitle] = useState(initialData?.title ?? "");
-  const [description, setDescription] = useState(
-    initialData?.description ?? "",
+  const [en, setEn] = useState<LocaleFieldsState>(() =>
+    toLocaleFields(initialData),
+  );
+  const [fr, setFr] = useState<LocaleFieldsState>(() =>
+    toLocaleFields(initialData?.translations?.fr),
+  );
+  const [es, setEs] = useState<LocaleFieldsState>(() =>
+    toLocaleFields(initialData?.translations?.es),
+  );
+  const [category, setCategory] = useState<Category>(
+    initialData?.category ?? "other",
+  );
+  const [level, setLevel] = useState<Level>(initialData?.level ?? "beginner");
+  const [price, setPrice] = useState(() =>
+    initialData ? String(initialData.priceCents / 100) : "0",
+  );
+  const [currency, setCurrency] = useState(initialData?.currency ?? "USD");
+  const [featured, setFeatured] = useState(initialData?.featured ?? false);
+  const [sortOrder, setSortOrder] = useState(() =>
+    String(initialData?.sortOrder ?? 0),
+  );
+  const [releaseAt, setReleaseAt] = useState(() =>
+    toDatetimeLocalValue(initialData?.releaseAt ?? null),
+  );
+  const [supportChatUrl, setSupportChatUrl] = useState(
+    initialData?.supportChatUrl ?? "",
   );
   const [published, setPublished] = useState(initialData?.published ?? false);
   const [slugError, setSlugError] = useState<string | null>(null);
@@ -71,6 +315,41 @@ export function MasterclassForm({
 
   const pending = create.isPending || update.isPending;
 
+  function localizedValues() {
+    const translations: Translations = {};
+    const frTranslation = toTranslation(fr);
+    if (frTranslation) translations.fr = frTranslation;
+    const esTranslation = toTranslation(es);
+    if (esTranslation) translations.es = esTranslation;
+
+    return {
+      title: en.title.trim(),
+      subtitle: en.subtitle.trim(),
+      description: en.description.trim(),
+      whatYouLearn: splitLines(en.whatYouLearn),
+      materials: splitLines(en.materials),
+      briefHowTo: en.briefHowTo.trim(),
+      briefOutro: en.briefOutro.trim(),
+      translations,
+    };
+  }
+
+  function catalogValues() {
+    const priceMajor = Number.parseFloat(price.replace(",", "."));
+    return {
+      category,
+      level,
+      priceCents: Number.isFinite(priceMajor)
+        ? Math.max(0, Math.round(priceMajor * 100))
+        : 0,
+      currency,
+      featured,
+      sortOrder: Number.parseInt(sortOrder, 10) || 0,
+      releaseAt: releaseAt ? new Date(releaseAt) : null,
+      supportChatUrl: supportChatUrl.trim() || null,
+    };
+  }
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSlugError(null);
@@ -78,17 +357,17 @@ export function MasterclassForm({
     if (initialData) {
       update.mutate({
         id: initialData.id,
-        title,
-        description,
+        ...localizedValues(),
+        ...catalogValues(),
         status: published ? "published" : "draft",
       });
     } else {
-      create.mutate({ slug, title, description });
+      create.mutate({ slug, ...localizedValues(), ...catalogValues() });
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="max-w-xl space-y-4">
+    <form onSubmit={onSubmit} className="max-w-2xl space-y-6">
       {!initialData && (
         <div className="space-y-2">
           <Label htmlFor="slug">Слаг (URL)</Label>
@@ -104,36 +383,139 @@ export function MasterclassForm({
         </div>
       )}
 
+      <Tabs defaultValue="en">
+        <TabsList>
+          <TabsTrigger value="en">Английский</TabsTrigger>
+          <TabsTrigger value="fr">Французский</TabsTrigger>
+          <TabsTrigger value="es">Испанский</TabsTrigger>
+        </TabsList>
+        <TabsContent value="en">
+          <LocaleFields value={en} onChange={setEn} requireTitle />
+        </TabsContent>
+        <TabsContent value="fr">
+          <p className="text-muted-foreground pt-2 text-sm">
+            Пустые поля подставляются из английской версии.
+          </p>
+          <LocaleFields value={fr} onChange={setFr} requireTitle={false} />
+        </TabsContent>
+        <TabsContent value="es">
+          <p className="text-muted-foreground pt-2 text-sm">
+            Пустые поля подставляются из английской версии.
+          </p>
+          <LocaleFields value={es} onChange={setEs} requireTitle={false} />
+        </TabsContent>
+      </Tabs>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label>Категория</Label>
+          <Select
+            value={category}
+            onValueChange={(value) => setCategory(value as Category)}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label>Уровень</Label>
+          <Select
+            value={level}
+            onValueChange={(value) => setLevel(value as Level)}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(LEVEL_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label>Цена (0 — бесплатно)</Label>
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>Валюта</Label>
+          <Select
+            value={currency}
+            onValueChange={(value) => setCurrency(value ?? "USD")}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="USD">USD</SelectItem>
+              <SelectItem value="EUR">EUR</SelectItem>
+              <SelectItem value="RUB">RUB</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label>Порядок сортировки</Label>
+          <Input
+            type="number"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>Дата выпуска (необязательно)</Label>
+          <Input
+            type="datetime-local"
+            value={releaseAt}
+            onChange={(e) => setReleaseAt(e.target.value)}
+          />
+        </div>
+      </div>
+
       <div className="space-y-2">
-        <Label htmlFor="title">Название</Label>
+        <Label>Ссылка на чат поддержки (необязательно)</Label>
         <Input
-          id="title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
+          value={supportChatUrl}
+          onChange={(e) => setSupportChatUrl(e.target.value)}
+          placeholder="https://t.me/…"
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="description">Описание</Label>
-        <Textarea
-          id="description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          rows={5}
-        />
-      </div>
-
-      {initialData && (
+      <div className="flex items-center gap-6">
         <div className="flex items-center gap-2">
           <Switch
-            id="published"
-            checked={published}
-            onCheckedChange={setPublished}
+            id="featured"
+            checked={featured}
+            onCheckedChange={setFeatured}
           />
-          <Label htmlFor="published">Опубликован</Label>
+          <Label htmlFor="featured">Избранный</Label>
         </div>
-      )}
+        {initialData && (
+          <div className="flex items-center gap-2">
+            <Switch
+              id="published"
+              checked={published}
+              onCheckedChange={setPublished}
+            />
+            <Label htmlFor="published">Опубликован</Label>
+          </div>
+        )}
+      </div>
 
       <Button type="submit" disabled={pending}>
         {initialData ? "Сохранить" : "Создать"}

@@ -67,4 +67,49 @@ describe("admin.masterclasses", () => {
       call(router.create, { slug: "dup-slug", title: "Second" }, { context }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
   });
+
+  it("roundtrips translations and catalog fields", async () => {
+    const context = await adminContext();
+
+    const created = await call(
+      router.create,
+      {
+        slug: "macrame-tree",
+        title: "Macramé Christmas Tree",
+        category: "interior",
+        level: "intermediate",
+        priceCents: 69000,
+        currency: "RUB",
+        whatYouLearn: ["Square knot", "Rep knot"],
+        materials: ["Cotton cord — 100 m"],
+        translations: {
+          fr: {
+            title: "Sapin de Noël en macramé",
+            whatYouLearn: ["Nœud plat", "Nœud de reps"],
+          },
+          es: { title: "Árbol de Navidad de macramé" },
+        },
+      },
+      { context },
+    );
+    expect(created.category).toBe("interior");
+    expect(created.priceCents).toBe(69000);
+    expect(created.translations.fr?.title).toBe("Sapin de Noël en macramé");
+
+    const updated = await call(
+      router.update,
+      {
+        id: created.id,
+        translations: { fr: { title: "Sapin en macramé" } },
+      },
+      { context },
+    );
+    expect(updated?.translations.fr?.title).toBe("Sapin en macramé");
+    // Translations are replaced as a whole document, not merged.
+    expect(updated?.translations.es).toBeUndefined();
+
+    const detailed = await call(router.byId, { id: created.id }, { context });
+    expect(detailed.whatYouLearn).toEqual(["Square knot", "Rep knot"]);
+    expect(detailed.materials).toEqual(["Cotton cord — 100 m"]);
+  });
 });

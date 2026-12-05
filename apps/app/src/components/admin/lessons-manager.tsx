@@ -6,6 +6,8 @@ import {
   Card,
   CardContent,
   Input,
+  Label,
+  Switch,
   Textarea,
   toast,
 } from "@acme/ui";
@@ -22,6 +24,10 @@ export interface LessonItem {
   title: string;
   description: string;
   sortOrder: number;
+  free: boolean;
+  translations: Partial<
+    Record<"fr" | "es", { title?: string; description?: string }>
+  >;
   videoStatus: "none" | "uploading" | "processing" | "ready" | "failed";
   durationSec: number | null;
   fileSizeBytes: number | null;
@@ -76,6 +82,9 @@ export function LessonsManager({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [editTitleFr, setEditTitleFr] = useState("");
+  const [editTitleEs, setEditTitleEs] = useState("");
+  const [editFree, setEditFree] = useState(false);
 
   const invalidate = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
@@ -155,25 +164,56 @@ export function LessonsManager({
                 className="space-y-2"
                 onSubmit={(e) => {
                   e.preventDefault();
+                  const translations: LessonItem["translations"] = {};
+                  if (editTitleFr.trim()) {
+                    translations.fr = { title: editTitleFr.trim() };
+                  }
+                  if (editTitleEs.trim()) {
+                    translations.es = { title: editTitleEs.trim() };
+                  }
                   update.mutate({
                     id: lesson.id,
                     title: editTitle,
                     description: editDescription,
+                    free: editFree,
+                    translations,
                   });
                 }}
               >
                 <Input
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  placeholder="Название урока"
+                  placeholder="Название урока (англ.)"
                   required
                 />
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    value={editTitleFr}
+                    onChange={(e) => setEditTitleFr(e.target.value)}
+                    placeholder="Название (фр., необязательно)"
+                  />
+                  <Input
+                    value={editTitleEs}
+                    onChange={(e) => setEditTitleEs(e.target.value)}
+                    placeholder="Название (исп., необязательно)"
+                  />
+                </div>
                 <Textarea
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   placeholder="Описание (необязательно)"
                   rows={2}
                 />
+                <div className="flex items-center gap-2">
+                  <Switch
+                    id={`free-${lesson.id}`}
+                    checked={editFree}
+                    onCheckedChange={setEditFree}
+                  />
+                  <Label htmlFor={`free-${lesson.id}`}>
+                    Бесплатный просмотр
+                  </Label>
+                </div>
                 <div className="flex gap-2">
                   <Button type="submit" size="sm" disabled={update.isPending}>
                     Сохранить
@@ -202,6 +242,9 @@ export function LessonsManager({
                         setEditingId(lesson.id);
                         setEditTitle(lesson.title);
                         setEditDescription(lesson.description);
+                        setEditTitleFr(lesson.translations.fr?.title ?? "");
+                        setEditTitleEs(lesson.translations.es?.title ?? "");
+                        setEditFree(lesson.free);
                       }}
                     >
                       {lesson.title}
@@ -209,6 +252,7 @@ export function LessonsManager({
                     <Badge variant={STATUS_VARIANTS[lesson.videoStatus]}>
                       {STATUS_LABELS[lesson.videoStatus]}
                     </Badge>
+                    {lesson.free && <Badge variant="outline">бесплатный</Badge>}
                   </div>
                   <p className="text-muted-foreground text-xs">
                     {[

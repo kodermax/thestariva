@@ -1,4 +1,5 @@
 import { byId } from "./by-id";
+import { deleteUser } from "./delete";
 import { list } from "./list";
 import { revokeSessions } from "./revoke-sessions";
 import { search } from "./search";
@@ -12,4 +13,5 @@ export const adminUsersRouter = {
   setRole,
   setBanned,
   revokeSessions,
+  delete: deleteUser,
 };

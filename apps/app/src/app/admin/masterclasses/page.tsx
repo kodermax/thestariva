@@ -64,9 +64,19 @@ async function MasterclassList() {
           className="flex items-center justify-between gap-4 p-4 hover:bg-muted/50"
         >
           <div className="min-w-0">
-            <div className="font-medium">{mc.title}</div>
+            <div className="font-medium">
+              {mc.title}
+              {mc.featured && (
+                <Badge variant="outline" className="ml-2">
+                  избранный
+                </Badge>
+              )}
+            </div>
             <div className="text-muted-foreground text-sm">
-              /{mc.slug} · {formatLessonsCount(mc.lessonsCount)}
+              /{mc.slug} · {formatLessonsCount(mc.lessonsCount)} ·{" "}
+              {mc.priceCents === 0
+                ? "бесплатный"
+                : `${(mc.priceCents / 100).toFixed(2)} ${mc.currency}`}
             </div>
           </div>
           <Badge variant={mc.status === "published" ? "default" : "secondary"}>
