@@ -9,6 +9,7 @@ macrame-school is an **international product — not for users in Russia**.
 Audience: craftswomen learning macramé through online master-classes —
 mostly non-technical women, often on mobile, a large share on iOS.
 Implications:
+
 - No RU-specific integrations (no Yandex/VK OAuth, no Yandex-only flows).
   `packages/storage` predates this; prefer the S3-compatible path for new work.
 - Auth is Google OAuth, email OTP (passwordless), and email + password.
