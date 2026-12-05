@@ -106,9 +106,22 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
     }
   }
 
-  function signInWithGoogle() {
+  async function signInWithGoogle() {
+    setFormError(undefined);
     setGoogleLoading(true);
-    authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" });
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+      if (error) {
+        setFormError(t("genericError"));
+        setGoogleLoading(false);
+      }
+    } catch {
+      setFormError(t("genericError"));
+      setGoogleLoading(false);
+    }
   }
 
   return (

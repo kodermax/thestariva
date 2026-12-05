@@ -16,7 +16,7 @@ const vercelUrl =
       ? `https://${env.VERCEL_URL}`
       : undefined;
 
-const baseUrl = vercelUrl ?? `http://localhost:${env.PORT}`;
+const baseUrl = env.SITE_URL ?? vercelUrl ?? `http://localhost:${env.PORT}`;
 const productionUrl = env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
   : baseUrl;
