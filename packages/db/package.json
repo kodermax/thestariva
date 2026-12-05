@@ -40,8 +40,8 @@
     "migrate:masterclass-images": "bun --env-file=../../.env run src/scripts/migrate-masterclass-images.ts"
   },
   "dependencies": {
-    "@thestariva/config": "workspace:*",
     "@neondatabase/serverless": "^1.2.2",
+    "@thestariva/config": "workspace:*",
     "@vercel/blob": "2.9.0",
     "drizzle-orm": "0.45.4",
     "drizzle-zod": "0.8.3",
@@ -50,8 +50,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@thestariva/tsconfig": "workspace:*",
     "@electric-sql/pglite": "^0.6.1",
+    "@thestariva/tsconfig": "workspace:*",
     "@types/bun": "1.4.5",
     "@types/node": "26.6.11",
     "@types/pg": "^8.23.1",

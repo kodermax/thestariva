@@ -20,13 +20,13 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
+    "@orpc/server": "2.0.0-beta.53",
     "@thestariva/auth": "workspace:*",
     "@thestariva/config": "workspace:*",
     "@thestariva/db": "workspace:*",
     "@thestariva/jobs": "workspace:*",
     "@thestariva/storage": "workspace:*",
     "@thestariva/validators": "workspace:*",
-    "@orpc/server": "2.0.0-beta.53",
     "@vercel/blob": "2.9.0",
     "zod": "4.6.7"
   },

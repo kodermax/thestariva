@@ -22,9 +22,9 @@
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@thestariva/config": "workspace:*",
     "@aws-sdk/client-s3": "3.1184.0",
-    "@aws-sdk/s3-request-presigner": "3.1184.0"
+    "@aws-sdk/s3-request-presigner": "3.1184.0",
+    "@thestariva/config": "workspace:*"
   },
   "devDependencies": {
     "@thestariva/tsconfig": "workspace:*",
