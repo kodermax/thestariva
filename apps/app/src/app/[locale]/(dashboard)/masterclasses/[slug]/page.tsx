@@ -65,10 +65,10 @@ export default function MasterclassDetailPage({
 function DetailSkeleton() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 lg:px-8">
-      <Skeleton className="h-96 rounded-[2rem]" />
+      <Skeleton className="h-96 rounded-4xl" />
       <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
-        <Skeleton className="h-72 rounded-[1.5rem]" />
-        <Skeleton className="h-72 rounded-[1.5rem]" />
+        <Skeleton className="h-72 rounded-3xl" />
+        <Skeleton className="h-72 rounded-3xl" />
       </div>
     </div>
   );
@@ -107,7 +107,7 @@ async function DetailContent({
         {t("back")}
       </Link>
 
-      <section className="grid overflow-hidden rounded-[2rem] border border-studio-line bg-studio-cotton shadow-[0_24px_80px_rgba(23,35,31,0.09)] lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="grid overflow-hidden rounded-4xl border border-studio-line bg-studio-cotton shadow-[0_24px_80px_rgba(23,35,31,0.09)] lg:grid-cols-[1.05fr_0.95fr]">
         <div className="relative min-h-72 bg-studio-ink lg:min-h-105">
           {masterclass.coverUrl ? (
             <Image
