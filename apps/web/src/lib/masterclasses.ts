@@ -1,6 +1,6 @@
 import type { Locale } from "~/i18n/routing";
 
-export type MasterclassLevel = "beginner" | "intermediate" | "advanced";
+type MasterclassLevel = "beginner" | "intermediate" | "advanced";
 
 /**
  * One published masterclass as read from the database, before localization.
