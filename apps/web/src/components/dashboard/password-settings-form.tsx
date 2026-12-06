@@ -194,7 +194,7 @@ function ChangePasswordForm() {
         autoComplete="new-password"
         error={confirmPasswordError}
       />
-      <label className="flex items-start gap-3 text-[0.86rem] leading-[1.5]">
+      <label className="flex items-start gap-3 text-[0.86rem] leading-normal">
         <input
           type="checkbox"
           className="mt-1 size-4 accent-foreground"

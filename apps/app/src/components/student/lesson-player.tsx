@@ -104,21 +104,19 @@ export function LessonPlayer({
   }, [lessonId, playbackData, initialPositionSec]);
 
   if (playback.isPending) {
-    return (
-      <Skeleton className="aspect-video w-full rounded-[1.5rem] bg-white/10" />
-    );
+    return <Skeleton className="aspect-video w-full rounded-3xl bg-white/10" />;
   }
 
   if (!playbackData) {
     return (
-      <div className="flex aspect-video w-full items-center justify-center rounded-[1.5rem] bg-white/8 p-6 text-center text-sm text-white/70">
+      <div className="flex aspect-video w-full items-center justify-center rounded-3xl bg-white/8 p-6 text-center text-sm text-white/70">
         {t("videoUnavailable")}
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-black shadow-2xl">
+    <div className="overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl">
       {/* biome-ignore lint/a11y/useMediaCaption: imported lesson videos do not have caption tracks yet */}
       <video
         ref={videoRef}
