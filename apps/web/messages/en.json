@@ -102,7 +102,17 @@
     "buyOnBoosty": "Buy on Boosty",
     "alreadyHaveCode": "Already have an access code?",
     "breadcrumbHome": "Home",
-    "breadcrumbMasterclasses": "The masterclasses"
+    "breadcrumbMasterclasses": "The masterclasses",
+    "whatYouLearnTitle": "What you’ll learn",
+    "materialsTitle": "Materials and tools",
+    "lessonsTitle": "Course structure",
+    "freePreview": "Free preview",
+    "pdfIncluded": "The printable PDF pattern is included.",
+    "studioNotesTitle": "Studio notes",
+    "readyTitle": "Ready to begin?",
+    "readyBody": "Checkout is handled securely on Boosty. Your purchase includes lifetime access to the complete masterclass content.",
+    "readyBodyEmail": "Write to me and I’ll help you access this masterclass. Once activated, your access to the complete masterclass content does not expire.",
+    "lifetimeAccess": "Lifetime access"
   },
   "Auth": {
     "signInTitle": "Welcome back",

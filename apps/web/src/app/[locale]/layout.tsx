@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist } from "next/font/google";
+import { Fraunces, Instrument_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -38,17 +38,18 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f7f6ef",
+  themeColor: "#f5f1e8",
 };
 
-const geistSans = Geist({
+const studioSans = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-geist-sans",
 });
 
-const studioSerif = Cormorant_Garamond({
+const studioSerif = Fraunces({
   subsets: ["latin"],
   variable: "--font-studio-serif",
+  axes: ["opsz"],
 });
 
 export default async function LocaleLayout({
@@ -64,7 +65,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body
-        className={`${geistSans.variable} ${studioSerif.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
+        className={`${studioSans.variable} ${studioSerif.variable} min-h-screen bg-background font-sans text-foreground antialiased`}
       >
         <NextIntlClientProvider>
           {children}

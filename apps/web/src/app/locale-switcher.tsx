@@ -180,7 +180,7 @@ export function LocaleSwitcher({
       {open && (
         <div
           className={cn(
-            "absolute top-[calc(100%+0.5rem)] right-0 z-20 grid min-w-54 origin-top-right gap-[0.15rem] rounded-2xl border border-border bg-background p-[0.4rem] shadow-[0_0.5rem_1.25rem_rgb(30_34_27/10%),0_1.4rem_3rem_rgb(30_34_27/14%)] animate-[studio-locale-in_0.28s_var(--studio-ease)] motion-reduce:animate-none",
+            "absolute top-[calc(100%+0.5rem)] right-0 z-20 grid min-w-54 origin-top-right gap-[0.15rem] rounded-[0.4rem] border border-border bg-background p-[0.4rem] shadow-[0_0.5rem_1.25rem_rgb(36_31_25/8%),0_1.4rem_3rem_rgb(36_31_25/12%)] animate-[studio-locale-in_0.28s_var(--studio-ease)] motion-reduce:animate-none",
             panelClassName,
           )}
           role="listbox"
@@ -199,12 +199,12 @@ export function LocaleSwitcher({
                 role="option"
                 aria-selected={isActive}
                 tabIndex={-1}
-                className="group/option flex w-full items-center gap-[0.7rem] rounded-[0.65rem] bg-transparent px-[0.55rem] py-2 text-start transition-colors duration-[0.18s] ease-(--studio-ease) hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                className="group/option flex w-full items-center gap-[0.7rem] rounded-lg bg-transparent px-[0.55rem] py-2 text-start transition-colors duration-[0.18s] ease-(--studio-ease) hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                 data-active={isActive || undefined}
                 onClick={() => select(localeOption)}
                 onMouseEnter={() => setActiveIndex(index)}
               >
-                <span className="grid aspect-square w-[2.35rem] flex-none place-items-center overflow-hidden rounded-[0.55rem] bg-background outline -outline-offset-1 outline-border [&_svg]:h-[72%] [&_svg]:w-[72%] [&_svg]:rounded-[2px]">
+                <span className="grid aspect-square w-[2.35rem] flex-none place-items-center overflow-hidden rounded-lg bg-background outline -outline-offset-1 outline-border [&_svg]:h-[72%] [&_svg]:w-[72%] [&_svg]:rounded-[2px]">
                   <Flag locale={localeOption} />
                 </span>
                 <span className="grid flex-1 leading-tight">

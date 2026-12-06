@@ -17,7 +17,14 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
     where: (mc, { eq }) => eq(mc.status, "published"),
     with: {
       lessons: {
-        columns: { durationSec: true },
+        columns: {
+          title: true,
+          description: true,
+          sortOrder: true,
+          free: true,
+          durationSec: true,
+          translations: true,
+        },
       },
     },
     orderBy: (mc, { asc }) => [asc(mc.sortOrder), asc(mc.createdAt)],
@@ -26,6 +33,7 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
   return rows.map((row) => ({
     slug: row.slug,
     title: row.title,
+    subtitle: row.subtitle,
     description: row.description,
     level: row.level,
     priceCents: row.priceCents,
@@ -33,8 +41,23 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
     featured: row.featured,
     coverUrl: row.coverUrl,
     boostyUrl: row.boostyUrl,
+    whatYouLearn: row.whatYouLearn,
     materials: row.materials,
+    materialFiles: row.materialFiles,
+    briefHowTo: row.briefHowTo,
+    briefOutro: row.briefOutro,
+    briefImageUrl: row.briefImageUrl,
     translations: row.translations,
+    lessons: [...row.lessons]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((lesson) => ({
+        title: lesson.title,
+        description: lesson.description,
+        sortOrder: lesson.sortOrder,
+        free: lesson.free,
+        durationSec: lesson.durationSec,
+        translations: lesson.translations,
+      })),
     lessonsCount: row.lessons.length,
     hasPdf: row.materialFiles.some(({ key }) =>
       key.toLowerCase().endsWith(".pdf"),

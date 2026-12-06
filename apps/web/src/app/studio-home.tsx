@@ -5,7 +5,6 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Badge,
   cn,
 } from "@thestariva/ui";
 import {
@@ -34,19 +33,53 @@ const difficultyLabelKeys = {
 } as const;
 
 const heroImageClass =
-  "relative isolate aspect-[1.43] overflow-hidden rounded-t-[0.55rem] bg-[#c8b194] max-[760px]:aspect-[1.2]";
+  "relative isolate aspect-[0.92] overflow-hidden rounded-[0.25rem] studio-image-backdrop max-[760px]:aspect-[0.86]";
 const featuredActionButtonClass =
-  "grid size-[2.75rem] cursor-pointer [--studio-press-scale:0.96] touch-manipulation place-items-center rounded-full border border-[#8e9b64] hover:bg-studio-night hover:text-studio-lime active:bg-[#343e2c] active:text-studio-cream motion-safe:transition-[scale,background-color,color,border-color] motion-safe:duration-200 motion-safe:ease-(--studio-ease) motion-safe:active:scale-[0.96] motion-safe:active:duration-75 [&_svg]:size-4";
+  "grid size-[2.45rem] cursor-pointer [--studio-press-scale:0.96] touch-manipulation place-items-center rounded-full border border-border bg-transparent hover:border-foreground active:bg-muted motion-safe:transition-[scale,background-color,color,border-color] motion-safe:duration-200 motion-safe:ease-(--studio-ease) motion-safe:active:scale-[0.96] motion-safe:active:duration-75 [&_svg]:size-4";
+
+export function StudioProductImage({
+  alt,
+  src,
+  sizes,
+  className,
+  imageClassName,
+  preload,
+}: {
+  alt: string;
+  src: string | null;
+  sizes: string;
+  className?: string;
+  imageClassName?: string;
+  preload?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "studio-image-backdrop relative isolate overflow-hidden",
+        className,
+      )}
+    >
+      <StudioImage
+        src={src ?? ""}
+        alt={alt}
+        className={cn("object-contain", imageClassName)}
+        sizes={sizes}
+        preload={preload}
+      />
+    </div>
+  );
+}
 
 export function StudioImage({ alt, src, className, ...props }: ImageProps) {
   const [failedSource, setFailedSource] = useState<ImageProps["src"]>();
   if (!src || failedSource === src) {
     return (
       <span
-        className="absolute inset-0 grid place-items-center bg-muted text-sage"
+        className="absolute inset-0 grid place-items-center text-sage/55"
         role="img"
-        aria-label={alt}
+        aria-hidden={!alt}
       >
+        {alt ? <span className="sr-only">{alt}</span> : null}
         <ImageOff aria-hidden="true" className="size-8" />
       </span>
     );
@@ -59,6 +92,7 @@ export function StudioImage({ alt, src, className, ...props }: ImageProps) {
       fill
       className={cn("object-cover", className)}
       onError={() => setFailedSource(src)}
+      unoptimized={process.env.NODE_ENV === "development"}
     />
   );
 }
@@ -95,6 +129,7 @@ export function RegionalNotice({ isRuVisitor }: { isRuVisitor: boolean }) {
 
 export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
   const t = useTranslations("Home");
+  const locale = useLocale();
   // Featured masterclasses first, then fill up to three with the rest.
   const featuredTutorials = [...items]
     .sort((a, b) => Number(b.featured) - Number(a.featured))
@@ -102,20 +137,6 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
   const [index, setIndex] = useState(0);
   const count = featuredTutorials.length;
   const tutorial = featuredTutorials[index] ?? featuredTutorials[0];
-
-  if (!tutorial) {
-    return (
-      <div className={heroImageClass}>
-        <StudioImage
-          src="/images/hero-macrame.jpg"
-          alt=""
-          className="motion-safe:animate-[studio-featured-in_550ms_var(--studio-ease)_both]"
-          sizes="(max-width: 760px) 94vw, 55vw"
-          preload
-        />
-      </div>
-    );
-  }
 
   function showProject(offset: number) {
     setIndex((current) => (current + offset + count) % count);
@@ -127,60 +148,72 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
       aria-label={t("featuredGroup")}
     >
       <div className={heroImageClass}>
-        {tutorial.coverUrl && (
-          <Image
-            key={`backdrop-${tutorial.slug}`}
-            src={tutorial.coverUrl}
-            alt=""
-            fill
-            aria-hidden="true"
-            className="scale-[1.2] object-cover blur-[1.4rem] saturate-[1.05] brightness-[0.98]"
-            sizes="(max-width: 760px) 94vw, (max-width: 1360px) 55vw, 710px"
-          />
-        )}
         <StudioImage
-          key={tutorial.slug}
-          src={tutorial.coverUrl ?? ""}
-          alt={tutorial.title}
-          className="object-contain motion-safe:animate-[studio-featured-in_550ms_var(--studio-ease)_both]"
-          sizes="(max-width: 760px) 94vw, (max-width: 1360px) 55vw, 710px"
-          preload={index === 0}
+          src="/images/hero-macrame.jpg"
+          alt=""
+          className="object-cover object-center motion-safe:animate-[studio-featured-in_550ms_var(--studio-ease)_both]"
+          sizes="(max-width: 760px) 94vw, (max-width: 1360px) 48vw, 620px"
+          preload
         />
       </div>
-      <figcaption className="flex min-h-21 items-center justify-between gap-3 rounded-b-[0.55rem] bg-studio-lime px-[clamp(0.75rem,2.5vw,1.35rem)] py-[0.85rem] max-[760px]:min-h-[4.65rem]">
-        <div className="grid gap-[0.3rem]" aria-live="polite">
-          <span className="text-[0.67rem] font-[650] uppercase tracking-[0.075em] text-[#414a2c]">
-            {t("featuredLabel", { index: index + 1, count })}
-          </span>
-          <Link
-            className="inline-flex w-fit items-baseline gap-[0.45rem] text-[clamp(0.9rem,1.65vw,1.25rem)] leading-[1.2] font-semibold tracking-[-0.035em] hover:underline hover:underline-offset-[0.2em] [&_svg]:size-[0.9em] [&_svg]:flex-none"
-            href={`/tutorials/${tutorial.slug}`}
-            transitionTypes={["studio-nav"]}
-          >
-            {tutorial.title} <ArrowUpRight aria-hidden="true" />
-          </Link>
-        </div>
-        {count > 1 && (
-          <div className="studio-featured-actions flex gap-[0.35rem]">
-            <button
-              type="button"
-              className={featuredActionButtonClass}
-              aria-label={t("previousFeatured")}
-              onClick={() => showProject(-1)}
-            >
-              <ArrowLeft aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className={featuredActionButtonClass}
-              aria-label={t("nextFeatured")}
-              onClick={() => showProject(1)}
-            >
-              <ArrowRight aria-hidden="true" />
-            </button>
+      {tutorial ? (
+        <figcaption className="relative z-1 mx-[clamp(0.75rem,4vw,2rem)] -mt-[clamp(3.5rem,8vw,5.5rem)] border border-border bg-background/95 p-[clamp(0.85rem,2vw,1.15rem)] shadow-[0_1rem_2.5rem_rgb(36_31_25/9%)] backdrop-blur-sm">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-[0.9rem] max-[520px]:grid-cols-1">
+            {tutorial.coverUrl ? (
+              <StudioProductImage
+                key={tutorial.slug}
+                src={tutorial.coverUrl}
+                alt=""
+                className="aspect-4/5 w-[4.7rem] rounded-[0.2rem] max-[520px]:hidden"
+                sizes="76px"
+              />
+            ) : null}
+            <div className="grid min-w-0 gap-[0.4rem]" aria-live="polite">
+              <span className="text-[0.72rem] font-[650] text-brass">
+                {t("featuredLabel", { index: index + 1, count })}
+              </span>
+              <Link
+                className="w-fit max-w-full font-serif text-[clamp(1.18rem,1.8vw,1.46rem)] leading-[1.12] font-[560] tracking-[-0.012em] hover:text-primary [&_svg]:ml-[0.3rem] [&_svg]:inline-block [&_svg]:size-[0.82em]"
+                href={`/tutorials/${tutorial.slug}`}
+                transitionTypes={["studio-nav"]}
+              >
+                {tutorial.title} <ArrowUpRight aria-hidden="true" />
+              </Link>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-[0.65rem]">
+                <p className="text-[0.95rem] font-[650] tracking-[-0.015em]">
+                  {tutorial.priceCents === 0
+                    ? t("priceFree")
+                    : formatPrice(
+                        tutorial.priceCents,
+                        tutorial.currency,
+                        locale,
+                      )}
+                </p>
+                {count > 1 && (
+                  <div className="studio-featured-actions flex gap-[0.35rem]">
+                    <button
+                      type="button"
+                      className={featuredActionButtonClass}
+                      aria-label={t("previousFeatured")}
+                      onClick={() => showProject(-1)}
+                    >
+                      <ArrowLeft aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className={featuredActionButtonClass}
+                      aria-label={t("nextFeatured")}
+                      onClick={() => showProject(1)}
+                    >
+                      <ArrowRight aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-        )}
-      </figcaption>
+        </figcaption>
+      ) : null}
     </figure>
   );
 }
@@ -191,12 +224,12 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
 
   return (
     <section
-      className="studio-shell py-[clamp(3.5rem,6vw,6rem)]"
+      className="studio-shell py-[clamp(4rem,7vw,7.5rem)]"
       id="tutorials"
       aria-labelledby="tutorial-title"
     >
       <div
-        className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5"
+        className="mb-[clamp(2rem,4vw,3.5rem)] flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-b border-border pb-5"
         data-studio-reveal=""
       >
         <h2 id="tutorial-title" className="studio-h2">
@@ -209,15 +242,15 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
           {t("masterclassCount", { count: items.length })}
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-[clamp(1.25rem,2.5vw,2.2rem)] min-[581px]:grid-cols-2 min-[861px]:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-[clamp(1.25rem,2.5vw,2.2rem)] gap-y-[clamp(2.75rem,5vw,4.5rem)] min-[581px]:grid-cols-2 min-[861px]:grid-cols-3">
         {items.map((tutorial) => {
           const isOnly = items.length === 1;
           return (
             <article
               className={cn(
-                "studio-card group/card relative flex flex-col [--studio-press-scale:0.986] border-b border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-5 has-focus-visible:outline-ring motion-safe:transition-[scale,box-shadow] motion-safe:duration-230 motion-safe:ease-(--studio-ease) motion-safe:hover:shadow-[0_0.8rem_1.65rem_rgb(30_34_27/9%)] motion-safe:has-[.studio-card-link:active]:scale-[0.986] motion-safe:has-[.studio-card-link:active]:duration-90",
+                "studio-card group/card relative flex flex-col [--studio-press-scale:0.986] has-focus-visible:outline-2 has-focus-visible:outline-offset-5 has-focus-visible:outline-ring motion-safe:has-[.studio-card-link:active]:scale-[0.986] motion-safe:has-[.studio-card-link:active]:duration-90",
                 isOnly &&
-                  "col-span-full grid max-w-5xl grid-cols-1 min-[581px]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
+                  "col-span-full grid max-w-5xl grid-cols-1 gap-[clamp(1.25rem,3.5vw,3rem)] min-[581px]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
               )}
               key={tutorial.slug}
               data-studio-reveal=""
@@ -230,31 +263,26 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                   default: "none",
                 }}
               >
-                <div
+                <StudioProductImage
+                  src={tutorial.coverUrl}
+                  alt={tutorial.title}
                   className={cn(
-                    "relative isolate aspect-[1/1.05] overflow-hidden rounded-xl bg-muted",
-                    isOnly &&
-                      "aspect-[1.25] rounded-[0.65rem_0_0_0.65rem] max-[580px]:aspect-[1/1.05] max-[580px]:rounded-xl",
+                    "aspect-4/5 rounded-[0.2rem]",
+                    isOnly && "aspect-[1.15] max-[580px]:aspect-4/5",
                   )}
-                >
-                  <StudioImage
-                    src={tutorial.coverUrl ?? ""}
-                    alt={tutorial.title}
-                    className="object-contain motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease) motion-safe:group-hover/card:scale-[1.045] motion-safe:group-focus-within/card:scale-[1.045]"
-                    sizes="(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
-                  />
-                  <Badge className="absolute top-[0.9rem] left-[0.9rem] min-h-[1.6rem] bg-[#53614c] px-[0.65rem] text-white">
-                    {t(difficultyLabelKeys[tutorial.level])}
-                  </Badge>
-                </div>
+                  imageClassName="motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease) motion-safe:group-hover/card:scale-[1.035] motion-safe:group-focus-within/card:scale-[1.035]"
+                  sizes="(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
+                />
               </ViewTransition>
               <div
                 className={cn(
-                  "flex flex-1 flex-col items-start gap-[0.65rem] px-0 pt-5 pb-6",
-                  isOnly && "p-[clamp(1.25rem,3.5vw,3rem)]",
+                  "flex flex-1 flex-col items-start gap-[0.65rem] border-b border-border px-0 pt-5 pb-6",
+                  isOnly && "justify-center border-b-0 pt-0 pb-0",
                 )}
               >
                 <p className="flex flex-wrap items-center gap-[0.38rem] text-[0.75rem] font-medium text-muted-foreground [&_svg]:size-[0.9rem]">
+                  {t(difficultyLabelKeys[tutorial.level])}
+                  <span aria-hidden="true">·</span>
                   <Clock3 aria-hidden="true" />{" "}
                   {formatDuration(tutorial.durationSec)}{" "}
                   <span aria-hidden="true">·</span>{" "}
@@ -265,19 +293,19 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                 <h3
                   className={cn(
                     "studio-h3",
-                    isOnly && "text-[clamp(1.4rem,3vw,2.45rem)]",
+                    isOnly && "text-[clamp(1.7rem,3vw,2.6rem)]",
                   )}
                 >
                   {tutorial.title}
                 </h3>
-                <p className="text-[0.86rem] leading-[1.55] text-muted-foreground">
+                <p className="text-[0.9rem] leading-[1.62] text-muted-foreground">
                   {tutorial.description}
                 </p>
-                <p className="mb-[0.45rem] text-[0.72rem] leading-[1.55] text-muted-foreground">
+                <p className="mb-[0.45rem] text-[0.76rem] leading-[1.55] text-muted-foreground">
                   {tutorial.material}
                 </p>
-                <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-[0.65rem] border-t border-border pt-[0.8rem]">
-                  <p className="text-[1.35rem] leading-none font-semibold tracking-[-0.035em]">
+                <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-[0.65rem] border-t border-border pt-[0.9rem]">
+                  <p className="font-serif text-[1.5rem] leading-none font-[560] tracking-tight">
                     {tutorial.priceCents === 0
                       ? t("priceFree")
                       : formatPrice(
@@ -295,7 +323,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                     })}
                   >
                     {t("viewClass")}{" "}
-                    <span className="grid size-[2.3rem] place-items-center rounded-full bg-muted transition-colors duration-200 group-hover/card:bg-studio-lime group-focus-within/card:bg-studio-lime group-has-[.studio-card-link:active]/card:bg-studio-lime">
+                    <span className="grid size-9 place-items-center rounded-full border border-border transition-colors duration-200 group-hover/card:border-primary group-hover/card:bg-primary group-hover/card:text-primary-foreground group-focus-within/card:border-primary group-focus-within/card:bg-primary group-focus-within/card:text-primary-foreground">
                       <ArrowUpRight
                         aria-hidden="true"
                         className="motion-safe:transition-transform motion-safe:duration-230 motion-safe:ease-(--studio-ease) motion-safe:group-hover/card:translate-x-[0.15rem]"

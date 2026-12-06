@@ -102,7 +102,17 @@
     "buyOnBoosty": "Acheter sur Boosty",
     "alreadyHaveCode": "Vous avez déjà un code d’accès ?",
     "breadcrumbHome": "Accueil",
-    "breadcrumbMasterclasses": "Les masterclass"
+    "breadcrumbMasterclasses": "Les masterclass",
+    "whatYouLearnTitle": "Ce que vous allez apprendre",
+    "materialsTitle": "Matériel et outils",
+    "lessonsTitle": "Structure du cours",
+    "freePreview": "Aperçu gratuit",
+    "pdfIncluded": "Le patron PDF imprimable est inclus.",
+    "studioNotesTitle": "Notes du studio",
+    "readyTitle": "Envie de commencer ?",
+    "readyBody": "Le paiement est traité en toute sécurité sur Boosty. Votre achat comprend un accès à vie à l’intégralité du contenu de la masterclass.",
+    "readyBodyEmail": "Écrivez-moi et je vous aiderai à accéder à cette masterclass. Une fois activé, votre accès à l’intégralité du contenu n’expire pas.",
+    "lifetimeAccess": "Accès à vie"
   },
   "Auth": {
     "signInTitle": "Ravie de vous revoir",
