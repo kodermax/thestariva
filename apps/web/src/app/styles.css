@@ -14,6 +14,9 @@
   --color-sage: var(--sage);
   --color-pine: #465343;
   --color-pine-deep: #292e27;
+  --color-studio-night: var(--studio-night);
+  --color-studio-cream: var(--studio-cream);
+  --color-studio-lime: var(--studio-lime);
   --font-serif: var(--font-studio-serif), Georgia, serif;
 }
 
