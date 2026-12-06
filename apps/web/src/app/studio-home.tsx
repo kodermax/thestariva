@@ -98,7 +98,18 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
   const count = featuredTutorials.length;
   const tutorial = featuredTutorials[index] ?? featuredTutorials[0];
 
-  if (!tutorial) return null;
+  if (!tutorial) {
+    return (
+      <div className="studio-hero-image">
+        <StudioImage
+          src="/images/hero-macrame.jpg"
+          alt=""
+          sizes="(max-width: 760px) 94vw, 55vw"
+          preload
+        />
+      </div>
+    );
+  }
 
   function showProject(offset: number) {
     setIndex((current) => (current + offset + count) % count);
@@ -140,22 +151,24 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
             {tutorial.title} <ArrowUpRight aria-hidden="true" />
           </Link>
         </div>
-        <div className="studio-featured-actions">
-          <button
-            type="button"
-            aria-label={t("previousFeatured")}
-            onClick={() => showProject(-1)}
-          >
-            <ArrowLeft aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label={t("nextFeatured")}
-            onClick={() => showProject(1)}
-          >
-            <ArrowRight aria-hidden="true" />
-          </button>
-        </div>
+        {count > 1 && (
+          <div className="studio-featured-actions">
+            <button
+              type="button"
+              aria-label={t("previousFeatured")}
+              onClick={() => showProject(-1)}
+            >
+              <ArrowLeft aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label={t("nextFeatured")}
+              onClick={() => showProject(1)}
+            >
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </figcaption>
     </figure>
   );
@@ -175,10 +188,10 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
         <h2 id="tutorial-title" className="studio-h2">
           {t("catalogTitle")}
         </h2>
+        <p className="studio-catalog-count" role="status">
+          {t("masterclassCount", { count: items.length })}
+        </p>
       </div>
-      <p className="studio-catalog-count" role="status">
-        {t("masterclassCount", { count: items.length })}
-      </p>
       <div className="studio-card-grid">
         {items.map((tutorial) => (
           <article
