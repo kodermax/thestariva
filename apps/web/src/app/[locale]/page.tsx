@@ -128,21 +128,23 @@ export default async function Page({ params }: HomePageProps) {
         <main id="main">
           <section className="studio-hero" aria-labelledby="hero-title">
             <div className="studio-shell grid items-center gap-[clamp(1.75rem,4vw,4.5rem)] py-[clamp(1.5rem,3vw,3.25rem)] max-[760px]:gap-[1.55rem] max-[760px]:pt-8 max-[760px]:pb-5 min-[761px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-              <div className="studio-hero-copy">
-                <p className="studio-kicker">{t("kicker")}</p>
+              <div>
+                <p className="studio-kicker motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards]">
+                  {t("kicker")}
+                </p>
                 <h1
                   id="hero-title"
-                  className="studio-h1 mt-[1.2rem] mb-[1.8rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(4rem,15vw,6.7rem)]"
+                  className="studio-h1 mt-[1.2rem] mb-[1.8rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(4rem,15vw,6.7rem)] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:80ms]"
                 >
                   {t("heroTitleStart")}{" "}
                   <span className="block text-primary">
                     {t("heroTitleAccent")}
                   </span>
                 </h1>
-                <p className="studio-intro max-w-96 leading-[1.6] max-[760px]:text-base">
+                <p className="studio-intro max-w-96 leading-[1.6] max-[760px]:text-base motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:160ms]">
                   {t("intro")}
                 </p>
-                <div className="mt-[1.6rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-[1.15rem] max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem]">
+                <div className="mt-[1.6rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-[1.15rem] max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:240ms]">
                   <a
                     className="studio-button studio-primary max-[760px]:min-h-12 max-[760px]:px-[0.9rem]"
                     href="#tutorials"
@@ -196,15 +198,24 @@ export default async function Page({ params }: HomePageProps) {
               </div>
               <ol>
                 {steps.map(({ icon: Icon, title, description }, index) => (
-                  <li key={title} className="studio-step" data-studio-reveal="">
-                    <span className="studio-step-number" aria-hidden="true">
+                  <li
+                    key={title}
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-[0.55rem] border-t border-[#b5bdab] py-5 min-[761px]:gap-[0.7rem]"
+                    data-studio-reveal=""
+                  >
+                    <span
+                      className="pt-[0.3rem] text-[0.82rem] font-[650] text-primary"
+                      aria-hidden="true"
+                    >
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
                       <h3 className="studio-h3">{title}</h3>
-                      <p className="studio-step-description">{description}</p>
+                      <p className="mt-[0.45rem] text-[0.9rem] leading-[1.6] text-muted-foreground">
+                        {description}
+                      </p>
                     </div>
-                    <div className="studio-step-icon">
+                    <div className="grid size-10 place-items-center rounded-full bg-studio-cream text-primary min-[761px]:size-[2.8rem] [&_svg]:size-[1.12rem]">
                       <Icon aria-hidden="true" />
                     </div>
                   </li>
@@ -213,7 +224,7 @@ export default async function Page({ params }: HomePageProps) {
             </div>
           </section>
           <section
-            className="studio-shell studio-about"
+            className="studio-shell my-[clamp(3rem,7vw,7rem)] grid grid-cols-1 items-stretch overflow-hidden rounded-[0.55rem] bg-studio-night text-studio-cream [--muted-foreground:#d8ddcf] [--primary:var(--studio-lime)] [--ring:var(--studio-lime)] min-[761px]:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]"
             id="about"
             aria-labelledby="about-title"
           >
@@ -227,7 +238,10 @@ export default async function Page({ params }: HomePageProps) {
                 sizes="(max-width: 760px) 100vw, (max-width: 1270px) 50vw, 620px"
               />
             </div>
-            <div className="studio-about-copy" data-studio-reveal="">
+            <div
+              className="self-center p-[clamp(1.25rem,5vw,2.2rem)] min-[761px]:p-[clamp(1.5rem,4vw,4rem)]"
+              data-studio-reveal=""
+            >
               <p className="studio-kicker">{t("aboutKicker")}</p>
               <h2 id="about-title" className="studio-h2 mt-3 mb-4">
                 {t("aboutTitle")}
