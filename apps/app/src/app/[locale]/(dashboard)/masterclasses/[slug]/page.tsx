@@ -1,3 +1,4 @@
+import { isDefinedError } from "@orpc/client";
 import { paths } from "@thestariva/config";
 import { Badge, Button, Progress, Skeleton } from "@thestariva/ui";
 import {
@@ -18,7 +19,11 @@ import { Suspense } from "react";
 import { SiteHeader } from "~/components/layout";
 import { ActivationCodeForm } from "~/components/student/activation-code-form";
 import { EnrollFreeButton } from "~/components/student/enroll-free-button";
-import { formatLessonsCount, formatPrice } from "~/components/student/format";
+import {
+  formatDate,
+  formatLessonsCount,
+  formatPrice,
+} from "~/components/student/format";
 import { LessonList } from "~/components/student/lesson-list";
 import { Link } from "~/i18n/navigation";
 import { buildMetadata } from "~/lib/seo";
@@ -76,9 +81,13 @@ async function DetailContent({
 }) {
   const { slug } = await params;
   const t = await getTranslations("Student.detail");
-  const masterclass = await api.masterclass.bySlug({ slug }).catch(() => null);
+  const masterclass = await api.masterclass.bySlug({ slug }).catch((error) => {
+    if (isDefinedError(error) && error.code === "NOT_FOUND") return null;
+    throw error;
+  });
   if (!masterclass) notFound();
 
+  const releaseDate = formatDate(masterclass.releaseAt);
   const firstWatchable = masterclass.lessons.find((lesson) => lesson.canWatch);
   const startLessonId =
     masterclass.progress.nextLessonId &&
@@ -170,7 +179,13 @@ async function DetailContent({
                 </Button>
               ) : null}
               {masterclass.priceCents === 0 && !masterclass.access.enrolled ? (
-                <EnrollFreeButton masterclassId={masterclass.id} />
+                masterclass.isReleased ? (
+                  <EnrollFreeButton masterclassId={masterclass.id} />
+                ) : releaseDate ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("releaseAt", { date: releaseDate })}
+                  </p>
+                ) : null
               ) : null}
             </div>
           </div>
@@ -303,22 +318,25 @@ async function DetailContent({
                   </div>
                 </div>
               ) : null}
-              {masterclass.supportChatUrl ? (
-                <Button
-                  render={
-                    <a
-                      href={masterclass.supportChatUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    />
-                  }
-                  variant="outline"
-                  className="mt-5 w-full border-studio-line"
-                >
-                  <MessageCircle data-icon="inline-start" />
-                  {t("supportChat")}
-                </Button>
-              ) : null}
+            </section>
+          ) : null}
+
+          {masterclass.supportChatUrl ? (
+            <section className="rounded-[1.75rem] border border-studio-line bg-studio-cotton p-6">
+              <Button
+                render={
+                  <a
+                    href={masterclass.supportChatUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  />
+                }
+                variant="outline"
+                className="w-full border-studio-line"
+              >
+                <MessageCircle data-icon="inline-start" />
+                {t("supportChat")}
+              </Button>
             </section>
           ) : null}
         </aside>

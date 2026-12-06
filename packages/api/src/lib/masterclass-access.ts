@@ -71,3 +71,44 @@ export async function getLessonAccess(
     hasFullAccess,
   };
 }
+
+interface NextLessonCandidate {
+  id: string;
+  videoStatus: string;
+  hlsKey: string | null;
+  legacyVideoKey: string | null;
+}
+
+interface NextLessonProgress {
+  completedAt: Date | null;
+  lastWatchedAt: Date | null;
+}
+
+/**
+ * Picks where "continue" should lead: the unfinished watchable lesson the
+ * student watched most recently, wherever it sits in the curriculum; without
+ * any saved viewing, the first unfinished watchable lesson in order. Shared
+ * by `catalog` and `bySlug` so `nextLessonId` and `resumePositionSec` always
+ * describe the same lesson.
+ */
+export function pickNextLesson<T extends NextLessonCandidate>(
+  lessons: T[],
+  progressByLesson: ReadonlyMap<string, NextLessonProgress>,
+  isReleased: boolean,
+): T | null {
+  if (!isReleased) return null;
+  const candidates = lessons.filter(
+    (lesson) =>
+      !progressByLesson.get(lesson.id)?.completedAt &&
+      ((lesson.videoStatus === "ready" && Boolean(lesson.hlsKey)) ||
+        Boolean(lesson.legacyVideoKey)),
+  );
+  let latest: { lesson: T; watchedAt: Date } | null = null;
+  for (const lesson of candidates) {
+    const watchedAt = progressByLesson.get(lesson.id)?.lastWatchedAt;
+    if (watchedAt && (!latest || watchedAt > latest.watchedAt)) {
+      latest = { lesson, watchedAt };
+    }
+  }
+  return latest?.lesson ?? candidates[0] ?? null;
+}

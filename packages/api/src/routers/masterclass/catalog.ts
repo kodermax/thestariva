@@ -8,7 +8,10 @@ import {
   MasterclassEnrollment,
 } from "@thestariva/db";
 
-import { isMasterclassReleased } from "../../lib/masterclass-access";
+import {
+  isMasterclassReleased,
+  pickNextLesson,
+} from "../../lib/masterclass-access";
 import { protectedProcedure } from "../../orpc";
 
 function compareNullableDates(a: Date | null, b: Date | null) {
@@ -82,14 +85,11 @@ export const catalog = protectedProcedure.handler(async ({ context }) => {
       const completedLessons = masterclassLessons.filter(
         (lesson) => progressByLesson.get(lesson.id)?.completedAt,
       ).length;
-      const nextLesson =
-        masterclassLessons.find(
-          (lesson) =>
-            !progressByLesson.get(lesson.id)?.completedAt &&
-            isMasterclassReleased(masterclass) &&
-            ((lesson.videoStatus === "ready" && Boolean(lesson.hlsKey)) ||
-              Boolean(lesson.legacyVideoKey)),
-        ) ?? null;
+      const nextLesson = pickNextLesson(
+        masterclassLessons,
+        progressByLesson,
+        isMasterclassReleased(masterclass),
+      );
       const nextLessonProgress = nextLesson
         ? progressByLesson.get(nextLesson.id)
         : null;

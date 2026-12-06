@@ -1,7 +1,7 @@
 "use client";
 
 import { isDefinedError } from "@orpc/client";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { paths } from "@thestariva/config";
 import { Button, Input, toast } from "@thestariva/ui";
 import { KeyRound } from "lucide-react";
@@ -13,12 +13,16 @@ import { orpc } from "~/orpc/react";
 export function ActivationCodeForm({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("Student.activation");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [code, setCode] = useState("");
 
   const redeem = useMutation({
     ...orpc.masterclass.redeemCode.mutationOptions(),
     onSuccess: (result) => {
       toast.success(t("success", { title: result.masterclass.title }));
+      void queryClient.invalidateQueries({
+        queryKey: orpc.masterclass.key(),
+      });
       router.push(paths.masterclasses.detail(result.masterclass.slug));
       router.refresh();
     },

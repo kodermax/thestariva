@@ -42,7 +42,13 @@ export const redeemCode = protectedProcedure
         .limit(1);
 
       if (!code) throw errors.NOT_FOUND();
-      if (code.redeemedByUserId && code.redeemedByUserId !== userId) {
+      // A redeemed code may only be re-entered by its owner. `redeemedByUserId`
+      // alone is not enough: it becomes null if the owner account is deleted,
+      // and the code must stay burned rather than silently transfer.
+      if (
+        code.redeemedAt &&
+        (!code.redeemedByUserId || code.redeemedByUserId !== userId)
+      ) {
         throw errors.CONFLICT();
       }
 

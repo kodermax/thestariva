@@ -15,12 +15,18 @@ export function LessonPlayer({
 }) {
   const t = useTranslations("Student.watch");
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const playback = useQuery(
-    orpc.masterclass.playback.queryOptions({ input: { lessonId } }),
-  );
+  const playback = useQuery({
+    ...orpc.masterclass.playback.queryOptions({ input: { lessonId } }),
+    // A focus-triggered refetch would mint a fresh token and reload the
+    // player, resetting the current playback position.
+    refetchOnWindowFocus: false,
+  });
   const progress = useMutation({
     ...orpc.masterclass.updateProgress.mutationOptions(),
-    onError: () => toast.error(t("videoUnavailable")),
+    // Serialize saves: reports fire on pause/ended/interval and must not
+    // overtake each other, or an older position could win the race.
+    scope: { id: "lesson-progress" },
+    onError: () => toast.error(t("progressSaveFailed")),
   });
   const mutateProgressRef = useRef(progress.mutate);
   const playbackData = playback.data;

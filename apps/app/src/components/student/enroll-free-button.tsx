@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button, toast } from "@thestariva/ui";
 import { useTranslations } from "next-intl";
 import { useRouter } from "~/i18n/navigation";
@@ -15,10 +15,14 @@ export function EnrollFreeButton({
 }) {
   const t = useTranslations("Student.enroll");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const enroll = useMutation({
     ...orpc.masterclass.enrollFree.mutationOptions(),
     onSuccess: () => {
       toast.success(t("added"));
+      void queryClient.invalidateQueries({
+        queryKey: orpc.masterclass.key(),
+      });
       router.refresh();
     },
     onError: (error) => toast.error(error.message || t("failed")),

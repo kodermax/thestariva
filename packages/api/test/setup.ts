@@ -6,6 +6,7 @@
  * Nothing connects to POSTGRES_URL: tests run procedures against PGlite.
  */
 process.env.POSTGRES_URL = "postgres://test:test@localhost:5432/test";
+process.env.AUTH_SECRET = "test-media-token-secret";
 process.env.ADMIN_EMAILS = "admin@test.local";
 process.env.TRUSTED_PROXY_CLIENT_IP_HEADER = "cf-connecting-ip";
 process.env.LOG_LEVEL = "warn";

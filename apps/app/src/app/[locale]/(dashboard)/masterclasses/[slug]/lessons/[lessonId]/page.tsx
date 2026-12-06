@@ -1,3 +1,4 @@
+import { isDefinedError } from "@orpc/client";
 import { paths } from "@thestariva/config";
 import { Badge, Button, Skeleton } from "@thestariva/ui";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -64,7 +65,10 @@ async function WatchContent({
   const { slug, lessonId } = await params;
   const t = await getTranslations("Student.watch");
   const detailT = await getTranslations("Student.detail");
-  const masterclass = await api.masterclass.bySlug({ slug }).catch(() => null);
+  const masterclass = await api.masterclass.bySlug({ slug }).catch((error) => {
+    if (isDefinedError(error) && error.code === "NOT_FOUND") return null;
+    throw error;
+  });
   if (!masterclass) notFound();
 
   const lessonIndex = masterclass.lessons.findIndex(

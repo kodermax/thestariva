@@ -1,4 +1,10 @@
-import { and, eq, LessonProgress, MasterclassEnrollment } from "@thestariva/db";
+import {
+  and,
+  eq,
+  LessonProgress,
+  MasterclassEnrollment,
+  sql,
+} from "@thestariva/db";
 import { z } from "zod";
 
 import { getLessonAccess } from "../../lib/masterclass-access";
@@ -76,6 +82,9 @@ export const updateProgress = protectedProcedure
         (durationSec ? input.positionSec / durationSec >= 0.9 : false);
       const now = new Date();
 
+      // Lock the existing row so a concurrent save waits and then reads the
+      // completedAt we are about to commit — otherwise a rewound report could
+      // overwrite a completion that was already fixed.
       const [existing] = await tx
         .select()
         .from(LessonProgress)
@@ -85,7 +94,8 @@ export const updateProgress = protectedProcedure
             eq(LessonProgress.lessonId, input.lessonId),
           ),
         )
-        .limit(1);
+        .limit(1)
+        .for("update");
 
       const positionSec = input.positionSec;
       const completedAt = existing?.completedAt ?? (completed ? now : null);
@@ -96,13 +106,26 @@ export const updateProgress = protectedProcedure
           .set({ positionSec, completedAt, lastWatchedAt: now })
           .where(eq(LessonProgress.id, existing.id));
       } else {
-        await tx.insert(LessonProgress).values({
-          userId,
-          lessonId: input.lessonId,
-          positionSec,
-          completedAt,
-          lastWatchedAt: now,
-        });
+        // Two first-time saves can race past the select above; the upsert
+        // keeps the loser from dying on the unique index, and completion
+        // stays sticky through the coalesce.
+        await tx
+          .insert(LessonProgress)
+          .values({
+            userId,
+            lessonId: input.lessonId,
+            positionSec,
+            completedAt,
+            lastWatchedAt: now,
+          })
+          .onConflictDoUpdate({
+            target: [LessonProgress.userId, LessonProgress.lessonId],
+            set: {
+              positionSec,
+              completedAt: sql`coalesce(${LessonProgress.completedAt}, ${completedAt})`,
+              lastWatchedAt: now,
+            },
+          });
       }
 
       if (enrollment) {

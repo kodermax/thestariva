@@ -70,7 +70,7 @@ export function MasterclassCard({
       >
         <Link
           href={detailHref}
-          className="relative block min-h-52 overflow-hidden bg-studio-thread-soft md:min-h-full"
+          className="relative block min-h-52 overflow-hidden bg-studio-thread-soft"
           aria-label={masterclass.title}
         >
           <CoverImage masterclass={masterclass} />

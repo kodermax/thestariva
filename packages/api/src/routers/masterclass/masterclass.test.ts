@@ -150,6 +150,76 @@ describe("masterclass.bySlug", () => {
       ),
     ).rejects.toMatchObject({ code: "CONFLICT" });
   });
+
+  it("keeps a code burned when the owner account was deleted", async () => {
+    const session = await createSession(api.db);
+    const { masterclass } = await createMasterclass({
+      slug: "deleted-owner",
+      priceCents: 1200,
+    });
+    await api.db.insert(ActivationCode).values({
+      code: "GONE-OWNER",
+      masterclassId: masterclass.id,
+      email: "deleted@test.local",
+      redeemedAt: new Date(),
+      redeemedByUserId: null,
+    });
+
+    await expect(
+      call(
+        router.redeemCode,
+        { code: "GONE-OWNER" },
+        { context: api.context(session) },
+      ),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("resumes the most recently watched unfinished lesson", async () => {
+    const session = await createSession(api.db);
+    const { masterclass, lesson } = await createMasterclass({
+      slug: "resume-order",
+      priceCents: 0,
+    });
+    const [secondLesson] = await api.db
+      .insert(Lesson)
+      .values({
+        masterclassId: masterclass.id,
+        title: "Second lesson",
+        sortOrder: 1,
+        durationSec: 600,
+        legacyVideoKey: "workshops/resume-order/lesson-2.mp4",
+      })
+      .returning();
+    if (!secondLesson) throw new Error("lesson insert failed");
+
+    const context = api.context(session);
+    await call(
+      router.updateProgress,
+      { lessonId: secondLesson.id, positionSec: 42 },
+      { context },
+    );
+
+    const detail = await call(
+      router.bySlug,
+      { slug: "resume-order" },
+      { context },
+    );
+    expect(detail.progress.nextLessonId).toBe(secondLesson.id);
+
+    const catalog = await call(router.catalog, undefined, { context });
+    const row = catalog.find((entry) => entry.id === masterclass.id);
+    expect(row?.progress.nextLessonId).toBe(secondLesson.id);
+    expect(row?.progress.resumePositionSec).toBe(42);
+
+    // Without any saved viewing the first unfinished lesson wins.
+    const fresh = await createSession(api.db);
+    const freshDetail = await call(
+      router.bySlug,
+      { slug: "resume-order" },
+      { context: api.context(fresh) },
+    );
+    expect(freshDetail.progress.nextLessonId).toBe(lesson.id);
+  });
 });
 
 describe("masterclass playback and progress", () => {

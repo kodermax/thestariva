@@ -90,6 +90,7 @@ export function LessonList({
             {lesson.canWatch ? (
               <Link
                 href={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex gap-3 rounded-2xl p-3 transition-colors",
                   active

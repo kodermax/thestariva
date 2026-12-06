@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { pgEnum, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 
 import { user } from "../auth/user";
 import { ActivationCode } from "./boosty";
@@ -83,3 +84,19 @@ export const LessonProgress = pgTable(
     uniqueIndex("lesson_progress_user_lesson_unique").on(t.userId, t.lessonId),
   ],
 );
+
+export const CreateMasterclassEnrollmentSchema = createInsertSchema(
+  MasterclassEnrollment,
+).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const CreateLessonProgressSchema = createInsertSchema(
+  LessonProgress,
+).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});

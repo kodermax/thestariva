@@ -7,7 +7,10 @@ import {
 } from "@thestariva/db";
 import { z } from "zod";
 
-import { isMasterclassReleased } from "../../lib/masterclass-access";
+import {
+  isMasterclassReleased,
+  pickNextLesson,
+} from "../../lib/masterclass-access";
 import { protectedProcedure } from "../../orpc";
 
 function materialUrl(key: string) {
@@ -79,14 +82,11 @@ export const bySlug = protectedProcedure
       (lesson) => progressByLesson.get(lesson.id)?.completedAt,
     ).length;
     const totalLessons = masterclass.lessons.length;
-    const nextLesson =
-      masterclass.lessons.find(
-        (lesson) =>
-          !progressByLesson.get(lesson.id)?.completedAt &&
-          isReleased &&
-          ((lesson.videoStatus === "ready" && Boolean(lesson.hlsKey)) ||
-            Boolean(lesson.legacyVideoKey)),
-      ) ?? null;
+    const nextLesson = pickNextLesson(
+      masterclass.lessons,
+      progressByLesson,
+      isReleased,
+    );
 
     return {
       id: masterclass.id,
