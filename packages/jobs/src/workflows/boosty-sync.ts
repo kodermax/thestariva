@@ -7,6 +7,7 @@ import {
   BoostySale,
   db,
   eq,
+  isNull,
   Masterclass,
 } from "@thestariva/db";
 import { sendTemplateEmail } from "@thestariva/emails";
@@ -21,7 +22,8 @@ import { z } from "zod";
  * weeks and must be rotated manually. Triggered by the Resend inbound
  * webhook (a purchase notification email lands on the blog mailbox); safe to
  * run at any time — already-processed sales are skipped, and a sale whose
- * activation email never went out is completed on the next run.
+ * activation email never went out is completed on the next run, even after
+ * it has scrolled out of the API window.
  */
 
 const boostySaleSchema = z.object({
@@ -42,19 +44,27 @@ const boostySalesResponseSchema = z.object({
   data: z.object({
     postsSales: z.array(boostySaleSchema),
   }),
+  extra: z
+    .object({
+      total: z.number(),
+    })
+    .optional(),
 });
 
 type BoostyPostSale = z.infer<typeof boostySaleSchema>;
 
-/** Fetches the newest post sales of the blog, most recent first. */
-async function fetchBoostyPostSales(
+const PAGE_SIZE = 50;
+/** Safety cap on pagination — 1000 sales in one sync is far beyond a backlog. */
+const MAX_PAGES = 20;
+
+async function fetchBoostySalesPage(
   token: string,
   blog: string,
-  limit = 50,
-): Promise<BoostyPostSale[]> {
+  offset: number,
+): Promise<{ sales: BoostyPostSale[]; total: number | null }> {
   const url = new URL(`https://api.boosty.to/v1/blog/${blog}/sales/post/`);
-  url.searchParams.set("limit", String(limit));
-  url.searchParams.set("offset", "0");
+  url.searchParams.set("limit", String(PAGE_SIZE));
+  url.searchParams.set("offset", String(offset));
   url.searchParams.set("sort_by", "time");
   url.searchParams.set("order", "gt");
 
@@ -81,7 +91,29 @@ async function fetchBoostyPostSales(
       `Unexpected Boosty sales response: ${parsed.error.message}`,
     );
   }
-  return parsed.data.data.postsSales;
+  return {
+    sales: parsed.data.data.postsSales,
+    total: parsed.data.extra?.total ?? null,
+  };
+}
+
+/** Fetches post sales of the blog across all pages, most recent first. */
+async function fetchBoostyPostSales(
+  token: string,
+  blog: string,
+): Promise<BoostyPostSale[]> {
+  const all: BoostyPostSale[] = [];
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const { sales, total } = await fetchBoostySalesPage(
+      token,
+      blog,
+      all.length,
+    );
+    all.push(...sales);
+    if (sales.length < PAGE_SIZE) break;
+    if (total !== null && all.length >= total) break;
+  }
+  return all;
 }
 
 /**
@@ -116,23 +148,89 @@ export interface SyncBoostySalesResult {
 }
 
 async function sendAccessEmail(input: {
+  saleId: string;
   email: string;
   customerName: string;
   masterclassTitle: string;
   code: string;
   websiteUrl: string;
 }) {
-  await sendTemplateEmail({
-    template: "masterclass-access",
-    to: [input.email],
-    props: {
-      customerName: input.customerName || "maker",
-      masterclassTitle: input.masterclassTitle,
-      code: input.code,
-      redeemUrl: `${input.websiteUrl}/dashboard`,
-      locale: "en",
+  const { delivered } = await sendTemplateEmail(
+    {
+      template: "masterclass-access",
+      to: [input.email],
+      props: {
+        customerName: input.customerName || "maker",
+        masterclassTitle: input.masterclassTitle,
+        code: input.code,
+        redeemUrl: `${input.websiteUrl}/dashboard`,
+        locale: "en",
+      },
     },
-  });
+    // Resend dedupes retries of the same key for 24 h — a retried sync must
+    // never spam the buyer with a copy of the same code.
+    { idempotencyKey: `boosty-activation/${input.saleId}` },
+  );
+  if (!delivered) {
+    throw new Error("Email provider is not configured — nothing was sent");
+  }
+}
+
+/**
+ * Creates the activation code for a sale — or reuses the one already stored.
+ * The unique index on `boosty_sale_id` serializes concurrent syncs: the
+ * loser's insert is a no-op and it picks up the winner's code instead of
+ * issuing a second one.
+ */
+async function getOrCreateActivationCode(input: {
+  saleId: string;
+  masterclassId: string;
+  email: string;
+}): Promise<{ id: string; code: string; sentAt: Date | null } | null> {
+  const existing = await db
+    .select({
+      id: ActivationCode.id,
+      code: ActivationCode.code,
+      sentAt: ActivationCode.sentAt,
+    })
+    .from(ActivationCode)
+    .where(eq(ActivationCode.boostySaleId, input.saleId))
+    .limit(1);
+  if (existing[0]) return existing[0];
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const candidate = generateActivationCode();
+    const inserted = await db
+      .insert(ActivationCode)
+      .values({
+        code: candidate,
+        masterclassId: input.masterclassId,
+        email: input.email,
+        boostySaleId: input.saleId,
+      })
+      // No target: covers both the `code` and the `boosty_sale_id` unique
+      // constraints. A miss either means a random code collision (retry) or
+      // a concurrent sync won the sale (pick up its code).
+      .onConflictDoNothing()
+      .returning({
+        id: ActivationCode.id,
+        code: ActivationCode.code,
+        sentAt: ActivationCode.sentAt,
+      });
+    if (inserted[0]) return inserted[0];
+
+    const concurrent = await db
+      .select({
+        id: ActivationCode.id,
+        code: ActivationCode.code,
+        sentAt: ActivationCode.sentAt,
+      })
+      .from(ActivationCode)
+      .where(eq(ActivationCode.boostySaleId, input.saleId))
+      .limit(1);
+    if (concurrent[0]) return concurrent[0];
+  }
+  return null;
 }
 
 export async function syncBoostySales(): Promise<SyncBoostySalesResult> {
@@ -236,61 +334,67 @@ export async function syncBoostySales(): Promise<SyncBoostySalesResult> {
       continue;
     }
 
-    // Self-healing: if an earlier run died between recording the sale and
-    // sending the email, the pending code (or its absence) is picked up here.
-    const existingCodes = await db
-      .select({
-        id: ActivationCode.id,
-        code: ActivationCode.code,
-        sentAt: ActivationCode.sentAt,
-      })
-      .from(ActivationCode)
-      .where(eq(ActivationCode.boostySaleId, saleId))
-      .limit(1);
-    const pendingCode = existingCodes[0];
-
-    if (pendingCode?.sentAt) {
-      result.alreadyProcessed += 1;
-      continue;
-    }
-
-    let code = pendingCode?.code ?? null;
-    if (!code) {
-      for (let attempt = 0; attempt < 3 && !code; attempt += 1) {
-        const candidate = generateActivationCode();
-        const insertedCode = await db
-          .insert(ActivationCode)
-          .values({
-            code: candidate,
-            masterclassId: masterclass.id,
-            email: buyerEmail,
-            boostySaleId: saleId,
-          })
-          .onConflictDoNothing({ target: ActivationCode.code })
-          .returning({ code: ActivationCode.code });
-        code = insertedCode[0]?.code ?? null;
-      }
-    }
-
-    if (!code) {
+    const activation = await getOrCreateActivationCode({
+      saleId,
+      masterclassId: masterclass.id,
+      email: buyerEmail,
+    });
+    if (!activation) {
       logger.error("boosty.code_generation_failed", undefined, {
         boostySaleId: saleId,
         buyerEmail,
       });
       continue;
     }
+    if (activation.sentAt) {
+      result.alreadyProcessed += 1;
+      continue;
+    }
 
     await sendAccessEmail({
+      saleId,
       email: buyerEmail,
       customerName: sale.user.name,
       masterclassTitle: masterclass.title,
-      code,
+      code: activation.code,
       websiteUrl,
     });
     await db
       .update(ActivationCode)
       .set({ sentAt: new Date() })
-      .where(eq(ActivationCode.code, code));
+      .where(eq(ActivationCode.id, activation.id));
+    result.codesIssued += 1;
+  }
+
+  // Self-healing beyond the API window: codes whose email never went out are
+  // retried even after their sale scrolled off the first pages of Boosty.
+  const unsent = await db
+    .select({
+      id: ActivationCode.id,
+      code: ActivationCode.code,
+      email: ActivationCode.email,
+      boostySaleId: ActivationCode.boostySaleId,
+      masterclassTitle: Masterclass.title,
+      buyerName: BoostySale.buyerName,
+    })
+    .from(ActivationCode)
+    .innerJoin(Masterclass, eq(ActivationCode.masterclassId, Masterclass.id))
+    .leftJoin(BoostySale, eq(ActivationCode.boostySaleId, BoostySale.id))
+    .where(isNull(ActivationCode.sentAt));
+
+  for (const pending of unsent) {
+    await sendAccessEmail({
+      saleId: pending.boostySaleId ?? pending.id,
+      email: pending.email,
+      customerName: pending.buyerName ?? "",
+      masterclassTitle: pending.masterclassTitle,
+      code: pending.code,
+      websiteUrl,
+    });
+    await db
+      .update(ActivationCode)
+      .set({ sentAt: new Date() })
+      .where(eq(ActivationCode.id, pending.id));
     result.codesIssued += 1;
   }
 

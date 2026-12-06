@@ -78,7 +78,10 @@ export function withEmailSubject(message: TemplateEmail): TemplateEmail {
 }
 
 /** Renders `message.template` with its props and sends it. */
-export function sendTemplateEmail(message: TemplateEmail) {
+export function sendTemplateEmail(
+  message: TemplateEmail,
+  options?: { idempotencyKey?: string },
+) {
   const { template, to, subject, props } = message;
   // The union guarantees `props` matches `template`; TS can't correlate the
   // two through the lookup, hence the widened component type.
@@ -88,5 +91,8 @@ export function sendTemplateEmail(message: TemplateEmail) {
     to,
     subject: subject ?? getEmailSubject(template, props),
     react: Template(props),
+    ...(options?.idempotencyKey
+      ? { idempotencyKey: options.idempotencyKey }
+      : {}),
   });
 }

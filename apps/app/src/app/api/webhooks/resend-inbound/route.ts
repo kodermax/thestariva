@@ -1,7 +1,12 @@
 import { logger } from "@thestariva/config";
 import { dispatchBoostySalesSync } from "@thestariva/jobs";
 import { Webhook } from "svix";
+import { z } from "zod";
 import { baseEnv } from "~/env";
+
+const inboundEventSchema = z.looseObject({
+  type: z.string(),
+});
 
 /**
  * Resend inbound email webhook. Boosty sends purchase notifications to the
@@ -26,10 +31,8 @@ export async function POST(request: Request) {
     "svix-signature": request.headers.get("svix-signature") ?? "",
   };
 
-  let payload: { type?: string };
   try {
     new Webhook(secret).verify(body, headers);
-    payload = JSON.parse(body) as { type?: string };
   } catch (error) {
     logger.warn("boosty.webhook_bad_signature", {
       error: error instanceof Error ? error.message : String(error),
@@ -37,8 +40,23 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  if (payload.type !== "email.received") {
-    return Response.json({ ok: true, ignored: payload.type ?? "unknown" });
+  let json: unknown;
+  try {
+    json = JSON.parse(body);
+  } catch {
+    return Response.json({ error: "Invalid payload" }, { status: 400 });
+  }
+
+  const parsed = inboundEventSchema.safeParse(json);
+  if (!parsed.success) {
+    logger.warn("boosty.webhook_bad_payload", {
+      error: parsed.error.message,
+    });
+    return Response.json({ error: "Invalid payload" }, { status: 400 });
+  }
+
+  if (parsed.data.type !== "email.received") {
+    return Response.json({ ok: true, ignored: parsed.data.type });
   }
 
   try {

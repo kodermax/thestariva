@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "activation_codes_boosty_sale_unique" ON "activation_codes" USING btree ("boosty_sale_id");

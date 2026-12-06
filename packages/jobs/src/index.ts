@@ -88,7 +88,9 @@ export async function dispatchBoostySalesSync(): Promise<void> {
   if (jobsEnabled) {
     try {
       const { boostySalesSyncTask } = await import("./workflows/boosty-sales");
-      await boostySalesSyncTask.runNoWait({});
+      // Awaiting the run (not runNoWait) lets a failed sync propagate to the
+      // inbound webhook, which answers 500 so Resend retries the delivery.
+      await boostySalesSyncTask.run({});
       return;
     } catch (error) {
       logger.warn("jobs.enqueue_failed", {
