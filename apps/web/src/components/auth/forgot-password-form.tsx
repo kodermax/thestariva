@@ -65,9 +65,7 @@ export function ForgotPasswordForm() {
           <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
             <MailCheck aria-hidden="true" />
           </div>
-          <h1 className={authTitleClass}>
-            {t("forgot.sentTitle")}
-          </h1>
+          <h1 className={authTitleClass}>{t("forgot.sentTitle")}</h1>
           <p className={authSubClass}>
             {t("forgot.sentBody", { email: email.trim() })}
           </p>

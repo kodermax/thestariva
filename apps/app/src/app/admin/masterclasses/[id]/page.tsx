@@ -80,6 +80,7 @@ async function MasterclassEditor({ id }: { id: string }) {
             featured: masterclass.featured,
             sortOrder: masterclass.sortOrder,
             releaseAt: masterclass.releaseAt,
+            boostyUrl: masterclass.boostyUrl,
             supportChatUrl: masterclass.supportChatUrl,
             coverUrl: masterclass.coverUrl,
             briefImageUrl: masterclass.briefImageUrl,

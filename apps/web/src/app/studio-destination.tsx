@@ -16,7 +16,7 @@ export function StudioDestination({
   const t = useTranslations("Destination");
 
   return (
-    <div className="studio">
+    <div className="studio min-h-screen bg-background text-foreground">
       <StudioHeader />
       <StudioPageTransition>
         <main>

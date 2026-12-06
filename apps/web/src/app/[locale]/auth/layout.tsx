@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";
-import { Link, redirect } from "~/i18n/navigation";
-import { BrandMark } from "~/lib/brand";
-import { SITE_NAME } from "~/lib/site";
+import { redirect } from "~/i18n/navigation";
+import { Wordmark } from "../../studio-header";
 
 /**
  * Auth utility pages should never appear in search results.
@@ -22,15 +21,10 @@ export default async function AuthLayout({
   const { locale } = await params;
 
   return (
-    <div className="studio">
+    <div className="studio min-h-screen bg-background text-foreground">
       <div className="grid min-h-screen grid-rows-[auto_1fr]">
         <header className="studio-shell flex min-h-[4.65rem] items-center justify-between border-b border-border">
-          <Link className="studio-wordmark" href="/" aria-label={SITE_NAME}>
-            <span className="studio-wordmark-icon">
-              <BrandMark size={24} />
-            </span>
-            {SITE_NAME}
-          </Link>
+          <Wordmark />
         </header>
         <main className="flex items-start justify-center py-[clamp(2.5rem,7vh,5.5rem)]">
           {/*

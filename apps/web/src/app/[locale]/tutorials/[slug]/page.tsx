@@ -101,12 +101,14 @@ async function TutorialDetails({ params }: TutorialProps) {
         ])}
       </script>
       <ViewTransition enter="studio-lesson-arrive" default="none">
-        <article className="studio-lesson">
-          <div className="studio-lesson-heading">
+        <article className="grid grid-cols-1 items-start gap-y-[1.15rem] min-[761px]:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] min-[761px]:gap-x-[clamp(1.5rem,5vw,5rem)] min-[761px]:gap-y-[1.4rem]">
+          <div className="grid gap-4 min-[761px]:col-start-2 min-[761px]:row-start-1">
             <p className="studio-kicker">
               {levelLabels[tutorial.level]} · {t("masterclassPreview")}
             </p>
-            <h1 className="studio-destination-title">{tutorial.title}</h1>
+            <h1 className="studio-destination-title font-[inherit] font-[560] text-[clamp(2.4rem,4.65vw,4.55rem)] tracking-[-0.065em] [text-wrap:initial]">
+              {tutorial.title}
+            </h1>
             <p className="studio-intro">{tutorial.description}</p>
           </div>
           <ViewTransition
@@ -115,7 +117,7 @@ async function TutorialDetails({ params }: TutorialProps) {
             share={{ "studio-cover": "studio-cover-morph", default: "none" }}
           >
             <div
-              className="studio-card-image studio-lesson-image"
+              className="studio-card-image relative isolate aspect-[1.12] overflow-hidden rounded-[0.5rem] bg-muted min-[761px]:col-start-1 min-[761px]:row-span-2 min-[761px]:row-start-1 min-[761px]:aspect-[4/4.6]"
               data-studio-reveal=""
             >
               <StudioImage
@@ -125,22 +127,22 @@ async function TutorialDetails({ params }: TutorialProps) {
               />
             </div>
           </ViewTransition>
-          <div className="studio-lesson-details">
+          <div className="grid gap-[1.1rem] min-[761px]:col-start-2 min-[761px]:row-start-2 min-[761px]:gap-[1.45rem]">
             <ul
-              className="studio-lesson-format"
+              className="flex flex-wrap gap-[0.35rem] min-[761px]:gap-[0.45rem]"
               aria-label={t("formatLabel")}
               data-studio-reveal=""
             >
-              <li>
+              <li className="flex items-center gap-[0.3rem] rounded-full border border-border px-[0.52rem] py-[0.45rem] text-[0.7rem] font-medium min-[761px]:gap-[0.45rem] min-[761px]:px-[0.7rem] min-[761px]:py-2 min-[761px]:text-[0.77rem] [&_svg]:size-[0.9rem] [&_svg]:text-primary">
                 <Play aria-hidden="true" />{" "}
                 {t("videoLessons", { count: tutorial.lessonsCount })}
               </li>
-              <li>
+              <li className="flex items-center gap-[0.3rem] rounded-full border border-border px-[0.52rem] py-[0.45rem] text-[0.7rem] font-medium min-[761px]:gap-[0.45rem] min-[761px]:px-[0.7rem] min-[761px]:py-2 min-[761px]:text-[0.77rem] [&_svg]:size-[0.9rem] [&_svg]:text-primary">
                 <Clock3 aria-hidden="true" />{" "}
                 {formatDuration(tutorial.durationSec)}
               </li>
               {tutorial.hasPdf ? (
-                <li>
+                <li className="flex items-center gap-[0.3rem] rounded-full border border-border px-[0.52rem] py-[0.45rem] text-[0.7rem] font-medium min-[761px]:gap-[0.45rem] min-[761px]:px-[0.7rem] min-[761px]:py-2 min-[761px]:text-[0.77rem] [&_svg]:size-[0.9rem] [&_svg]:text-primary">
                   <FileText aria-hidden="true" /> {t("pdfPattern")}
                 </li>
               ) : null}
@@ -151,23 +153,35 @@ async function TutorialDetails({ params }: TutorialProps) {
                 [t("measurements"), t("measurementsValue")],
                 [t("access"), t("accessValue")],
               ].map(([term, value]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{value}</dd>
+                <div
+                  key={term}
+                  className="grid grid-cols-[minmax(5.75rem,0.7fr)_minmax(0,1.3fr)] gap-2 border-t border-border py-[0.7rem] text-[0.87rem]"
+                >
+                  <dt className="text-muted-foreground">{term}</dt>
+                  <dd className="font-[550]">{value}</dd>
                 </div>
               ))}
             </dl>
-            <div className="studio-lesson-access" data-studio-reveal="">
-              <p className="studio-price">
+            <div
+              className="flex flex-wrap items-center justify-between gap-[0.55rem] rounded-[0.6rem] bg-studio-lime px-3 py-[clamp(0.85rem,2vw,1.35rem)] min-[581px]:gap-[0.95rem] min-[581px]:px-[clamp(0.85rem,2vw,1.35rem)]"
+              data-studio-reveal=""
+            >
+              <p className="text-[clamp(1.7rem,3vw,2.5rem)] leading-none font-semibold tracking-[-0.035em]">
                 {tutorial.priceCents === 0
                   ? tHome("priceFree")
                   : formatPrice(tutorial.priceCents, tutorial.currency, locale)}
               </p>
               <a
-                className="studio-button studio-dark"
-                href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`}
+                className="studio-button studio-dark max-[580px]:px-3"
+                href={
+                  tutorial.boostyUrl ??
+                  `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`
+                }
+                target={tutorial.boostyUrl ? "_blank" : undefined}
+                rel={tutorial.boostyUrl ? "noopener noreferrer" : undefined}
               >
-                {t("askAbout")} <ArrowUpRight aria-hidden="true" />
+                {tutorial.boostyUrl ? t("buyOnBoosty") : t("askAbout")}{" "}
+                <ArrowUpRight aria-hidden="true" />
               </a>
             </div>
             <Link

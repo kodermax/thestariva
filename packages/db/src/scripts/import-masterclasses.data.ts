@@ -8,10 +8,10 @@ import type { LessonTranslations, MasterclassTranslations } from "../schema";
  * Prices are in USD cents, converted from the legacy RUB prices
  * (690 RUB -> $9, 990 RUB -> $12) — adjust them in the admin as needed.
  *
- * Dropped on purpose: `ozon_url` / `boosty_url` (Russia-only platforms) and
- * `brief.shops` (Wildberries / Yandex Market links). The PDF briefs
- * referenced in `materialFiles` are still Russian-language documents and
- * need re-creation.
+ * Dropped on purpose: `ozon_url` and `brief.shops` (Russia-only shops).
+ * Legacy `boosty_url` values are not in this translated snapshot; set them
+ * in the admin or add them here as `boostyUrl`. The PDF briefs referenced in
+ * `materialFiles` are still Russian-language documents and need re-creation.
  */
 
 export interface ImportLesson {
@@ -34,6 +34,8 @@ export interface ImportMasterclass {
   featured: boolean;
   sortOrder: number;
   releaseAt: Date | null;
+  /** Omitted on re-import so links managed in the admin are not overwritten. */
+  boostyUrl?: string | null;
   supportChatUrl: string | null;
   coverUrl: string;
   title: string;

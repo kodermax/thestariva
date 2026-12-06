@@ -15,6 +15,7 @@ export interface RawMasterclass {
   currency: string;
   featured: boolean;
   coverUrl: string | null;
+  boostyUrl: string | null;
   materials: string[];
   translations: Partial<
     Record<
@@ -38,6 +39,7 @@ export interface CatalogMasterclass {
   currency: string;
   featured: boolean;
   coverUrl: string | null;
+  boostyUrl: string | null;
   /** First line of the materials list — shown as the "cord" fact. */
   material: string;
   lessonsCount: number;
@@ -64,6 +66,7 @@ export function localizeMasterclass(
     currency: raw.currency,
     featured: raw.featured,
     coverUrl: raw.coverUrl,
+    boostyUrl: raw.boostyUrl,
     material: materials[0] ?? "",
     lessonsCount: raw.lessonsCount,
     hasPdf: raw.hasPdf,

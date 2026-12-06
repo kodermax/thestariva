@@ -33,6 +33,11 @@ const difficultyLabelKeys = {
   advanced: "difficultyAdvanced",
 } as const;
 
+const heroImageClass =
+  "studio-hero-image relative isolate aspect-[1.43] overflow-hidden rounded-t-[0.55rem] bg-[#c8b194] max-[760px]:aspect-[1.2]";
+const featuredActionButtonClass =
+  "grid size-[2.75rem] cursor-pointer place-items-center rounded-full border border-[#8e9b64] transition-colors duration-200 hover:bg-studio-night hover:text-studio-lime active:bg-[#343e2c] active:text-studio-cream [&_svg]:size-4";
+
 export function StudioImage({ alt, src, className, ...props }: ImageProps) {
   const [failedSource, setFailedSource] = useState<ImageProps["src"]>();
   if (!src || failedSource === src) {
@@ -100,7 +105,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
 
   if (!tutorial) {
     return (
-      <div className="studio-hero-image">
+      <div className={heroImageClass}>
         <StudioImage
           src="/images/hero-macrame.jpg"
           alt=""
@@ -116,8 +121,11 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
   }
 
   return (
-    <figure className="studio-hero-figure" aria-label={t("featuredGroup")}>
-      <div className="studio-hero-image">
+    <figure
+      className="studio-hero-figure min-w-0"
+      aria-label={t("featuredGroup")}
+    >
+      <div className={heroImageClass}>
         {tutorial.coverUrl && (
           <Image
             key={`backdrop-${tutorial.slug}`}
@@ -125,7 +133,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
             alt=""
             fill
             aria-hidden="true"
-            className="studio-hero-backdrop"
+            className="scale-[1.2] object-cover blur-[1.4rem] saturate-[1.05] brightness-[0.98]"
             sizes="(max-width: 760px) 94vw, (max-width: 1360px) 55vw, 710px"
           />
         )}
@@ -138,13 +146,13 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
           preload={index === 0}
         />
       </div>
-      <figcaption className="studio-hero-caption">
-        <div className="studio-featured-info" aria-live="polite">
-          <span className="studio-featured-label">
+      <figcaption className="flex min-h-21 items-center justify-between gap-3 rounded-b-[0.55rem] bg-studio-lime px-[clamp(0.75rem,2.5vw,1.35rem)] py-[0.85rem] max-[760px]:min-h-[4.65rem]">
+        <div className="grid gap-[0.3rem]" aria-live="polite">
+          <span className="text-[0.67rem] font-[650] uppercase tracking-[0.075em] text-[#414a2c]">
             {t("featuredLabel", { index: index + 1, count })}
           </span>
           <Link
-            className="studio-featured-link"
+            className="inline-flex w-fit items-baseline gap-[0.45rem] text-[clamp(0.9rem,1.65vw,1.25rem)] leading-[1.2] font-semibold tracking-[-0.035em] hover:underline hover:underline-offset-[0.2em] [&_svg]:size-[0.9em] [&_svg]:flex-none"
             href={`/tutorials/${tutorial.slug}`}
             transitionTypes={["studio-nav"]}
           >
@@ -152,9 +160,10 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
           </Link>
         </div>
         {count > 1 && (
-          <div className="studio-featured-actions">
+          <div className="studio-featured-actions flex gap-[0.35rem]">
             <button
               type="button"
+              className={featuredActionButtonClass}
               aria-label={t("previousFeatured")}
               onClick={() => showProject(-1)}
             >
@@ -162,6 +171,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
             </button>
             <button
               type="button"
+              className={featuredActionButtonClass}
               aria-label={t("nextFeatured")}
               onClick={() => showProject(1)}
             >
@@ -180,84 +190,119 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
 
   return (
     <section
-      className="studio-shell studio-catalog"
+      className="studio-shell py-[clamp(3.5rem,6vw,6rem)]"
       id="tutorials"
       aria-labelledby="tutorial-title"
     >
-      <div className="studio-catalog-heading" data-studio-reveal="">
+      <div
+        className="mb-[1.25rem] flex flex-wrap items-end justify-between gap-x-8 gap-y-[1.25rem]"
+        data-studio-reveal=""
+      >
         <h2 id="tutorial-title" className="studio-h2">
           {t("catalogTitle")}
         </h2>
-        <p className="studio-catalog-count" role="status">
+        <p
+          className="py-[0.35rem] text-[0.85rem] text-muted-foreground"
+          role="status"
+        >
           {t("masterclassCount", { count: items.length })}
         </p>
       </div>
-      <div className="studio-card-grid">
-        {items.map((tutorial) => (
-          <article
-            className="studio-card"
-            key={tutorial.slug}
-            data-studio-reveal=""
-          >
-            <ViewTransition
-              name={`studio-cover-${tutorial.slug}`}
-              default="none"
-              share={{
-                "studio-cover": "studio-cover-morph",
-                default: "none",
-              }}
+      <div className="grid grid-cols-1 gap-[clamp(1.25rem,2.5vw,2.2rem)] min-[581px]:grid-cols-2 min-[861px]:grid-cols-3">
+        {items.map((tutorial) => {
+          const isOnly = items.length === 1;
+          return (
+            <article
+              className={cn(
+                "studio-card group/card relative flex flex-col border-b border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-5 has-focus-visible:outline-ring",
+                isOnly &&
+                  "col-span-full grid max-w-5xl grid-cols-1 min-[581px]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
+              )}
+              key={tutorial.slug}
+              data-studio-reveal=""
             >
-              <div className="studio-card-image">
-                <StudioImage
-                  src={tutorial.coverUrl ?? ""}
-                  alt={tutorial.title}
-                  className="object-contain"
-                  sizes="(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
-                />
-                <Badge className="studio-level">
-                  {t(difficultyLabelKeys[tutorial.level])}
-                </Badge>
-              </div>
-            </ViewTransition>
-            <div className="studio-card-copy">
-              <p className="studio-card-meta">
-                <Clock3 aria-hidden="true" />{" "}
-                {formatDuration(tutorial.durationSec)}{" "}
-                <span aria-hidden="true">·</span>{" "}
-                {tutorial.hasPdf
-                  ? t("lessonsPdf", { count: tutorial.lessonsCount })
-                  : t("lessons", { count: tutorial.lessonsCount })}
-              </p>
-              <h3 className="studio-h3">{tutorial.title}</h3>
-              <p className="studio-card-blurb">{tutorial.description}</p>
-              <p className="studio-card-material">{tutorial.material}</p>
-              <div className="studio-card-bottom">
-                <p className="studio-price">
-                  {tutorial.priceCents === 0
-                    ? t("priceFree")
-                    : formatPrice(
-                        tutorial.priceCents,
-                        tutorial.currency,
-                        locale,
-                      )}
-                </p>
-                <Link
-                  className="studio-text-link studio-card-link"
-                  href={`/tutorials/${tutorial.slug}`}
-                  transitionTypes={["studio-nav", "studio-cover"]}
-                  aria-label={t("viewClassWithTitle", {
-                    title: tutorial.title,
-                  })}
+              <ViewTransition
+                name={`studio-cover-${tutorial.slug}`}
+                default="none"
+                share={{
+                  "studio-cover": "studio-cover-morph",
+                  default: "none",
+                }}
+              >
+                <div
+                  className={cn(
+                    "studio-card-image relative isolate aspect-[1/1.05] overflow-hidden rounded-[0.5rem] bg-muted",
+                    isOnly &&
+                      "aspect-[1.25] rounded-[0.65rem_0_0_0.65rem] max-[580px]:aspect-[1/1.05] max-[580px]:rounded-[0.5rem]",
+                  )}
                 >
-                  {t("viewClass")}{" "}
-                  <span>
-                    <ArrowUpRight aria-hidden="true" />
-                  </span>
-                </Link>
+                  <StudioImage
+                    src={tutorial.coverUrl ?? ""}
+                    alt={tutorial.title}
+                    className="object-contain"
+                    sizes="(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
+                  />
+                  <Badge className="absolute top-[0.9rem] left-[0.9rem] min-h-[1.6rem] bg-[#53614c] px-[0.65rem] text-white">
+                    {t(difficultyLabelKeys[tutorial.level])}
+                  </Badge>
+                </div>
+              </ViewTransition>
+              <div
+                className={cn(
+                  "flex flex-1 flex-col items-start gap-[0.65rem] px-0 pt-[1.25rem] pb-[1.5rem]",
+                  isOnly && "p-[clamp(1.25rem,3.5vw,3rem)]",
+                )}
+              >
+                <p className="flex flex-wrap items-center gap-[0.38rem] text-[0.75rem] font-medium text-muted-foreground [&_svg]:size-[0.9rem]">
+                  <Clock3 aria-hidden="true" />{" "}
+                  {formatDuration(tutorial.durationSec)}{" "}
+                  <span aria-hidden="true">·</span>{" "}
+                  {tutorial.hasPdf
+                    ? t("lessonsPdf", { count: tutorial.lessonsCount })
+                    : t("lessons", { count: tutorial.lessonsCount })}
+                </p>
+                <h3
+                  className={cn(
+                    "studio-h3",
+                    isOnly && "text-[clamp(1.4rem,3vw,2.45rem)]",
+                  )}
+                >
+                  {tutorial.title}
+                </h3>
+                <p className="text-[0.86rem] leading-[1.55] text-muted-foreground">
+                  {tutorial.description}
+                </p>
+                <p className="mb-[0.45rem] text-[0.72rem] leading-[1.55] text-muted-foreground">
+                  {tutorial.material}
+                </p>
+                <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-[0.65rem] border-t border-border pt-[0.8rem]">
+                  <p className="text-[1.35rem] leading-none font-semibold tracking-[-0.035em]">
+                    {tutorial.priceCents === 0
+                      ? t("priceFree")
+                      : formatPrice(
+                          tutorial.priceCents,
+                          tutorial.currency,
+                          locale,
+                        )}
+                  </p>
+                  <Link
+                    className="studio-text-link studio-card-link after:absolute after:inset-0 after:content-['']"
+                    href={`/tutorials/${tutorial.slug}`}
+                    transitionTypes={["studio-nav", "studio-cover"]}
+                    aria-label={t("viewClassWithTitle", {
+                      title: tutorial.title,
+                    })}
+                  >
+                    {t("viewClass")}{" "}
+                    <span className="grid size-[2.3rem] place-items-center rounded-full bg-muted transition-colors duration-200">
+                      <ArrowUpRight aria-hidden="true" />
+                    </span>
+                  </Link>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </section>
   );

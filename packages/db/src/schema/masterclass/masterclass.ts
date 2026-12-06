@@ -109,6 +109,8 @@ export const Masterclass = pgTable("masterclasses", (t) => ({
   briefImageUrl: t.varchar({ length: 512 }),
   /** Public release moment for announced masterclasses. */
   releaseAt: t.timestamp({ mode: "date", withTimezone: true }),
+  /** Boosty checkout/post URL where students buy access. */
+  boostyUrl: t.varchar({ length: 512 }),
   supportChatUrl: t.varchar({ length: 512 }),
   translations: t
     .jsonb()
@@ -135,6 +137,15 @@ export const CreateMasterclassSchema = createInsertSchema(Masterclass, {
   description: z.string().max(10000).optional(),
   coverKey: z.string().max(512).optional(),
   coverUrl: z.string().max(512).optional(),
+  boostyUrl: z
+    .url()
+    .max(512)
+    .refine(
+      (value) => value.startsWith("https://"),
+      "Ссылка должна начинаться с https://",
+    )
+    .nullable()
+    .optional(),
   whatYouLearn: z.array(z.string().max(500)).max(50).optional(),
   materials: z.array(z.string().max(500)).max(100).optional(),
   materialFiles: z.array(materialFileSchema).max(50).optional(),

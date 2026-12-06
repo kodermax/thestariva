@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@thestariva/ui";
 import { Check, ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -46,7 +47,17 @@ function Flag({ locale }: { locale: Locale }) {
   );
 }
 
-export function LocaleSwitcher({ onNavigate }: { onNavigate?: () => void }) {
+export function LocaleSwitcher({
+  className,
+  triggerClassName,
+  panelClassName,
+  onNavigate,
+}: {
+  className?: string;
+  triggerClassName?: string;
+  panelClassName?: string;
+  onNavigate?: () => void;
+}) {
   const t = useTranslations("LocaleSwitcher");
   const locale = useLocale() as Locale;
   const pathname = usePathname();
@@ -137,11 +148,18 @@ export function LocaleSwitcher({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: keydown bubbles from the inner button/options, all interactive
-    <div className="studio-locale" ref={rootRef} onKeyDown={onKeyDown}>
+    <div
+      className={cn("relative", className)}
+      ref={rootRef}
+      onKeyDown={onKeyDown}
+    >
       <button
         ref={buttonRef}
         type="button"
-        className="studio-locale-trigger"
+        className={cn(
+          "group/locale inline-flex min-h-[2.55rem] cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-border bg-transparent py-[0.3rem] pr-3 pl-[0.35rem] text-[0.77rem] font-semibold transition-[border-color,background-color,transform] duration-[0.25s] ease-(--studio-ease) hover:-translate-y-px hover:border-foreground aria-expanded:border-foreground aria-expanded:bg-foreground aria-expanded:text-background",
+          triggerClassName,
+        )}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("label")}
@@ -150,15 +168,21 @@ export function LocaleSwitcher({ onNavigate }: { onNavigate?: () => void }) {
           setOpen((value) => !value);
         }}
       >
-        <span className="studio-locale-flag">
+        <span className="grid aspect-square w-[1.85rem] place-items-center overflow-hidden rounded-full bg-background outline -outline-offset-1 outline-border group-aria-expanded/locale:outline-[rgb(247_246_239/35%)] [&_svg]:h-[72%] [&_svg]:w-[72%] [&_svg]:rounded-[2px]">
           <Flag locale={locale} />
         </span>
-        <span className="studio-locale-name">{current.nativeName}</span>
-        <ChevronDown aria-hidden="true" className="studio-locale-chevron" />
+        <span>{current.nativeName}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-[0.85rem] opacity-55 transition-transform duration-300 ease-(--studio-ease) group-aria-expanded/locale:rotate-180"
+        />
       </button>
       {open && (
         <div
-          className="studio-locale-panel"
+          className={cn(
+            "absolute top-[calc(100%+0.5rem)] right-0 z-20 grid min-w-54 origin-top-right gap-[0.15rem] rounded-2xl border border-border bg-background p-[0.4rem] shadow-[0_0.5rem_1.25rem_rgb(30_34_27/10%),0_1.4rem_3rem_rgb(30_34_27/14%)] animate-[studio-locale-in_0.28s_var(--studio-ease)] motion-reduce:animate-none",
+            panelClassName,
+          )}
           role="listbox"
           aria-label={t("label")}
         >
@@ -175,25 +199,36 @@ export function LocaleSwitcher({ onNavigate }: { onNavigate?: () => void }) {
                 role="option"
                 aria-selected={isActive}
                 tabIndex={-1}
-                className="studio-locale-option"
+                className="group/option flex w-full items-center gap-[0.7rem] rounded-[0.65rem] bg-transparent px-[0.55rem] py-2 text-start transition-colors duration-[0.18s] ease-(--studio-ease) hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                 data-active={isActive || undefined}
                 onClick={() => select(localeOption)}
                 onMouseEnter={() => setActiveIndex(index)}
               >
-                <span className="studio-locale-flag studio-locale-flag-lg">
+                <span className="grid aspect-square w-[2.35rem] flex-none place-items-center overflow-hidden rounded-[0.55rem] bg-background outline -outline-offset-1 outline-border [&_svg]:h-[72%] [&_svg]:w-[72%] [&_svg]:rounded-[2px]">
                   <Flag locale={localeOption} />
                 </span>
-                <span className="studio-locale-text">
-                  <span className="studio-locale-native">
+                <span className="grid flex-1 leading-tight">
+                  <span
+                    className={cn(
+                      "text-[0.85rem] font-[550]",
+                      isActive && "font-[650]",
+                    )}
+                  >
                     {meta.nativeName}
                   </span>
                   {meta.englishName !== meta.nativeName && (
-                    <span className="studio-locale-english">
+                    <span className="text-[0.72rem] text-muted-foreground">
                       {meta.englishName}
                     </span>
                   )}
                 </span>
-                <span className="studio-locale-check" aria-hidden="true">
+                <span
+                  className={cn(
+                    "grid aspect-square w-[1.2rem] scale-[0.6] place-items-center rounded-full bg-primary text-primary-foreground opacity-0 transition-[opacity,transform] duration-[0.2s,0.25s] ease-(--studio-ease) [&_svg]:size-[0.7rem] [&_svg]:stroke-[3.5]",
+                    isActive && "scale-100 opacity-100",
+                  )}
+                  aria-hidden="true"
+                >
                   <Check />
                 </span>
               </button>

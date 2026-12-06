@@ -58,6 +58,7 @@ export interface MasterclassFormData {
   featured: boolean;
   sortOrder: number;
   releaseAt: Date | null;
+  boostyUrl: string | null;
   supportChatUrl: string | null;
   coverUrl: string | null;
   briefImageUrl: string | null;
@@ -330,6 +331,7 @@ export function MasterclassForm({
   const [releaseAt, setReleaseAt] = useState(() =>
     toDatetimeLocalValue(initialData?.releaseAt ?? null),
   );
+  const [boostyUrl, setBoostyUrl] = useState(initialData?.boostyUrl ?? "");
   const [supportChatUrl, setSupportChatUrl] = useState(
     initialData?.supportChatUrl ?? "",
   );
@@ -430,6 +432,7 @@ export function MasterclassForm({
       featured,
       sortOrder: Number.parseInt(sortOrder, 10) || 0,
       releaseAt: releaseAt ? new Date(releaseAt) : null,
+      boostyUrl: boostyUrl.trim() || null,
       supportChatUrl: supportChatUrl.trim() || null,
     };
   }
@@ -591,6 +594,16 @@ export function MasterclassForm({
             onChange={(e) => setReleaseAt(e.target.value)}
           />
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label>Ссылка на покупку в Boosty (необязательно)</Label>
+        <Input
+          type="url"
+          value={boostyUrl}
+          onChange={(e) => setBoostyUrl(e.target.value)}
+          placeholder="https://boosty.to/…"
+        />
       </div>
 
       <div className="space-y-2">
