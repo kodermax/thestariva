@@ -3,7 +3,7 @@ import { APP_CONFIG, env } from "@thestariva/config";
 import { cn, Toaster } from "@thestariva/ui";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -63,6 +63,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin", "cyrillic"],
   variable: "--font-geist-mono",
 });
+const display = Playfair_Display({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-playfair-display",
+});
 
 export default async function LocaleLayout({
   children,
@@ -103,6 +107,7 @@ export default async function LocaleLayout({
           "bg-background text-foreground min-h-screen font-sans antialiased",
           geistSans.variable,
           geistMono.variable,
+          display.variable,
         )}
       >
         {(env.VERCEL_ENV ?? env.NODE_ENV) === "production" ? (
