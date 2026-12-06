@@ -129,20 +129,18 @@ export default async function Page({ params }: HomePageProps) {
           <section className="studio-hero" aria-labelledby="hero-title">
             <div className="studio-shell grid items-center gap-[clamp(2rem,4.5vw,5rem)] py-[clamp(2rem,4vw,4.5rem)] max-[760px]:gap-[1.8rem] max-[760px]:pt-8 max-[760px]:pb-6 min-[761px]:grid-cols-[minmax(0,0.92fr)_minmax(0,0.78fr)]">
               <div>
-                <p className="studio-kicker motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards]">
-                  {t("kicker")}
-                </p>
+                <p className="studio-kicker">{t("kicker")}</p>
                 <h1
                   id="hero-title"
-                  className="studio-h1 mt-[1.35rem] mb-[1.65rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(3.75rem,14vw,6rem)] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:80ms]"
+                  className="studio-h1 mt-[1.35rem] mb-[1.65rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(3.75rem,14vw,6rem)]"
                 >
                   {t("heroTitleStart")}{" "}
                   <span className="block">{t("heroTitleAccent")}</span>
                 </h1>
-                <p className="studio-intro max-w-108 leading-[1.68] max-[760px]:text-base motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:160ms]">
+                <p className="studio-intro max-w-108 leading-[1.68] max-[760px]:text-base">
                   {t("intro")}
                 </p>
-                <div className="mt-[1.8rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-5 max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:240ms]">
+                <div className="mt-[1.8rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-5 max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem]">
                   <a
                     className="studio-button studio-primary max-[760px]:min-h-12 max-[760px]:px-[0.9rem]"
                     href="#tutorials"
