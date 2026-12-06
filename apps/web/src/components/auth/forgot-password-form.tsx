@@ -6,7 +6,19 @@ import { useState } from "react";
 import { authClient } from "~/auth/client";
 import { localizedPath } from "~/i18n/metadata";
 import { Link } from "~/i18n/navigation";
-import { FieldError, FormError, SubmitButton } from "./shared";
+import {
+  authFieldClass,
+  authFieldLabelClass,
+  authHeadingClass,
+  authInputClass,
+  authNoteClass,
+  authPanelClass,
+  authSubClass,
+  authTitleClass,
+  FieldError,
+  FormError,
+  SubmitButton,
+} from "./shared";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -48,19 +60,19 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <div className="studio-auth-panel" data-studio-reveal="">
-        <div className="studio-auth-heading">
-          <div className="studio-auth-icon">
+      <div className={authPanelClass} data-studio-reveal="">
+        <div className={authHeadingClass}>
+          <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
             <MailCheck aria-hidden="true" />
           </div>
-          <h1 className="studio-destination-subtitle">
+          <h1 className={authTitleClass}>
             {t("forgot.sentTitle")}
           </h1>
-          <p className="studio-auth-sub">
+          <p className={authSubClass}>
             {t("forgot.sentBody", { email: email.trim() })}
           </p>
         </div>
-        <p className="studio-auth-note">
+        <p className={authNoteClass}>
           <Link href="/auth/login">{t("forgot.backToSignIn")}</Link>
         </p>
       </div>
@@ -68,21 +80,21 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <div className="studio-auth-panel" data-studio-reveal="">
-      <div className="studio-auth-heading">
-        <h1 className="studio-destination-subtitle">{t("forgot.title")}</h1>
-        <p className="studio-auth-sub">{t("forgot.subtitle")}</p>
+    <div className={authPanelClass} data-studio-reveal="">
+      <div className={authHeadingClass}>
+        <h1 className={authTitleClass}>{t("forgot.title")}</h1>
+        <p className={authSubClass}>{t("forgot.subtitle")}</p>
       </div>
 
       <form className="grid gap-4" onSubmit={submit} noValidate>
         {formError && <FormError>{formError}</FormError>}
-        <div className="studio-field">
-          <label className="studio-field-label" htmlFor="forgot-email">
+        <div className={authFieldClass}>
+          <label className={authFieldLabelClass} htmlFor="forgot-email">
             {t("email")}
           </label>
           <input
             id="forgot-email"
-            className="studio-input"
+            className={authInputClass}
             type="email"
             inputMode="email"
             autoComplete="email"
@@ -99,7 +111,7 @@ export function ForgotPasswordForm() {
         </SubmitButton>
       </form>
 
-      <p className="studio-auth-note">
+      <p className={authNoteClass}>
         <Link href="/auth/login">
           <ArrowLeft aria-hidden="true" className="inline size-4" />{" "}
           {t("forgot.backToSignIn")}

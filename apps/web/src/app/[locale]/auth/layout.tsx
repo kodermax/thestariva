@@ -23,8 +23,8 @@ export default async function AuthLayout({
 
   return (
     <div className="studio">
-      <div className="studio-auth">
-        <header className="studio-auth-header studio-shell">
+      <div className="grid min-h-screen grid-rows-[auto_1fr]">
+        <header className="studio-shell flex min-h-[4.65rem] items-center justify-between border-b border-border">
           <Link className="studio-wordmark" href="/" aria-label={SITE_NAME}>
             <span className="studio-wordmark-icon">
               <BrandMark size={24} />
@@ -32,7 +32,7 @@ export default async function AuthLayout({
             {SITE_NAME}
           </Link>
         </header>
-        <main className="studio-auth-main">
+        <main className="flex items-start justify-center py-[clamp(2.5rem,7vh,5.5rem)]">
           {/*
            * The "already signed in" check reads the session at request time,
            * so it streams in behind its own boundary instead of holding the

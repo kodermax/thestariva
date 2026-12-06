@@ -7,17 +7,17 @@ function uniqueEmail() {
 }
 
 async function fillPasswordForm(page: Page, email: string) {
-  // Scope to the "Password" tab: the OTP tab has its own email field, and the
-  // tab panel itself is labelled "Password" via aria-labelledby.
-  const panel = page.getByRole("tabpanel", { name: "Password" });
-  await panel.getByLabel("Email").fill(email);
-  await panel.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  // Scope to the "Пароль" tab: the OTP tab has its own email field, and the
+  // tab panel itself is labelled "Пароль" via aria-labelledby.
+  const panel = page.getByRole("tabpanel", { name: "Пароль" });
+  await panel.getByLabel("Электронная почта").fill(email);
+  await panel.getByLabel("Пароль", { exact: true }).fill(PASSWORD);
 }
 
 // The app uses next-intl with localePrefix "always", so the dashboard lands
 // on /<locale> rather than the bare root. Generous timeouts: the dev database
 // is remote, so a sign-up round trip takes seconds.
-const DASHBOARD_URL = /\/en\/?$/;
+const DASHBOARD_URL = /\/ru\/?$/;
 const URL_TIMEOUT = 15_000;
 
 test("signs up, keeps the session and signs back in", async ({
@@ -29,7 +29,7 @@ test("signs up, keeps the session and signs back in", async ({
 
   await page.goto("/auth/signup");
   await fillPasswordForm(page, email);
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Создать аккаунт" }).click();
 
   await expect(page).toHaveURL(DASHBOARD_URL, { timeout: URL_TIMEOUT });
   await page.reload();
@@ -40,7 +40,7 @@ test("signs up, keeps the session and signs back in", async ({
   const fresh = await context.newPage();
   await fresh.goto("/auth/login");
   await fillPasswordForm(fresh, email);
-  await fresh.getByRole("button", { name: "Sign in" }).click();
+  await fresh.getByRole("button", { name: "Войти" }).click();
 
   await expect(fresh).toHaveURL(DASHBOARD_URL, { timeout: URL_TIMEOUT });
   await context.close();
@@ -49,7 +49,7 @@ test("signs up, keeps the session and signs back in", async ({
 test("rejects unknown credentials", async ({ page }) => {
   await page.goto("/auth/login");
   await fillPasswordForm(page, uniqueEmail());
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Войти" }).click();
 
   await expect(
     page.locator("[data-sonner-toast][data-type='error']"),

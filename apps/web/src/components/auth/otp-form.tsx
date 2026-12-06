@@ -6,7 +6,15 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
-import { FormError, SubmitButton } from "./shared";
+import {
+  authHeadingClass,
+  authNoteClass,
+  authPanelClass,
+  authSubClass,
+  authTitleClass,
+  FormError,
+  SubmitButton,
+} from "./shared";
 
 const OTP_SLOTS = ["a", "b", "c", "d", "e", "f"] as const;
 const OTP_LENGTH = OTP_SLOTS.length;
@@ -80,13 +88,13 @@ export function OTPForm() {
   if (!email) return null;
 
   return (
-    <div className="studio-auth-panel" data-studio-reveal="">
-      <div className="studio-auth-heading">
-        <div className="studio-auth-icon">
+    <div className={authPanelClass} data-studio-reveal="">
+      <div className={authHeadingClass}>
+        <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
           <MailCheck aria-hidden="true" />
         </div>
-        <h1 className="studio-destination-subtitle">{t("otp.title")}</h1>
-        <p className="studio-auth-sub">{t("otp.subtitle", { email })}</p>
+        <h1 className={authTitleClass}>{t("otp.title")}</h1>
+        <p className={authSubClass}>{t("otp.subtitle", { email })}</p>
       </div>
 
       <form
@@ -97,31 +105,33 @@ export function OTPForm() {
         }}
       >
         {formError && <FormError>{formError}</FormError>}
-        <div className="studio-otp">
-          <InputOTP
-            maxLength={OTP_LENGTH}
-            value={otp}
-            onChange={(value) => {
-              setOtp(value);
-              if (value.length === OTP_LENGTH) void verify(value);
-            }}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            aria-label={t("otp.label")}
-          >
-            <InputOTPGroup>
-              {OTP_SLOTS.map((slot, index) => (
-                <InputOTPSlot key={slot} index={index} />
-              ))}
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
+        <InputOTP
+          maxLength={OTP_LENGTH}
+          value={otp}
+          onChange={(value) => {
+            setOtp(value);
+            if (value.length === OTP_LENGTH) void verify(value);
+          }}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          aria-label={t("otp.label")}
+        >
+          <InputOTPGroup className="w-full justify-center gap-2">
+            {OTP_SLOTS.map((slot, index) => (
+              <InputOTPSlot
+                key={slot}
+                index={index}
+                className="h-[3.4rem] w-[2.85rem] rounded-[0.55rem] border border-border bg-white text-[1.3rem] font-semibold first:rounded-[0.55rem] last:rounded-[0.55rem] data-[active=true]:border-ring data-[active=true]:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ring)_22%,transparent)] data-[active=true]:ring-0"
+              />
+            ))}
+          </InputOTPGroup>
+        </InputOTP>
         <SubmitButton loading={loading}>
           {loading ? t("otp.verifying") : t("otp.verify")}
         </SubmitButton>
       </form>
 
-      <p className="studio-auth-note">
+      <p className={authNoteClass}>
         {t("otp.noCode")}{" "}
         <button
           type="button"
@@ -135,7 +145,7 @@ export function OTPForm() {
               : t("otp.resend")}
         </button>
       </p>
-      <p className="studio-auth-note">
+      <p className={authNoteClass}>
         <Link href="/auth/login">{t("otp.differentEmail")}</Link>
       </p>
     </div>

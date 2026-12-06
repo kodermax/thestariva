@@ -6,7 +6,18 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
-import { FieldError, FormError, PasswordInput, SubmitButton } from "./shared";
+import {
+  authFieldClass,
+  authFieldLabelClass,
+  authHeadingClass,
+  authPanelClass,
+  authSubClass,
+  authTitleClass,
+  FieldError,
+  FormError,
+  PasswordInput,
+  SubmitButton,
+} from "./shared";
 
 export function ResetPasswordForm() {
   const t = useTranslations("Auth");
@@ -58,15 +69,15 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="studio-auth-panel" data-studio-reveal="">
-        <div className="studio-auth-heading">
-          <div className="studio-auth-icon">
+      <div className={authPanelClass} data-studio-reveal="">
+        <div className={authHeadingClass}>
+          <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
             <ShieldAlert aria-hidden="true" />
           </div>
-          <h1 className="studio-destination-subtitle">
+          <h1 className={authTitleClass}>
             {t("reset.invalidLinkTitle")}
           </h1>
-          <p className="studio-auth-sub">{t("reset.invalidLinkBody")}</p>
+          <p className={authSubClass}>{t("reset.invalidLinkBody")}</p>
         </div>
         <Link
           className="studio-button studio-dark w-full"
@@ -79,16 +90,16 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <div className="studio-auth-panel" data-studio-reveal="">
-      <div className="studio-auth-heading">
-        <h1 className="studio-destination-subtitle">{t("reset.title")}</h1>
-        <p className="studio-auth-sub">{t("reset.subtitle")}</p>
+    <div className={authPanelClass} data-studio-reveal="">
+      <div className={authHeadingClass}>
+        <h1 className={authTitleClass}>{t("reset.title")}</h1>
+        <p className={authSubClass}>{t("reset.subtitle")}</p>
       </div>
 
       <form className="grid gap-4" onSubmit={submit} noValidate>
         {formError && <FormError>{formError}</FormError>}
-        <div className="studio-field">
-          <label className="studio-field-label" htmlFor="reset-password">
+        <div className={authFieldClass}>
+          <label className={authFieldLabelClass} htmlFor="reset-password">
             {t("newPassword")}
           </label>
           <PasswordInput
@@ -104,8 +115,8 @@ export function ResetPasswordForm() {
             <p className="text-xs text-muted-foreground">{t("passwordHint")}</p>
           )}
         </div>
-        <div className="studio-field">
-          <label className="studio-field-label" htmlFor="reset-confirm">
+        <div className={authFieldClass}>
+          <label className={authFieldLabelClass} htmlFor="reset-confirm">
             {t("confirmPassword")}
           </label>
           <PasswordInput

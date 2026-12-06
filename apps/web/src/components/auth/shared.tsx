@@ -4,10 +4,28 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
+export const authPanelClass =
+  "grid w-[calc(100%_-_2.5rem)] max-w-[24.5rem] gap-7 motion-safe:animate-[studio-auth-in_500ms_var(--studio-ease)_both]";
+export const authHeadingClass = "grid gap-[0.85rem]";
+export const authTitleClass =
+  "studio-destination-subtitle text-[clamp(2rem,5vw,2.65rem)]";
+export const authSubClass =
+  "text-[0.95rem] leading-[1.6] text-muted-foreground";
+export const authFieldClass = "grid gap-[0.45rem]";
+export const authFieldLabelClass =
+  "flex items-baseline justify-between gap-3 text-[0.8rem] font-semibold";
+export const authInputClass =
+  "min-h-[3.1rem] w-full rounded-[0.55rem] border border-border bg-white px-[0.95rem] text-[0.95rem] text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/65 focus-visible:border-ring focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ring)_22%,transparent)] aria-invalid:border-[#b4472f]";
+export const authNoteClass =
+  "text-center text-[0.86rem] leading-[1.6] text-muted-foreground [&_a]:font-semibold [&_a]:text-primary [&_a:hover]:underline [&_a:hover]:underline-offset-[0.3em] [&_button]:font-semibold [&_button]:text-primary [&_button:hover]:underline [&_button:hover]:underline-offset-[0.3em] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:text-muted-foreground [&_button:disabled]:no-underline";
+
 export function FormError({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p className="studio-form-error" role="alert">
+    <p
+      className="rounded-[0.55rem] border border-[color-mix(in_srgb,#b4472f_35%,transparent)] bg-[color-mix(in_srgb,#b4472f_7%,var(--background))] px-[0.95rem] py-3 text-[0.85rem] leading-[1.5] text-[#8c3520]"
+      role="alert"
+    >
       {children}
     </p>
   );
@@ -15,7 +33,9 @@ export function FormError({ children }: { children: ReactNode }) {
 
 export function FieldError({ children }: { children?: ReactNode }) {
   if (!children) return null;
-  return <p className="studio-field-error">{children}</p>;
+  return (
+    <p className="text-[0.78rem] leading-[1.4] text-[#b4472f]">{children}</p>
+  );
 }
 
 export function SubmitButton({
@@ -101,10 +121,10 @@ export function PasswordInput({
   const t = useTranslations("Auth");
   const [visible, setVisible] = useState(false);
   return (
-    <div className="studio-input-wrap">
+    <div className="relative">
       <input
         id={id}
-        className="studio-input"
+        className={`${authInputClass} pr-12`}
         type={visible ? "text" : "password"}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -113,7 +133,7 @@ export function PasswordInput({
       />
       <button
         type="button"
-        className="studio-input-toggle"
+        className="absolute inset-y-0 right-[0.4rem] grid w-10 place-items-center rounded-[0.45rem] text-muted-foreground hover:text-foreground [&_svg]:size-[1.1rem]"
         onClick={() => setVisible((current) => !current)}
         aria-label={visible ? t("hidePassword") : t("showPassword")}
       >

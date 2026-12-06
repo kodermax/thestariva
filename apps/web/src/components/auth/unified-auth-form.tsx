@@ -5,6 +5,14 @@ import { useState } from "react";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
 import {
+  authFieldClass,
+  authFieldLabelClass,
+  authHeadingClass,
+  authInputClass,
+  authNoteClass,
+  authPanelClass,
+  authSubClass,
+  authTitleClass,
   FieldError,
   FormError,
   GoogleButton,
@@ -125,24 +133,27 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
   }
 
   return (
-    <div className="studio-auth-panel" data-studio-reveal="">
-      <div className="studio-auth-heading">
-        <h1 className="studio-destination-subtitle">
+    <div className={authPanelClass} data-studio-reveal="">
+      <div className={authHeadingClass}>
+        <h1 className={authTitleClass}>
           {mode === "signup" ? t("signUpTitle") : t("signInTitle")}
         </h1>
-        <p className="studio-auth-sub">
+        <p className={authSubClass}>
           {mode === "signup" ? t("signUpSubtitle") : t("signInSubtitle")}
         </p>
       </div>
 
       <GoogleButton loading={googleLoading} onClick={signInWithGoogle} />
 
-      <div className="studio-auth-divider">{t("orUseEmail")}</div>
+      <div className="flex items-center gap-[0.9rem] text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground before:flex-1 before:border-t before:content-[''] after:flex-1 after:border-t after:content-['']">
+        {t("orUseEmail")}
+      </div>
 
-      <fieldset className="studio-auth-methods">
+      <fieldset className="grid grid-cols-2 gap-[0.18rem] rounded-full border border-border bg-muted p-1">
         <legend className="sr-only">{t("orUseEmail")}</legend>
         <button
           type="button"
+          className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
           aria-pressed={method === "code"}
           onClick={() => setMethod("code")}
         >
@@ -150,6 +161,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         </button>
         <button
           type="button"
+          className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
           aria-pressed={method === "password"}
           onClick={() => setMethod("password")}
         >
@@ -160,13 +172,13 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
       {method === "code" ? (
         <form className="grid gap-4" onSubmit={submitCode} noValidate>
           {formError && <FormError>{formError}</FormError>}
-          <div className="studio-field">
-            <label className="studio-field-label" htmlFor="auth-email">
+          <div className={authFieldClass}>
+            <label className={authFieldLabelClass} htmlFor="auth-email">
               {t("email")}
             </label>
             <input
               id="auth-email"
-              className="studio-input"
+              className={authInputClass}
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -185,13 +197,13 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
       ) : (
         <form className="grid gap-4" onSubmit={submitPassword} noValidate>
           {formError && <FormError>{formError}</FormError>}
-          <div className="studio-field">
-            <label className="studio-field-label" htmlFor="auth-email-password">
+          <div className={authFieldClass}>
+            <label className={authFieldLabelClass} htmlFor="auth-email-password">
               {t("email")}
             </label>
             <input
               id="auth-email-password"
-              className="studio-input"
+              className={authInputClass}
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -203,11 +215,16 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
             />
             <FieldError>{emailError}</FieldError>
           </div>
-          <div className="studio-field">
-            <label className="studio-field-label" htmlFor="auth-password">
+          <div className={authFieldClass}>
+            <label className={authFieldLabelClass} htmlFor="auth-password">
               {t("password")}
               {mode === "signin" && (
-                <Link href="/auth/forgot-password">{t("forgotPassword")}</Link>
+                <Link
+                  className="text-[0.75rem] font-medium text-muted-foreground hover:text-primary hover:underline hover:underline-offset-[0.3em]"
+                  href="/auth/forgot-password"
+                >
+                  {t("forgotPassword")}
+                </Link>
               )}
             </label>
             <PasswordInput
@@ -239,7 +256,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         </form>
       )}
 
-      <p className="studio-auth-note">
+      <p className={authNoteClass}>
         {mode === "signup" ? (
           <>
             {t("haveAccount")} <Link href="/auth/login">{t("signInLink")}</Link>

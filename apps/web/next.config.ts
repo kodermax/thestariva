@@ -57,7 +57,6 @@ const config: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.blob.vercel-storage.com" },
-      { protocol: "https", hostname: "cdn.stariva.ru" },
     ],
   },
   async headers() {
