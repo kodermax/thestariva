@@ -80,6 +80,7 @@ describe("admin.masterclasses", () => {
         level: "intermediate",
         priceCents: 69000,
         currency: "RUB",
+        boostyUrl: "https://boosty.to/thestariva/posts/macrame-tree",
         whatYouLearn: ["Square knot", "Rep knot"],
         materials: ["Cotton cord — 100 m"],
         translations: {
@@ -94,6 +95,9 @@ describe("admin.masterclasses", () => {
     );
     expect(created.category).toBe("interior");
     expect(created.priceCents).toBe(69000);
+    expect(created.boostyUrl).toBe(
+      "https://boosty.to/thestariva/posts/macrame-tree",
+    );
     expect(created.translations.fr?.title).toBe("Sapin de Noël en macramé");
 
     const updated = await call(

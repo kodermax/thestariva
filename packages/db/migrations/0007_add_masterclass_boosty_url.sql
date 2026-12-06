@@ -1,0 +1,1 @@
+ALTER TABLE "masterclasses" ADD COLUMN "boosty_url" varchar(512);

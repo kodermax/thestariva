@@ -32,6 +32,7 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
     currency: row.currency,
     featured: row.featured,
     coverUrl: row.coverUrl,
+    boostyUrl: row.boostyUrl,
     materials: row.materials,
     translations: row.translations,
     lessonsCount: row.lessons.length,

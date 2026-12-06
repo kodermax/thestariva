@@ -165,9 +165,15 @@ async function TutorialDetails({ params }: TutorialProps) {
               </p>
               <a
                 className="studio-button studio-dark"
-                href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`}
+                href={
+                  tutorial.boostyUrl ??
+                  `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`
+                }
+                target={tutorial.boostyUrl ? "_blank" : undefined}
+                rel={tutorial.boostyUrl ? "noopener noreferrer" : undefined}
               >
-                {t("askAbout")} <ArrowUpRight aria-hidden="true" />
+                {tutorial.boostyUrl ? t("buyOnBoosty") : t("askAbout")}{" "}
+                <ArrowUpRight aria-hidden="true" />
               </a>
             </div>
             <Link
