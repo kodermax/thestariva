@@ -6,12 +6,17 @@ import { initAuth } from ".";
 import { recordUserAuthEvent, resolveLoginMethod } from "./auth-events";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
+let hookDb: Awaited<ReturnType<typeof createTestDb>>;
 
 beforeAll(async () => {
-  testDb = await createTestDb();
+  // PGlite startup + migrations take seconds — keep them out of test timeouts.
+  [testDb, hookDb] = await Promise.all([createTestDb(), createTestDb()]);
 });
 
-afterAll(() => testDb.close());
+afterAll(async () => {
+  await testDb.close();
+  await hookDb.close();
+});
 
 describe("resolveLoginMethod", () => {
   it("resolves email, OTP and OAuth callback methods", () => {
@@ -76,7 +81,6 @@ describe("recordUserAuthEvent", () => {
 
 describe("sign-in audit hook", () => {
   it("writes an auth event when Better Auth creates a session", async () => {
-    const hookDb = await createTestDb();
     const auth = initAuth({
       baseUrl: "http://localhost:3000",
       productionUrl: "http://localhost:3000",
@@ -109,6 +113,5 @@ describe("sign-in audit hook", () => {
       country: "FR",
       locale: "fr-FR",
     });
-    await hookDb.close();
   });
 });

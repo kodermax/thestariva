@@ -34,9 +34,9 @@ const difficultyLabelKeys = {
 } as const;
 
 const heroImageClass =
-  "studio-hero-image relative isolate aspect-[1.43] overflow-hidden rounded-t-[0.55rem] bg-[#c8b194] max-[760px]:aspect-[1.2]";
+  "relative isolate aspect-[1.43] overflow-hidden rounded-t-[0.55rem] bg-[#c8b194] max-[760px]:aspect-[1.2]";
 const featuredActionButtonClass =
-  "grid size-[2.75rem] cursor-pointer place-items-center rounded-full border border-[#8e9b64] transition-colors duration-200 hover:bg-studio-night hover:text-studio-lime active:bg-[#343e2c] active:text-studio-cream [&_svg]:size-4";
+  "grid size-[2.75rem] cursor-pointer [--studio-press-scale:0.96] touch-manipulation place-items-center rounded-full border border-[#8e9b64] hover:bg-studio-night hover:text-studio-lime active:bg-[#343e2c] active:text-studio-cream motion-safe:transition-[scale,background-color,color,border-color] motion-safe:duration-200 motion-safe:ease-(--studio-ease) motion-safe:active:scale-[0.96] motion-safe:active:duration-75 [&_svg]:size-4";
 
 export function StudioImage({ alt, src, className, ...props }: ImageProps) {
   const [failedSource, setFailedSource] = useState<ImageProps["src"]>();
@@ -109,6 +109,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
         <StudioImage
           src="/images/hero-macrame.jpg"
           alt=""
+          className="motion-safe:animate-[studio-featured-in_550ms_var(--studio-ease)_both]"
           sizes="(max-width: 760px) 94vw, 55vw"
           preload
         />
@@ -122,7 +123,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
 
   return (
     <figure
-      className="studio-hero-figure min-w-0"
+      className="min-w-0 motion-safe:animate-[studio-rise_850ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:120ms]"
       aria-label={t("featuredGroup")}
     >
       <div className={heroImageClass}>
@@ -141,7 +142,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
           key={tutorial.slug}
           src={tutorial.coverUrl ?? ""}
           alt={tutorial.title}
-          className="object-contain"
+          className="object-contain motion-safe:animate-[studio-featured-in_550ms_var(--studio-ease)_both]"
           sizes="(max-width: 760px) 94vw, (max-width: 1360px) 55vw, 710px"
           preload={index === 0}
         />
@@ -195,7 +196,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
       aria-labelledby="tutorial-title"
     >
       <div
-        className="mb-[1.25rem] flex flex-wrap items-end justify-between gap-x-8 gap-y-[1.25rem]"
+        className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5"
         data-studio-reveal=""
       >
         <h2 id="tutorial-title" className="studio-h2">
@@ -214,7 +215,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
           return (
             <article
               className={cn(
-                "studio-card group/card relative flex flex-col border-b border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-5 has-focus-visible:outline-ring",
+                "studio-card group/card relative flex flex-col [--studio-press-scale:0.986] border-b border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-5 has-focus-visible:outline-ring motion-safe:transition-[scale,box-shadow] motion-safe:duration-230 motion-safe:ease-(--studio-ease) motion-safe:hover:shadow-[0_0.8rem_1.65rem_rgb(30_34_27/9%)] motion-safe:has-[.studio-card-link:active]:scale-[0.986] motion-safe:has-[.studio-card-link:active]:duration-90",
                 isOnly &&
                   "col-span-full grid max-w-5xl grid-cols-1 min-[581px]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
               )}
@@ -231,15 +232,15 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
               >
                 <div
                   className={cn(
-                    "studio-card-image relative isolate aspect-[1/1.05] overflow-hidden rounded-[0.5rem] bg-muted",
+                    "relative isolate aspect-[1/1.05] overflow-hidden rounded-xl bg-muted",
                     isOnly &&
-                      "aspect-[1.25] rounded-[0.65rem_0_0_0.65rem] max-[580px]:aspect-[1/1.05] max-[580px]:rounded-[0.5rem]",
+                      "aspect-[1.25] rounded-[0.65rem_0_0_0.65rem] max-[580px]:aspect-[1/1.05] max-[580px]:rounded-xl",
                   )}
                 >
                   <StudioImage
                     src={tutorial.coverUrl ?? ""}
                     alt={tutorial.title}
-                    className="object-contain"
+                    className="object-contain motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease) motion-safe:group-hover/card:scale-[1.045] motion-safe:group-focus-within/card:scale-[1.045]"
                     sizes="(max-width: 580px) 94vw, (max-width: 860px) 46vw, 390px"
                   />
                   <Badge className="absolute top-[0.9rem] left-[0.9rem] min-h-[1.6rem] bg-[#53614c] px-[0.65rem] text-white">
@@ -249,7 +250,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
               </ViewTransition>
               <div
                 className={cn(
-                  "flex flex-1 flex-col items-start gap-[0.65rem] px-0 pt-[1.25rem] pb-[1.5rem]",
+                  "flex flex-1 flex-col items-start gap-[0.65rem] px-0 pt-5 pb-6",
                   isOnly && "p-[clamp(1.25rem,3.5vw,3rem)]",
                 )}
               >
@@ -286,7 +287,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                         )}
                   </p>
                   <Link
-                    className="studio-text-link studio-card-link after:absolute after:inset-0 after:content-['']"
+                    className="studio-text-link studio-card-link touch-manipulation [--studio-press-scale:0.96] after:absolute after:inset-0 after:content-['']"
                     href={`/tutorials/${tutorial.slug}`}
                     transitionTypes={["studio-nav", "studio-cover"]}
                     aria-label={t("viewClassWithTitle", {
@@ -294,8 +295,11 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                     })}
                   >
                     {t("viewClass")}{" "}
-                    <span className="grid size-[2.3rem] place-items-center rounded-full bg-muted transition-colors duration-200">
-                      <ArrowUpRight aria-hidden="true" />
+                    <span className="grid size-[2.3rem] place-items-center rounded-full bg-muted transition-colors duration-200 group-hover/card:bg-studio-lime group-focus-within/card:bg-studio-lime group-has-[.studio-card-link:active]/card:bg-studio-lime">
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="motion-safe:transition-transform motion-safe:duration-230 motion-safe:ease-(--studio-ease) motion-safe:group-hover/card:translate-x-[0.15rem]"
+                      />
                     </span>
                   </Link>
                 </div>
@@ -333,11 +337,15 @@ export function StudioFaq() {
           </a>
         </p>
       </div>
-      <Accordion className="studio-accordion border-t">
+      <Accordion className="border-t">
         {questions.map(({ question, answer }) => (
           <AccordionItem key={question} value={question} data-studio-reveal="">
-            <AccordionTrigger>{question}</AccordionTrigger>
-            <AccordionContent>{answer}</AccordionContent>
+            <AccordionTrigger className="min-h-[3.65rem] gap-4 px-[0.1rem] font-sans text-[0.98rem] font-[550] tracking-normal max-[640px]:min-h-[3.25rem] max-[640px]:pr-1 max-[640px]:text-[0.9rem]">
+              {question}
+            </AccordionTrigger>
+            <AccordionContent className="leading-[1.65] text-muted-foreground">
+              {answer}
+            </AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>

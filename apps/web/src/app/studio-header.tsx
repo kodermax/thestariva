@@ -169,14 +169,14 @@ export function StudioHeader() {
         >
           <summary
             ref={summary}
-            className="flex min-h-11 w-fit cursor-pointer list-none touch-manipulation items-center gap-[0.6rem] rounded-full border border-border px-[0.85rem] text-[0.8rem] font-semibold active:bg-studio-lime [--studio-press-scale:0.96] [details[open]_&]:border-studio-lime [details[open]_&]:bg-studio-lime [&::-webkit-details-marker]:hidden [&_svg]:size-[1.05rem]"
+            className="flex min-h-11 w-fit cursor-pointer list-none touch-manipulation items-center gap-[0.6rem] rounded-full border border-border px-[0.85rem] text-[0.8rem] font-semibold active:bg-studio-lime motion-safe:transition-[scale,background-color,color,border-color] motion-safe:duration-200 motion-safe:ease-(--studio-ease) motion-safe:active:scale-[0.96] motion-safe:active:duration-75 [--studio-press-scale:0.96] [details[open]_&]:border-studio-lime [details[open]_&]:bg-studio-lime [&::-webkit-details-marker]:hidden [&_svg]:size-[1.05rem]"
           >
             {t("menu")}{" "}
             <Menu aria-hidden="true" className="[details[open]_&]:hidden" />{" "}
             <X aria-hidden="true" className="hidden [details[open]_&]:block" />
           </summary>
           <div
-            className="absolute inset-x-auto right-0 top-[calc(100%+0.55rem)] max-h-[calc(100dvh-6.5rem)] w-[min(100%,25rem)] overflow-auto rounded-[0.9rem] border border-[#3c4437] bg-studio-night p-[clamp(0.9rem,3.8vw,1.35rem)] text-studio-cream shadow-[0_1.15rem_2.5rem_rgb(30_34_27/22%)] [--ring:var(--studio-lime)]"
+            className="absolute inset-x-auto right-0 top-[calc(100%+0.55rem)] max-h-[calc(100dvh-6.5rem)] w-[min(100%,25rem)] overflow-auto rounded-[0.9rem] border border-[#3c4437] bg-studio-night p-[clamp(0.9rem,3.8vw,1.35rem)] text-studio-cream shadow-[0_1.15rem_2.5rem_rgb(30_34_27/22%)] [--ring:var(--studio-lime)] motion-safe:animate-[studio-rise_300ms_var(--studio-ease)_both]"
             data-studio-mobile-panel=""
           >
             <nav aria-label={t("mainNavigation")} className="grid">

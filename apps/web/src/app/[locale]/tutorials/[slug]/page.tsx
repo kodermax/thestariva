@@ -117,12 +117,13 @@ async function TutorialDetails({ params }: TutorialProps) {
             share={{ "studio-cover": "studio-cover-morph", default: "none" }}
           >
             <div
-              className="studio-card-image relative isolate aspect-[1.12] overflow-hidden rounded-[0.5rem] bg-muted min-[761px]:col-start-1 min-[761px]:row-span-2 min-[761px]:row-start-1 min-[761px]:aspect-[4/4.6]"
+              className="relative isolate aspect-[1.12] overflow-hidden rounded-xl bg-muted min-[761px]:col-start-1 min-[761px]:row-span-2 min-[761px]:row-start-1 min-[761px]:aspect-[4/4.6]"
               data-studio-reveal=""
             >
               <StudioImage
                 src={tutorial.coverUrl ?? ""}
                 alt={tutorial.title}
+                className="motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease)"
                 sizes="(max-width: 767px) 100vw, 580px"
               />
             </div>
