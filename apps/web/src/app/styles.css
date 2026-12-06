@@ -12,6 +12,7 @@
   --color-clay: var(--clay);
   --color-clay-hover: var(--clay-hover);
   --color-sage: var(--sage);
+  --color-brass: var(--brass);
   --color-pine: #465343;
   --color-pine-deep: #292e27;
   --color-studio-night: var(--studio-night);
@@ -26,30 +27,31 @@
  * anywhere inside .studio.
  */
 .studio {
-  --background: #f7f6ef;
-  --foreground: #1e221b;
-  --muted: #eeece2;
-  --muted-foreground: #575e53;
-  --secondary: #eeece2;
-  --secondary-foreground: #414e43;
-  --border: #d7d9ca;
-  --input: #d7d9ca;
-  --ring: #58744e;
-  --primary: #495736;
-  --primary-foreground: #fff;
-  --sage: #58744e;
-  --clay: #e5edb2;
-  --clay-hover: #d7e48e;
-  --studio-night: #1e221b;
-  --studio-cream: #f7f6ef;
-  --studio-lime: #e5edb2;
+  --background: #f5f1e8;
+  --foreground: #241f19;
+  --muted: #ebe4d8;
+  --muted-foreground: #696155;
+  --secondary: #ebe4d8;
+  --secondary-foreground: #3f4738;
+  --border: #d6ccbd;
+  --input: #d6ccbd;
+  --ring: #4c5a40;
+  --primary: #4c5a40;
+  --primary-foreground: #f8f4ec;
+  --sage: #687558;
+  --brass: #84643d;
+  --clay: #e2e5d2;
+  --clay-hover: #cfd6ba;
+  --studio-night: #241f19;
+  --studio-cream: #f5f1e8;
+  --studio-lime: #e2e5d2;
   --studio-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Layout shell: centered column with responsive gutters. */
 @utility studio-shell {
   margin-inline: auto;
-  width: min(100% - 6rem, 76rem);
+  width: min(100% - 6rem, 80rem);
   @media (max-width: 1000px) {
     width: calc(100% - 3rem);
   }
@@ -63,25 +65,31 @@
 
 /* Serif display headings. */
 @utility studio-h1 {
+  font-family: var(--font-studio-serif), Georgia, serif;
+  font-optical-sizing: auto;
   font-weight: 560;
-  letter-spacing: -0.071em;
-  font-size: clamp(4.5rem, 9.8vw, 9.25rem);
-  line-height: 0.81;
+  letter-spacing: -0.024em;
+  font-size: clamp(3.9rem, 7.2vw, 7.2rem);
+  line-height: 0.9;
 }
 @utility studio-h2 {
+  font-family: var(--font-studio-serif), Georgia, serif;
+  font-optical-sizing: auto;
   font-weight: 540;
-  letter-spacing: -0.053em;
-  font-size: clamp(2.6rem, 5vw, 5.1rem);
+  letter-spacing: -0.018em;
+  font-size: clamp(2.55rem, 4.6vw, 4.65rem);
   line-height: 0.98;
   text-wrap: balance;
   @media (max-width: 640px) {
-    font-size: clamp(2.2rem, 8.5vw, 3rem);
+    font-size: clamp(2.25rem, 8vw, 3.05rem);
   }
 }
 @utility studio-h3 {
-  font-weight: 570;
-  letter-spacing: -0.045em;
-  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-family: var(--font-studio-serif), Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.35rem, 2vw, 1.78rem);
   line-height: 1.12;
 }
 
@@ -94,10 +102,11 @@
   justify-content: center;
   gap: 0.65rem;
   border: 1px solid transparent;
-  border-radius: 100px;
-  padding: 0.65rem 1.1rem;
-  font-weight: 600;
-  font-size: 0.875rem;
+  border-radius: 0.28rem;
+  padding: 0.68rem 1.18rem;
+  font-weight: 620;
+  font-size: 0.86rem;
+  letter-spacing: 0.005em;
   touch-action: manipulation;
   transition:
     background-color 0.18s,
@@ -150,25 +159,25 @@
   background: var(--foreground);
   color: var(--background);
   &:active {
-    background: #343e2c;
+    background: #3a332b;
     color: var(--studio-cream);
   }
   @media (hover: hover) {
     &:hover {
-      background: #41443d;
+      background: #40372e;
     }
   }
 }
 @utility studio-primary {
-  background: var(--clay);
-  color: #22130f;
+  background: var(--primary);
+  color: var(--primary-foreground);
   &:active {
-    background: var(--clay-hover);
-    color: var(--studio-night);
+    background: #3d4933;
+    color: var(--studio-cream);
   }
   @media (hover: hover) {
     &:hover {
-      background: var(--clay-hover);
+      background: #3d4933;
     }
   }
 }
@@ -193,17 +202,24 @@
   }
 }
 
-/* Small uppercase kicker line. */
+/* Editorial section label. */
 @utility studio-kicker {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.105em;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--primary);
+  gap: 0.7rem;
+  letter-spacing: 0.025em;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--brass);
   line-height: 1.55;
+  &::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    flex: none;
+    background: currentcolor;
+    opacity: 0.55;
+  }
   & svg {
     width: 1.05rem;
     height: 1.05rem;
@@ -211,26 +227,36 @@
 }
 /* Muted body copy. */
 @utility studio-intro {
-  max-width: 33rem;
-  font-size: 1.06rem;
+  max-width: 34rem;
+  font-size: 1.04rem;
   color: var(--muted-foreground);
-  line-height: 1.75;
+  line-height: 1.72;
+}
+
+/* Subtle woven-paper backdrop used behind contain-fit product photography. */
+@utility studio-image-backdrop {
+  background:
+    radial-gradient(circle at 24% 10%, rgb(255 255 255 / 42%), transparent 34%),
+    linear-gradient(135deg, rgb(255 255 255 / 20%), transparent 52%),
+    var(--muted);
 }
 
 /* Destination pages (tutorial detail, legal). */
 @utility studio-destination-title {
   font-family: var(--font-studio-serif), Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  font-size: clamp(2.85rem, 6vw, 5rem);
+  font-optical-sizing: auto;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.65rem, 5.3vw, 4.8rem);
   line-height: 1;
   text-wrap: balance;
 }
 @utility studio-destination-subtitle {
   font-family: var(--font-studio-serif), Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-optical-sizing: auto;
+  font-weight: 560;
+  letter-spacing: -0.014em;
+  font-size: clamp(1.8rem, 3vw, 2.45rem);
   line-height: 1.05;
 }
 
@@ -316,19 +342,6 @@
     z-index: 2;
   }
 
-  @supports (animation-timeline: scroll()) {
-    [data-studio-header]::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 -1px;
-      height: 2px;
-      pointer-events: none;
-      background: var(--primary);
-      transform-origin: left center;
-      animation: studio-scroll-progress linear both;
-      animation-timeline: scroll(root block);
-    }
-  }
 }
 
 @keyframes studio-page-out {
@@ -365,15 +378,6 @@
   to {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes studio-scroll-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 

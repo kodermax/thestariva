@@ -20,7 +20,7 @@ export function StudioDestination({
       <StudioHeader />
       <StudioPageTransition>
         <main>
-          <div className="studio-shell studio-destination">
+          <div className="studio-shell studio-destination pt-[clamp(1.1rem,2.4vw,2rem)] pb-[clamp(3rem,6vw,5.5rem)]">
             <Link
               className="studio-text-link mb-8"
               href={backToTutorials ? "/#tutorials" : "/"}
