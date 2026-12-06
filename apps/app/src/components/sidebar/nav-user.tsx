@@ -20,7 +20,6 @@ import {
 } from "@thestariva/ui";
 import { useTranslations } from "next-intl";
 import { authClient } from "~/auth/client";
-import { useRouter } from "~/i18n/navigation";
 
 function getInitials(name: string): string {
   return name
@@ -42,12 +41,13 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar();
   const t = useTranslations("Navigation");
-  const router = useRouter();
   const initials = getInitials(user.name);
 
   const handleLogout = async () => {
     await authClient.signOut();
-    router.push(paths.auth.login);
+    // Hard navigation: the client router cache still holds the prefetched
+    // authenticated pages, so router.push can serve stale content.
+    window.location.assign(paths.auth.login);
   };
 
   return (

@@ -72,14 +72,16 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
           return;
         }
         toast.success(t("otp.codeVerified"));
-        router.push(paths.dashboard.root);
+        // Hard navigation: the client router cache holds the login redirect
+        // prefetched while anonymous, so router.push never reaches the server.
+        window.location.assign(paths.dashboard.root);
       } catch (_error) {
         toast.error(t("otp.invalidCode"));
       } finally {
         setLoading(false);
       }
     },
-    [email, router, t],
+    [email, t],
   );
 
   useEffect(() => {
