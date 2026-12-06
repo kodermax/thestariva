@@ -113,6 +113,5 @@ describe("sign-in audit hook", () => {
       country: "FR",
       locale: "fr-FR",
     });
-    await hookDb.close();
   });
 });
