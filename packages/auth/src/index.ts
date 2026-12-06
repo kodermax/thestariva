@@ -82,7 +82,7 @@ export function initAuth<
         language: {
           type: "string",
           required: false,
-          input: false,
+          input: true,
           defaultValue: "en",
         },
       },
@@ -121,6 +121,10 @@ export function initAuth<
         productionURL: options.productionUrl,
       }),
       emailOTP({
+        changeEmail: {
+          enabled: true,
+          verifyCurrentEmail: true,
+        },
         async sendVerificationOTP(data, ctx) {
           if (options.sendEmail) {
             const accountEmail =

@@ -192,6 +192,7 @@
     "intro": "Votre compte est prêt, que vous ayez acheté un tutoriel ou non. Gardez votre progression, activez un code quand vous en avez un et commencez avec un tutoriel gratuit quand vous voulez.",
     "signOut": "Se déconnecter",
     "signingOut": "Déconnexion…",
+    "signOutFailed": "Impossible de vous déconnecter. Réessayez.",
     "statsOwned": "Vos tutoriels",
     "statsFree": "Gratuits pour commencer",
     "accountEmail": "E-mail du compte",
@@ -219,6 +220,116 @@
         "conflict": "Ce code a déjà été activé par un autre compte.",
         "unauthorized": "Reconnectez-vous pour activer votre code.",
         "generic": "Une erreur est survenue. Réessayez dans un instant."
+      }
+    },
+    "settingsLink": "Paramètres du compte",
+    "settings": {
+      "kicker": "Paramètres du compte",
+      "navigationLabel": "Sections des paramètres du compte",
+      "backToDashboard": "Retour à votre Studio",
+      "profileTab": "Profil",
+      "securityTab": "Sécurité",
+      "profileMetadataTitle": "Paramètres du profil",
+      "securityMetadataTitle": "Paramètres de sécurité",
+      "profileTitle": "Profil et e-mail",
+      "profileDescription": "Modifiez le nom et la langue utilisés dans votre compte, puis changez votre e-mail de connexion en toute sécurité.",
+      "securityTitle": "Mot de passe et sécurité de connexion",
+      "securityDescription": "Créez ou modifiez le mot de passe utilisé pour vous connecter, puis vérifiez les appareils avec des sessions actives.",
+      "account": {
+        "title": "Informations du profil",
+        "description": "Choisissez le nom affiché dans votre compte et la langue utilisée pour les e-mails.",
+        "name": "Nom",
+        "nameHelp": "Utilisez 2 à 30 caractères. Ce nom apparaît dans votre compte Studio et dans les e-mails.",
+        "language": "Langue préférée",
+        "languageHelp": "Utilisée pour les e-mails du compte et les communications du Studio lorsqu’elle est disponible.",
+        "languages": {
+          "en": "Anglais",
+          "fr": "Français",
+          "es": "Espagnol"
+        },
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "success": "Les informations de votre profil ont été enregistrées.",
+        "errors": {
+          "unauthorized": "Reconnectez-vous pour modifier votre compte.",
+          "generic": "Impossible d’enregistrer vos modifications. Réessayez.",
+          "name": "Saisissez un nom de 2 à 30 caractères.",
+          "language": "Choisissez une langue."
+        }
+      },
+      "email": {
+        "title": "Adresse e-mail",
+        "description": "Changez l’e-mail utilisé pour vous connecter. Nous vérifions votre adresse actuelle et la nouvelle afin de protéger votre compte.",
+        "currentEmail": "E-mail actuel",
+        "newEmail": "Nouvelle adresse e-mail",
+        "stepOneHelp": "Nous enverrons d’abord un code à usage unique à votre adresse e-mail actuelle.",
+        "sendCurrentCode": "Envoyer le code à l’e-mail actuel",
+        "sending": "Envoi…",
+        "currentCodeSent": "Nous avons envoyé un code à 6 chiffres à {email}. Saisissez-le pour continuer.",
+        "currentCode": "Code reçu sur l’e-mail actuel",
+        "verifyCurrent": "Vérifier et continuer",
+        "verifying": "Vérification…",
+        "newCodeSent": "Nous avons maintenant envoyé un code à 6 chiffres à {email}. Saisissez-le pour terminer le changement.",
+        "newCode": "Code reçu sur le nouvel e-mail",
+        "confirmChange": "Changer l’e-mail",
+        "changing": "Changement de l’e-mail…",
+        "startOver": "Recommencer",
+        "success": "Votre e-mail de connexion est maintenant {email}.",
+        "changeAnother": "Changer à nouveau l’e-mail",
+        "errors": {
+          "invalidEmail": "Saisissez une adresse e-mail valide.",
+          "sameEmail": "Saisissez une autre adresse e-mail.",
+          "invalidCode": "Ce code est invalide ou expiré. Vérifiez-le puis réessayez.",
+          "generic": "Impossible de changer votre e-mail. Réessayez."
+        }
+      },
+      "password": {
+        "title": "Changer le mot de passe",
+        "description": "Choisissez un nouveau mot de passe pour vous connecter par e-mail.",
+        "createTitle": "Créer un mot de passe",
+        "createDescription": "Votre compte n’a pas encore de mot de passe. Créez-en un si vous voulez aussi vous connecter avec e-mail et mot de passe, en plus des codes à usage unique ou de Google.",
+        "currentPassword": "Mot de passe actuel",
+        "newPassword": "Nouveau mot de passe",
+        "confirmPassword": "Confirmez le nouveau mot de passe",
+        "passwordHelp": "Utilisez au moins {min} caractères.",
+        "revokeOtherSessions": "Déconnecter les autres appareils",
+        "revokeOtherSessionsDescription": "Garde cet appareil connecté et termine vos autres sessions.",
+        "change": "Changer le mot de passe",
+        "changing": "Changement du mot de passe…",
+        "changed": "Votre mot de passe a été changé.",
+        "create": "Créer le mot de passe",
+        "creating": "Création du mot de passe…",
+        "created": "Votre mot de passe a été créé. Vous pouvez maintenant l’utiliser pour vous connecter.",
+        "errors": {
+          "currentRequired": "Saisissez votre mot de passe actuel.",
+          "newRequired": "Saisissez un nouveau mot de passe.",
+          "confirmRequired": "Confirmez votre nouveau mot de passe.",
+          "tooShort": "Utilisez au moins 8 caractères.",
+          "tooLong": "Utilisez au maximum 128 caractères.",
+          "mismatch": "Les mots de passe ne correspondent pas.",
+          "same": "Choisissez un mot de passe différent de l’actuel.",
+          "invalidCurrent": "Le mot de passe actuel est incorrect.",
+          "unauthorized": "Reconnectez-vous pour continuer.",
+          "validation": "Vérifiez les champs du mot de passe puis réessayez.",
+          "generic": "Impossible de mettre à jour votre mot de passe. Réessayez."
+        }
+      },
+      "sessions": {
+        "title": "Sessions actives",
+        "description": "Ces appareils sont actuellement connectés à votre compte. Déconnectez toute session que vous ne reconnaissez pas.",
+        "current": "Cet appareil",
+        "unknownDevice": "Appareil inconnu",
+        "unknownLocation": "Lieu indisponible",
+        "lastActive": "actif le {time}",
+        "revoke": "Déconnecter",
+        "revoking": "Déconnexion…",
+        "revoked": "La session a été déconnectée.",
+        "empty": "Aucune session active trouvée.",
+        "errors": {
+          "current": "Utilisez le bouton principal de déconnexion pour quitter cet appareil.",
+          "unauthorized": "Reconnectez-vous pour gérer les sessions.",
+          "generic": "Impossible de déconnecter cette session. Réessayez."
+        }
       }
     }
   },

@@ -192,6 +192,7 @@
     "intro": "Your account is ready whether you have bought a tutorial or not. Save your progress, activate a code when you have one, and start with a free tutorial whenever you like.",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
+    "signOutFailed": "We couldn't sign you out. Please try again.",
     "statsOwned": "Your tutorials",
     "statsFree": "Free to start",
     "accountEmail": "Account email",
@@ -219,6 +220,116 @@
         "conflict": "This code has already been activated by another account.",
         "unauthorized": "Please sign in again to activate your code.",
         "generic": "Something went wrong. Please try again in a moment."
+      }
+    },
+    "settingsLink": "Account settings",
+    "settings": {
+      "kicker": "Account settings",
+      "navigationLabel": "Account settings sections",
+      "backToDashboard": "Back to your Studio",
+      "profileTab": "Profile",
+      "securityTab": "Security",
+      "profileMetadataTitle": "Profile settings",
+      "securityMetadataTitle": "Security settings",
+      "profileTitle": "Profile and email",
+      "profileDescription": "Update the name and language used across your account, and change your sign-in email securely.",
+      "securityTitle": "Password and sign-in security",
+      "securityDescription": "Set or change the password you use to sign in, and review devices with active sessions.",
+      "account": {
+        "title": "Profile details",
+        "description": "Choose how your name appears in your account and which language we use for emails.",
+        "name": "Name",
+        "nameHelp": "Use 2–30 characters. This name appears in your Studio account and emails.",
+        "language": "Preferred language",
+        "languageHelp": "Used for account emails and Studio communications when available.",
+        "languages": {
+          "en": "English",
+          "fr": "French",
+          "es": "Spanish"
+        },
+        "save": "Save changes",
+        "saving": "Saving…",
+        "success": "Your profile details were saved.",
+        "errors": {
+          "unauthorized": "Please sign in again to update your account.",
+          "generic": "We could not save your changes. Please try again.",
+          "name": "Enter a name between 2 and 30 characters.",
+          "language": "Choose a language."
+        }
+      },
+      "email": {
+        "title": "Email address",
+        "description": "Change the email you use to sign in. We verify both your current and new address, so your account stays protected.",
+        "currentEmail": "Current email",
+        "newEmail": "New email address",
+        "stepOneHelp": "First we will send a one-time code to your current email address.",
+        "sendCurrentCode": "Send code to current email",
+        "sending": "Sending…",
+        "currentCodeSent": "We sent a 6-digit code to {email}. Enter it to continue.",
+        "currentCode": "Code from current email",
+        "verifyCurrent": "Verify and continue",
+        "verifying": "Verifying…",
+        "newCodeSent": "Now we sent a 6-digit code to {email}. Enter it to finish changing your email.",
+        "newCode": "Code from new email",
+        "confirmChange": "Change email",
+        "changing": "Changing email…",
+        "startOver": "Start over",
+        "success": "Your sign-in email is now {email}.",
+        "changeAnother": "Change email again",
+        "errors": {
+          "invalidEmail": "Enter a valid email address.",
+          "sameEmail": "Enter a different email address.",
+          "invalidCode": "That code is invalid or expired. Check it and try again.",
+          "generic": "We could not change your email. Please try again."
+        }
+      },
+      "password": {
+        "title": "Change password",
+        "description": "Choose a new password for signing in with email.",
+        "createTitle": "Create a password",
+        "createDescription": "Your account does not have a password yet. Create one if you want to sign in with email and password as well as one-time codes or Google.",
+        "currentPassword": "Current password",
+        "newPassword": "New password",
+        "confirmPassword": "Confirm new password",
+        "passwordHelp": "Use at least {min} characters.",
+        "revokeOtherSessions": "Sign out other devices",
+        "revokeOtherSessionsDescription": "Keeps this device signed in and ends your other sessions.",
+        "change": "Change password",
+        "changing": "Changing password…",
+        "changed": "Your password was changed.",
+        "create": "Create password",
+        "creating": "Creating password…",
+        "created": "Your password was created. You can now use it to sign in.",
+        "errors": {
+          "currentRequired": "Enter your current password.",
+          "newRequired": "Enter a new password.",
+          "confirmRequired": "Confirm your new password.",
+          "tooShort": "Use at least 8 characters.",
+          "tooLong": "Use no more than 128 characters.",
+          "mismatch": "The passwords do not match.",
+          "same": "Choose a password different from your current one.",
+          "invalidCurrent": "The current password is incorrect.",
+          "unauthorized": "Please sign in again to continue.",
+          "validation": "Check the password fields and try again.",
+          "generic": "We could not update your password. Please try again."
+        }
+      },
+      "sessions": {
+        "title": "Active sessions",
+        "description": "These devices are currently signed in to your account. Sign out any session you do not recognize.",
+        "current": "This device",
+        "unknownDevice": "Unknown device",
+        "unknownLocation": "Location unavailable",
+        "lastActive": "last active {time}",
+        "revoke": "Sign out",
+        "revoking": "Signing out…",
+        "revoked": "The session was signed out.",
+        "empty": "No active sessions found.",
+        "errors": {
+          "current": "Use the main sign-out button to leave this device.",
+          "unauthorized": "Please sign in again to manage sessions.",
+          "generic": "We could not sign out that session. Please try again."
+        }
       }
     }
   },

@@ -71,6 +71,7 @@ export const redeemCode = protectedProcedure
           .where(
             and(
               eq(ActivationCode.id, code.id),
+              isNull(ActivationCode.redeemedAt),
               or(
                 isNull(ActivationCode.redeemedByUserId),
                 eq(ActivationCode.redeemedByUserId, userId),

@@ -20,6 +20,7 @@ export function RedeemCodeForm() {
     redeemCodeAction,
     initialState,
   );
+  const invalidCode = state.status === "error" && state.reason === "invalid";
 
   return (
     <form className="grid gap-4" action={formAction} noValidate>
@@ -47,11 +48,14 @@ export function RedeemCodeForm() {
           autoComplete="off"
           spellCheck={false}
           placeholder={t("placeholder")}
-          aria-invalid={state.status === "error" && state.reason === "invalid"}
+          aria-invalid={invalidCode}
+          aria-describedby={invalidCode ? "redeem-code-error" : undefined}
           required
         />
-        {state.status === "error" && state.reason === "invalid" ? (
-          <FieldError>{t("errors.invalid")}</FieldError>
+        {invalidCode ? (
+          <FieldError id="redeem-code-error" role="alert">
+            {t("errors.invalid")}
+          </FieldError>
         ) : null}
       </div>
       <SubmitButton loading={pending}>

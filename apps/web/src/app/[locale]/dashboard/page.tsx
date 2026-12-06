@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { RedeemCodeForm } from "~/components/dashboard/redeem-code-form";
 import { SignOutButton } from "~/components/dashboard/sign-out-button";
+import { env } from "~/env";
 import { Link, redirect } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
 import { getAccountDashboardData } from "~/lib/account.server";
@@ -69,6 +70,7 @@ async function AccountContent({ params }: DashboardPageProps) {
     locale as Locale,
   );
   const firstName = user.name?.trim().split(/\s+/)[0];
+  const appOrigin = env.APP_URL.replace(/\/+$/, "");
 
   return (
     <div className="grid max-w-6xl gap-[clamp(2.5rem,5vw,4.5rem)]">
@@ -83,7 +85,15 @@ async function AccountContent({ params }: DashboardPageProps) {
             </h1>
             <p className="studio-intro">{t("intro")}</p>
           </div>
-          <SignOutButton />
+          <div className="flex flex-wrap gap-3">
+            <Link
+              className="studio-button studio-button-sm studio-outline"
+              href="/dashboard/settings"
+            >
+              {t("settingsLink")}
+            </Link>
+            <SignOutButton />
+          </div>
         </div>
         <dl className="grid max-w-2xl grid-cols-2 gap-4 text-[0.88rem] sm:grid-cols-3">
           <div className="border-t border-border pt-3">
@@ -126,6 +136,7 @@ async function AccountContent({ params }: DashboardPageProps) {
                   key={masterclass.slug}
                   masterclass={masterclass}
                   actionLabel={t("openTutorial")}
+                  href={`${appOrigin}/masterclasses/${encodeURIComponent(masterclass.slug)}`}
                 />
               ))}
             </div>
@@ -173,6 +184,7 @@ async function AccountContent({ params }: DashboardPageProps) {
                 key={masterclass.slug}
                 masterclass={masterclass}
                 actionLabel={t("startFree")}
+                href={`${appOrigin}/masterclasses/${encodeURIComponent(masterclass.slug)}`}
               />
             ))}
           </div>
@@ -185,14 +197,16 @@ async function AccountContent({ params }: DashboardPageProps) {
 function MasterclassCard({
   masterclass,
   actionLabel,
+  href,
 }: {
   masterclass: CatalogMasterclass;
   actionLabel: string;
+  href: string;
 }) {
   return (
     <article className="grid overflow-hidden border border-border bg-background">
-      <Link
-        href={`/tutorials/${masterclass.slug}`}
+      <a
+        href={href}
         className="group grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 p-4"
       >
         <StudioProductImage
@@ -222,7 +236,7 @@ function MasterclassCard({
             {actionLabel} <ArrowRight aria-hidden="true" />
           </span>
         </div>
-      </Link>
+      </a>
     </article>
   );
 }

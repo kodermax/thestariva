@@ -31,10 +31,24 @@ export function FormError({ children }: { children: ReactNode }) {
   );
 }
 
-export function FieldError({ children }: { children?: ReactNode }) {
+export function FieldError({
+  children,
+  id,
+  role,
+}: {
+  children?: ReactNode;
+  id?: string;
+  role?: "alert";
+}) {
   if (!children) return null;
   return (
-    <p className="text-[0.78rem] leading-[1.4] text-[#b4472f]">{children}</p>
+    <p
+      id={id}
+      role={role}
+      className="text-[0.78rem] leading-[1.4] text-[#b4472f]"
+    >
+      {children}
+    </p>
   );
 }
 
@@ -107,16 +121,22 @@ export function GoogleButton({
 
 export function PasswordInput({
   id,
+  name,
   value,
   onChange,
   autoComplete,
   invalid,
+  describedBy,
+  required,
 }: {
   id: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   autoComplete: "current-password" | "new-password";
   invalid?: boolean;
+  describedBy?: string;
+  required?: boolean;
 }) {
   const t = useTranslations("Auth");
   const [visible, setVisible] = useState(false);
@@ -124,12 +144,15 @@ export function PasswordInput({
     <div className="relative">
       <input
         id={id}
+        name={name}
         className={`${authInputClass} pr-12`}
         type={visible ? "text" : "password"}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
         aria-invalid={invalid}
+        aria-describedby={describedBy}
+        required={required}
       />
       <button
         type="button"

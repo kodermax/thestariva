@@ -192,6 +192,7 @@
     "intro": "Tu cuenta está lista tanto si has comprado un tutorial como si no. Guarda tu progreso, activa un código cuando tengas uno y empieza con un tutorial gratuito cuando quieras.",
     "signOut": "Cerrar sesión",
     "signingOut": "Cerrando sesión…",
+    "signOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
     "statsOwned": "Tus tutoriales",
     "statsFree": "Gratis para empezar",
     "accountEmail": "Email de la cuenta",
@@ -219,6 +220,116 @@
         "conflict": "Este código ya fue activado por otra cuenta.",
         "unauthorized": "Inicia sesión de nuevo para activar tu código.",
         "generic": "Algo salió mal. Inténtalo de nuevo en un momento."
+      }
+    },
+    "settingsLink": "Configuración de la cuenta",
+    "settings": {
+      "kicker": "Configuración de la cuenta",
+      "navigationLabel": "Secciones de configuración de la cuenta",
+      "backToDashboard": "Volver a tu Studio",
+      "profileTab": "Perfil",
+      "securityTab": "Seguridad",
+      "profileMetadataTitle": "Configuración del perfil",
+      "securityMetadataTitle": "Configuración de seguridad",
+      "profileTitle": "Perfil y email",
+      "profileDescription": "Actualiza el nombre y el idioma de tu cuenta, y cambia tu email de inicio de sesión de forma segura.",
+      "securityTitle": "Contraseña y seguridad de inicio de sesión",
+      "securityDescription": "Crea o cambia la contraseña que usas para iniciar sesión y revisa los dispositivos con sesiones activas.",
+      "account": {
+        "title": "Datos del perfil",
+        "description": "Elige cómo aparece tu nombre en la cuenta y qué idioma usamos para los emails.",
+        "name": "Nombre",
+        "nameHelp": "Usa entre 2 y 30 caracteres. Este nombre aparece en tu cuenta del Studio y en los emails.",
+        "language": "Idioma preferido",
+        "languageHelp": "Se usa para los emails de la cuenta y las comunicaciones del Studio cuando está disponible.",
+        "languages": {
+          "en": "Inglés",
+          "fr": "Francés",
+          "es": "Español"
+        },
+        "save": "Guardar cambios",
+        "saving": "Guardando…",
+        "success": "Los datos de tu perfil se guardaron.",
+        "errors": {
+          "unauthorized": "Inicia sesión de nuevo para actualizar tu cuenta.",
+          "generic": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
+          "name": "Escribe un nombre de entre 2 y 30 caracteres.",
+          "language": "Elige un idioma."
+        }
+      },
+      "email": {
+        "title": "Dirección de email",
+        "description": "Cambia el email que usas para iniciar sesión. Verificamos tu dirección actual y la nueva para proteger tu cuenta.",
+        "currentEmail": "Email actual",
+        "newEmail": "Nueva dirección de email",
+        "stepOneHelp": "Primero enviaremos un código de un solo uso a tu dirección de email actual.",
+        "sendCurrentCode": "Enviar código al email actual",
+        "sending": "Enviando…",
+        "currentCodeSent": "Hemos enviado un código de 6 dígitos a {email}. Introdúcelo para continuar.",
+        "currentCode": "Código del email actual",
+        "verifyCurrent": "Verificar y continuar",
+        "verifying": "Verificando…",
+        "newCodeSent": "Ahora hemos enviado un código de 6 dígitos a {email}. Introdúcelo para terminar el cambio.",
+        "newCode": "Código del nuevo email",
+        "confirmChange": "Cambiar email",
+        "changing": "Cambiando email…",
+        "startOver": "Empezar de nuevo",
+        "success": "Tu email de inicio de sesión ahora es {email}.",
+        "changeAnother": "Cambiar el email otra vez",
+        "errors": {
+          "invalidEmail": "Introduce una dirección de email válida.",
+          "sameEmail": "Introduce una dirección de email diferente.",
+          "invalidCode": "Ese código no es válido o ha caducado. Revísalo e inténtalo de nuevo.",
+          "generic": "No se pudo cambiar tu email. Inténtalo de nuevo."
+        }
+      },
+      "password": {
+        "title": "Cambiar contraseña",
+        "description": "Elige una nueva contraseña para iniciar sesión con email.",
+        "createTitle": "Crear una contraseña",
+        "createDescription": "Tu cuenta aún no tiene contraseña. Crea una si quieres iniciar sesión con email y contraseña, además de códigos de un solo uso o Google.",
+        "currentPassword": "Contraseña actual",
+        "newPassword": "Nueva contraseña",
+        "confirmPassword": "Confirma la nueva contraseña",
+        "passwordHelp": "Usa al menos {min} caracteres.",
+        "revokeOtherSessions": "Cerrar sesión en otros dispositivos",
+        "revokeOtherSessionsDescription": "Mantiene este dispositivo conectado y cierra tus demás sesiones.",
+        "change": "Cambiar contraseña",
+        "changing": "Cambiando contraseña…",
+        "changed": "Tu contraseña se cambió.",
+        "create": "Crear contraseña",
+        "creating": "Creando contraseña…",
+        "created": "Tu contraseña se creó. Ya puedes usarla para iniciar sesión.",
+        "errors": {
+          "currentRequired": "Introduce tu contraseña actual.",
+          "newRequired": "Introduce una nueva contraseña.",
+          "confirmRequired": "Confirma tu nueva contraseña.",
+          "tooShort": "Usa al menos 8 caracteres.",
+          "tooLong": "Usa como máximo 128 caracteres.",
+          "mismatch": "Las contraseñas no coinciden.",
+          "same": "Elige una contraseña distinta de la actual.",
+          "invalidCurrent": "La contraseña actual es incorrecta.",
+          "unauthorized": "Inicia sesión de nuevo para continuar.",
+          "validation": "Revisa los campos de contraseña e inténtalo de nuevo.",
+          "generic": "No se pudo actualizar tu contraseña. Inténtalo de nuevo."
+        }
+      },
+      "sessions": {
+        "title": "Sesiones activas",
+        "description": "Estos dispositivos tienen la sesión de tu cuenta iniciada. Cierra cualquier sesión que no reconozcas.",
+        "current": "Este dispositivo",
+        "unknownDevice": "Dispositivo desconocido",
+        "unknownLocation": "Ubicación no disponible",
+        "lastActive": "activa el {time}",
+        "revoke": "Cerrar sesión",
+        "revoking": "Cerrando sesión…",
+        "revoked": "La sesión se cerró.",
+        "empty": "No se encontraron sesiones activas.",
+        "errors": {
+          "current": "Usa el botón principal de cerrar sesión para salir de este dispositivo.",
+          "unauthorized": "Inicia sesión de nuevo para gestionar las sesiones.",
+          "generic": "No se pudo cerrar esa sesión. Inténtalo de nuevo."
+        }
       }
     }
   },
