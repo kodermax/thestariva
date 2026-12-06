@@ -107,10 +107,22 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
   return (
     <figure className="studio-hero-figure" aria-label={t("featuredGroup")}>
       <div className="studio-hero-image">
+        {tutorial.coverUrl && (
+          <Image
+            key={`backdrop-${tutorial.slug}`}
+            src={tutorial.coverUrl}
+            alt=""
+            fill
+            aria-hidden="true"
+            className="studio-hero-backdrop"
+            sizes="(max-width: 760px) 94vw, (max-width: 1360px) 55vw, 710px"
+          />
+        )}
         <StudioImage
           key={tutorial.slug}
           src={tutorial.coverUrl ?? ""}
           alt={tutorial.title}
+          className="object-contain"
           sizes="(max-width: 760px) 94vw, (max-width: 1360px) 55vw, 710px"
           preload={index === 0}
         />

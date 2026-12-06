@@ -666,6 +666,12 @@
   background: #c8b194;
 }
 
+.studio-hero-backdrop {
+  object-fit: cover;
+  scale: 1.2;
+  filter: blur(1.4rem) saturate(1.05) brightness(0.98);
+}
+
 .studio-hero-caption {
   display: flex;
   align-items: center;
