@@ -46,6 +46,17 @@ export const env = createEnv({
     // Hatchet (background jobs). Unset: @thestariva/jobs runs work inline.
     HATCHET_CLIENT_TOKEN: z.string().optional(),
 
+    // Boosty integration: access token of the blog owner's web session
+    // (the private api.boosty.to API has no official author tokens). The
+    // token expires — rotate it by copying a fresh one from the browser.
+    BOOSTY_ACCESS_TOKEN: z.string().optional(),
+    BOOSTY_BLOG_NAME: z.string().optional(),
+    // Signing secret (`whsec_…`) of the Resend inbound webhook that triggers
+    // the Boosty sales sync when a purchase notification email arrives.
+    RESEND_INBOUND_WEBHOOK_SECRET: z.string().optional(),
+    // Public marketing site URL, used in buyer-facing emails.
+    WEBSITE_URL: z.string().optional(),
+
     // Object storage. Cloudflare R2 is the primary provider;
     // the AWS_* variables below are the fallback (MinIO locally / AWS S3).
     // R2 credentials: Cloudflare dashboard → R2 → Manage R2 API Tokens.
@@ -90,6 +101,10 @@ export const env = createEnv({
     BLOB_PUBLIC_STORE_ID: process.env.BLOB_PUBLIC_STORE_ID,
     BLOB_PUBLIC_READ_WRITE_TOKEN: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
     HATCHET_CLIENT_TOKEN: process.env.HATCHET_CLIENT_TOKEN,
+    BOOSTY_ACCESS_TOKEN: process.env.BOOSTY_ACCESS_TOKEN,
+    BOOSTY_BLOG_NAME: process.env.BOOSTY_BLOG_NAME,
+    RESEND_INBOUND_WEBHOOK_SECRET: process.env.RESEND_INBOUND_WEBHOOK_SECRET,
+    WEBSITE_URL: process.env.WEBSITE_URL,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,

@@ -1,3 +1,4 @@
+import MasterclassAccessEmail from "./emails/masterclass-access";
 import OtpSignInEmail from "./emails/otp-sign-in";
 import ResetPasswordEmail from "./emails/reset-password";
 import WelcomeEmail from "./emails/welcome";
@@ -10,4 +11,9 @@ export {
   type TemplateEmail,
   withEmailSubject,
 } from "./templates";
-export { OtpSignInEmail, ResetPasswordEmail, WelcomeEmail };
+export {
+  MasterclassAccessEmail,
+  OtpSignInEmail,
+  ResetPasswordEmail,
+  WelcomeEmail,
+};

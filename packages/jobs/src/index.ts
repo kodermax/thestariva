@@ -78,3 +78,26 @@ export async function dispatchVideoTranscode(
     }),
   );
 }
+
+/**
+ * Runs the Boosty sales sync (new purchases → activation code emails) via
+ * Hatchet when configured, otherwise inline in this process. Triggered by the
+ * Resend inbound webhook whenever a purchase notification email arrives.
+ */
+export async function dispatchBoostySalesSync(): Promise<void> {
+  if (jobsEnabled) {
+    try {
+      const { boostySalesSyncTask } = await import("./workflows/boosty-sales");
+      await boostySalesSyncTask.runNoWait({});
+      return;
+    } catch (error) {
+      logger.warn("jobs.enqueue_failed", {
+        task: "boosty-sales-sync",
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const { syncBoostySales } = await import("./workflows/boosty-sync");
+  await syncBoostySales();
+}

@@ -21,6 +21,7 @@ async function main() {
 
   // Loaded after the check: creating the Hatchet client throws without a token.
   const {
+    boostySalesSyncTask,
     hatchet,
     helloWorldTask,
     processDocumentWorkflow,
@@ -31,6 +32,7 @@ async function main() {
 
   const worker = await hatchet.worker("acme-worker", {
     workflows: [
+      boostySalesSyncTask,
       sendEmailTask,
       helloWorldTask,
       scheduledWorkflow,

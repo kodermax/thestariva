@@ -1,5 +1,8 @@
 import { normalizeEmailLocale } from "@thestariva/config";
 
+import MasterclassAccessEmail, {
+  type MasterclassAccessEmailProps,
+} from "./emails/masterclass-access";
 import OtpSignInEmail, {
   type OtpSignInEmailProps,
   resolveOtpEmailType,
@@ -10,6 +13,7 @@ import { sendEmail } from "./send";
 import { emailCopy, formatEmailCopy } from "./translations";
 
 const templates = {
+  "masterclass-access": MasterclassAccessEmail,
   "otp-sign-in": OtpSignInEmail,
   "reset-password": ResetPasswordEmail,
   welcome: WelcomeEmail,
@@ -47,6 +51,12 @@ export function getEmailSubject<T extends EmailTemplate>(
   const copy = emailCopy[locale];
 
   switch (template) {
+    case "masterclass-access": {
+      const accessProps = props as MasterclassAccessEmailProps;
+      return formatEmailCopy(copy.masterclassAccess.subject, {
+        masterclassTitle: accessProps.masterclassTitle,
+      });
+    }
     case "otp-sign-in": {
       const otpProps = props as OtpSignInEmailProps;
       return copy.otp[resolveOtpEmailType(otpProps)].subject;

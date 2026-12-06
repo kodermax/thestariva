@@ -4,6 +4,7 @@
  * Importing this module creates the Hatchet client, which throws without
  * HATCHET_CLIENT_TOKEN. App code should go through `@thestariva/jobs` instead.
  */
+export { boostySalesSyncTask } from "./boosty-sales";
 export { hatchet } from "./client";
 export type { HelloWorldInput } from "./hello-world";
 export { helloWorldTask } from "./hello-world";

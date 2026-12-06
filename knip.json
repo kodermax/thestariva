@@ -29,6 +29,9 @@
     },
     "tooling/tailwind": {
       "ignoreDependencies": ["@tailwindcss/postcss", "postcss", "tailwindcss"]
+    },
+    "packages/jobs": {
+      "entry": ["src/**/*.test.ts"]
     }
   }
 }
