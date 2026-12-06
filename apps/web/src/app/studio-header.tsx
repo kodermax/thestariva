@@ -21,7 +21,7 @@ export function Wordmark({
   return (
     <Link
       className={cn(
-        "inline-flex w-fit items-center gap-[0.55rem] whitespace-nowrap text-[clamp(1.2rem,2vw,1.55rem)] leading-none font-[640] tracking-[-0.06em]",
+        "inline-flex w-fit items-center gap-[0.55rem] whitespace-nowrap font-serif text-[clamp(1.34rem,2vw,1.68rem)] leading-none font-[560] tracking-[-0.035em]",
         className,
       )}
       href="/"
@@ -30,11 +30,11 @@ export function Wordmark({
     >
       <span
         className={cn(
-          "grid aspect-square w-8 place-items-center rounded-[0.42rem] bg-studio-night text-studio-lime",
+          "grid aspect-square w-7 place-items-center text-primary",
           iconClassName,
         )}
       >
-        <BrandMark size={24} />
+        <BrandMark size={27} />
       </span>
       {SITE_NAME}
     </Link>
@@ -137,11 +137,11 @@ export function StudioHeader() {
       className="sticky top-0 z-10 border-b border-border bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-lg [view-transition-name:studio-header]"
       data-studio-header=""
     >
-      <div className="studio-shell grid min-h-[4.65rem] grid-cols-[1fr_auto_1fr] items-center gap-5 max-[1000px]:relative max-[1000px]:min-h-[4.2rem] max-[1000px]:grid-cols-[minmax(0,1fr)_auto] max-[1000px]:gap-3">
-        <Wordmark className="max-[1000px]:text-[1.32rem]" />
+      <div className="studio-shell grid min-h-[4.8rem] grid-cols-[1fr_auto_1fr] items-center gap-5 max-[1000px]:relative max-[1000px]:min-h-[4.2rem] max-[1000px]:grid-cols-[minmax(0,1fr)_auto] max-[1000px]:gap-3">
+        <Wordmark className="max-[1000px]:text-[1.38rem]" />
         <nav
           aria-label={t("mainNavigation")}
-          className="flex flex-wrap items-center justify-center gap-[clamp(1rem,2.8vw,2.4rem)] text-[0.82rem] font-medium max-[1000px]:hidden [&_a:hover]:underline [&_a:hover]:underline-offset-[0.4em]"
+          className="flex flex-wrap items-center justify-center gap-[clamp(1.35rem,3vw,2.7rem)] text-[0.82rem] font-[540] text-muted-foreground max-[1000px]:hidden [&_a]:transition-colors [&_a]:duration-200 [&_a:hover]:text-foreground"
         >
           <StudioNavLinks />
         </nav>
@@ -176,12 +176,12 @@ export function StudioHeader() {
             <X aria-hidden="true" className="hidden [details[open]_&]:block" />
           </summary>
           <div
-            className="absolute inset-x-auto right-0 top-[calc(100%+0.55rem)] max-h-[calc(100dvh-6.5rem)] w-[min(100%,25rem)] overflow-auto rounded-[0.9rem] border border-[#3c4437] bg-studio-night p-[clamp(0.9rem,3.8vw,1.35rem)] text-studio-cream shadow-[0_1.15rem_2.5rem_rgb(30_34_27/22%)] [--ring:var(--studio-lime)] motion-safe:animate-[studio-rise_300ms_var(--studio-ease)_both]"
+            className="absolute inset-x-auto right-0 top-[calc(100%+0.55rem)] max-h-[calc(100dvh-6.5rem)] w-[min(100%,25rem)] overflow-auto rounded-[0.35rem] border border-white/12 bg-studio-night p-[clamp(0.9rem,3.8vw,1.35rem)] text-studio-cream shadow-[0_1.15rem_2.5rem_rgb(36_31_25/22%)] [--ring:var(--studio-lime)] motion-safe:animate-[studio-rise_300ms_var(--studio-ease)_both]"
             data-studio-mobile-panel=""
           >
             <nav aria-label={t("mainNavigation")} className="grid">
               <StudioNavLinks
-                linkClassName="flex min-h-[3.2rem] items-center border-b border-studio-cream/20 text-[1.15rem] font-[550] tracking-[-0.035em]"
+                linkClassName="flex min-h-[3.35rem] items-center border-b border-studio-cream/18 font-serif text-[1.38rem] font-[540] tracking-[-0.03em]"
                 onNavigate={closeMenu}
               />
             </nav>

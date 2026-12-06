@@ -127,24 +127,22 @@ export default async function Page({ params }: HomePageProps) {
       <StudioPageTransition>
         <main id="main">
           <section className="studio-hero" aria-labelledby="hero-title">
-            <div className="studio-shell grid items-center gap-[clamp(1.75rem,4vw,4.5rem)] py-[clamp(1.5rem,3vw,3.25rem)] max-[760px]:gap-[1.55rem] max-[760px]:pt-8 max-[760px]:pb-5 min-[761px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+            <div className="studio-shell grid items-center gap-[clamp(2rem,4.5vw,5rem)] py-[clamp(2rem,4vw,4.5rem)] max-[760px]:gap-[1.8rem] max-[760px]:pt-8 max-[760px]:pb-6 min-[761px]:grid-cols-[minmax(0,0.92fr)_minmax(0,0.78fr)]">
               <div>
                 <p className="studio-kicker motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards]">
                   {t("kicker")}
                 </p>
                 <h1
                   id="hero-title"
-                  className="studio-h1 mt-[1.2rem] mb-[1.8rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(4rem,15vw,6.7rem)] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:80ms]"
+                  className="studio-h1 mt-[1.35rem] mb-[1.65rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(3.75rem,14vw,6rem)] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:80ms]"
                 >
                   {t("heroTitleStart")}{" "}
-                  <span className="block text-primary">
-                    {t("heroTitleAccent")}
-                  </span>
+                  <span className="block">{t("heroTitleAccent")}</span>
                 </h1>
-                <p className="studio-intro max-w-96 leading-[1.6] max-[760px]:text-base motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:160ms]">
+                <p className="studio-intro max-w-108 leading-[1.68] max-[760px]:text-base motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:160ms]">
                   {t("intro")}
                 </p>
-                <div className="mt-[1.6rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-[1.15rem] max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:240ms]">
+                <div className="mt-[1.8rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-5 max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem] motion-safe:animate-[studio-rise_650ms_var(--studio-ease)_backwards] motion-safe:[animation-delay:240ms]">
                   <a
                     className="studio-button studio-primary max-[760px]:min-h-12 max-[760px]:px-[0.9rem]"
                     href="#tutorials"
@@ -158,11 +156,11 @@ export default async function Page({ params }: HomePageProps) {
               </div>
               <FeaturedProjects items={catalog} />
             </div>
-            <ul className="studio-shell grid grid-cols-3 border-y border-border py-[1.15rem] text-muted-foreground max-[760px]:grid-cols-1 max-[760px]:py-0">
+            <ul className="studio-shell grid grid-cols-3 border-y border-border py-[1.05rem] text-muted-foreground max-[760px]:grid-cols-1 max-[760px]:py-0">
               {trustItems.map(({ icon: Icon, label }) => (
                 <li
                   key={label}
-                  className="flex items-center justify-center gap-[0.65rem] border-border text-[0.8rem] max-[760px]:min-h-[2.65rem] max-[760px]:justify-start max-[760px]:gap-[0.7rem] max-[760px]:border-t max-[760px]:first:border-t-0 min-[761px]:border-s min-[761px]:first:border-s-0 [&_svg]:size-4 [&_svg]:flex-none [&_svg]:text-primary"
+                  className="flex items-center justify-center gap-[0.65rem] border-border text-[0.8rem] max-[760px]:min-h-[2.65rem] max-[760px]:justify-start max-[760px]:gap-[0.7rem] max-[760px]:border-t max-[760px]:first:border-t-0 min-[761px]:border-s min-[761px]:first:border-s-0 [&_svg]:size-4 [&_svg]:flex-none [&_svg]:text-brass"
                   data-studio-reveal=""
                 >
                   <Icon aria-hidden="true" />
@@ -173,11 +171,11 @@ export default async function Page({ params }: HomePageProps) {
           </section>
           <TutorialGrid items={catalog} />
           <section
-            className="border-y border-border bg-[#e9ebdd]"
+            className="border-y border-studio-night bg-studio-night text-studio-cream [--border:rgb(245_241_232/16%)] [--muted-foreground:#c9c1b3] [--primary:var(--studio-lime)] [--ring:var(--studio-lime)]"
             id="how-it-works"
             aria-labelledby="process-title"
           >
-            <div className="studio-shell grid grid-cols-1 items-start gap-y-[1.8rem] py-[clamp(3.5rem,6vw,6rem)] min-[761px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] min-[761px]:gap-[clamp(1.5rem,6vw,6rem)]">
+            <div className="studio-shell grid grid-cols-1 items-start gap-y-8 py-[clamp(4rem,7vw,7rem)] min-[761px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] min-[761px]:gap-[clamp(2rem,6vw,6rem)]">
               <div
                 className="grid justify-items-start gap-[1.45rem]"
                 data-studio-reveal=""
@@ -189,7 +187,7 @@ export default async function Page({ params }: HomePageProps) {
                   {t("processTitle")}
                 </h2>
                 <Link
-                  className="studio-button studio-outline"
+                  className="studio-button border-white/24 text-studio-cream hover:bg-white/8"
                   href="/dashboard"
                   transitionTypes={["studio-nav"]}
                 >
@@ -200,23 +198,23 @@ export default async function Page({ params }: HomePageProps) {
                 {steps.map(({ icon: Icon, title, description }, index) => (
                   <li
                     key={title}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-[0.55rem] border-t border-[#b5bdab] py-5 min-[761px]:gap-[0.7rem]"
+                    className="grid grid-cols-[minmax(3.6rem,auto)_minmax(0,1fr)] gap-[0.85rem] border-t border-white/14 py-6 min-[761px]:gap-[1.15rem]"
                     data-studio-reveal=""
                   >
-                    <span
-                      className="pt-[0.3rem] text-[0.82rem] font-[650] text-primary"
-                      aria-hidden="true"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                    <div className="flex items-start gap-[0.55rem] pt-[0.2rem] text-studio-lime">
+                      <span
+                        className="font-serif text-[1.8rem] leading-none font-[520] tracking-[-0.03em]"
+                        aria-hidden="true"
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <Icon aria-hidden="true" className="mt-[0.2rem] size-4" />
+                    </div>
                     <div>
                       <h3 className="studio-h3">{title}</h3>
-                      <p className="mt-[0.45rem] text-[0.9rem] leading-[1.6] text-muted-foreground">
+                      <p className="mt-[0.45rem] max-w-136 text-[0.92rem] leading-[1.65] text-muted-foreground">
                         {description}
                       </p>
-                    </div>
-                    <div className="grid size-10 place-items-center rounded-full bg-studio-cream text-primary min-[761px]:size-[2.8rem] [&_svg]:size-[1.12rem]">
-                      <Icon aria-hidden="true" />
                     </div>
                   </li>
                 ))}
@@ -224,30 +222,27 @@ export default async function Page({ params }: HomePageProps) {
             </div>
           </section>
           <section
-            className="studio-shell my-[clamp(3rem,7vw,7rem)] grid grid-cols-1 items-stretch overflow-hidden rounded-[0.55rem] bg-studio-night text-studio-cream [--muted-foreground:#d8ddcf] [--primary:var(--studio-lime)] [--ring:var(--studio-lime)] min-[761px]:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]"
+            className="studio-shell my-[clamp(4rem,7vw,7.5rem)] grid grid-cols-1 items-center gap-[clamp(2rem,5vw,5rem)] min-[761px]:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)]"
             id="about"
             aria-labelledby="about-title"
           >
             <div
-              className="group/about relative isolate aspect-[1.35] overflow-hidden bg-muted"
+              className="group/about relative isolate aspect-[1.34] overflow-hidden rounded-lg studio-image-backdrop"
               data-studio-reveal=""
             >
               <StudioImage
                 src="/images/maker-studio.jpg"
                 alt={t("aboutImageAlt")}
-                className="motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease) motion-safe:group-hover/about:scale-[1.045]"
-                sizes="(max-width: 760px) 100vw, (max-width: 1270px) 50vw, 620px"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease) motion-safe:group-hover/about:scale-[1.025]"
+                sizes="(max-width: 760px) 100vw, (max-width: 1270px) 58vw, 730px"
               />
             </div>
-            <div
-              className="self-center p-[clamp(1.25rem,5vw,2.2rem)] min-[761px]:p-[clamp(1.5rem,4vw,4rem)]"
-              data-studio-reveal=""
-            >
+            <div data-studio-reveal="">
               <p className="studio-kicker">{t("aboutKicker")}</p>
-              <h2 id="about-title" className="studio-h2 mt-3 mb-4">
+              <h2 id="about-title" className="studio-h2 mt-4 mb-5">
                 {t("aboutTitle")}
               </h2>
-              <div className="flex max-w-136 flex-col gap-3.5 leading-[1.75] text-muted-foreground">
+              <div className="flex max-w-136 flex-col gap-4 border-l border-border pl-[clamp(1rem,2.5vw,1.75rem)] leading-[1.78] text-muted-foreground">
                 <p>{t("aboutFirst")}</p>
                 <p>{t("aboutSecond")}</p>
               </div>
@@ -260,7 +255,7 @@ export default async function Page({ params }: HomePageProps) {
         <div className="studio-shell">
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-6 pb-8">
             <div data-studio-reveal="">
-              <Wordmark iconClassName="bg-studio-lime text-studio-night" />
+              <Wordmark iconClassName="text-studio-lime" />
               <p className="mt-2 text-[0.78rem] text-[#e0e0d8]">
                 {t("footerTagline")}
               </p>
@@ -276,7 +271,7 @@ export default async function Page({ params }: HomePageProps) {
                     key={href}
                     href={href}
                     transitionTypes={["studio-nav"]}
-                    className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
+                    className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-studio-lime"
                   >
                     {label}
                   </Link>
@@ -284,7 +279,7 @@ export default async function Page({ params }: HomePageProps) {
                   <a
                     key={href}
                     href={href}
-                    className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
+                    className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-studio-lime"
                   >
                     {label}
                   </a>
@@ -292,7 +287,7 @@ export default async function Page({ params }: HomePageProps) {
               )}
               <a
                 href="mailto:info@thestariva.com"
-                className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-[#f3bea9]"
+                className="inline-flex items-center gap-1.5 text-[0.83rem] font-medium hover:text-studio-lime"
               >
                 <Mail aria-hidden="true" className="size-3.5" />{" "}
                 {t("contactSupport")}

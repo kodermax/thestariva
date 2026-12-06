@@ -102,7 +102,17 @@
     "buyOnBoosty": "Comprar en Boosty",
     "alreadyHaveCode": "¿Ya tienes un código de acceso?",
     "breadcrumbHome": "Inicio",
-    "breadcrumbMasterclasses": "Las clases magistrales"
+    "breadcrumbMasterclasses": "Las clases magistrales",
+    "whatYouLearnTitle": "Lo que aprenderás",
+    "materialsTitle": "Materiales y herramientas",
+    "lessonsTitle": "Estructura del curso",
+    "freePreview": "Vista previa gratuita",
+    "pdfIncluded": "El patrón PDF imprimible está incluido.",
+    "studioNotesTitle": "Notas del estudio",
+    "readyTitle": "¿Quieres empezar?",
+    "readyBody": "El pago se procesa de forma segura en Boosty. Tu compra incluye acceso de por vida a todo el contenido de la clase magistral.",
+    "readyBodyEmail": "Escríbeme y te ayudaré a acceder a esta clase magistral. Una vez activado, tu acceso a todo el contenido no caduca.",
+    "lifetimeAccess": "Acceso de por vida"
   },
   "Auth": {
     "signInTitle": "Te damos la bienvenida",
