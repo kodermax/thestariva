@@ -229,12 +229,13 @@ export default async function Page({ params }: HomePageProps) {
             aria-labelledby="about-title"
           >
             <div
-              className="studio-about-image relative isolate aspect-[1.35] overflow-hidden bg-muted"
+              className="group/about relative isolate aspect-[1.35] overflow-hidden bg-muted"
               data-studio-reveal=""
             >
               <StudioImage
                 src="/images/maker-studio.jpg"
                 alt={t("aboutImageAlt")}
+                className="motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease) motion-safe:group-hover/about:scale-[1.045]"
                 sizes="(max-width: 760px) 100vw, (max-width: 1270px) 50vw, 620px"
               />
             </div>

@@ -87,6 +87,7 @@
 
 /* Buttons. */
 @utility studio-button {
+  --studio-press-scale: 0.96;
   display: inline-flex;
   min-height: 3.2rem;
   align-items: center;
@@ -97,6 +98,7 @@
   padding: 0.65rem 1.1rem;
   font-weight: 600;
   font-size: 0.875rem;
+  touch-action: manipulation;
   transition:
     background-color 0.18s,
     color 0.18s,
@@ -105,6 +107,25 @@
     width: 1rem;
     height: 1rem;
     flex: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      scale 200ms var(--studio-ease),
+      background-color 200ms,
+      color 200ms,
+      border-color 200ms;
+    &:active {
+      scale: var(--studio-press-scale);
+      transition-duration: 75ms;
+    }
+    & svg {
+      transition: transform 230ms var(--studio-ease);
+    }
+    @media (hover: hover) {
+      &:hover svg {
+        transform: translateX(0.15rem);
+      }
+    }
   }
 }
 @utility studio-button-sm {
@@ -115,6 +136,10 @@
 }
 @utility studio-outline {
   border-color: var(--border);
+  &:active {
+    background: var(--clay-hover);
+    color: var(--studio-night);
+  }
   @media (hover: hover) {
     &:hover {
       background: var(--muted);
@@ -124,6 +149,10 @@
 @utility studio-dark {
   background: var(--foreground);
   color: var(--background);
+  &:active {
+    background: #343e2c;
+    color: var(--studio-cream);
+  }
   @media (hover: hover) {
     &:hover {
       background: #41443d;
@@ -133,6 +162,10 @@
 @utility studio-primary {
   background: var(--clay);
   color: #22130f;
+  &:active {
+    background: var(--clay-hover);
+    color: var(--studio-night);
+  }
   @media (hover: hover) {
     &:hover {
       background: var(--clay-hover);
@@ -218,26 +251,6 @@
     }
   }
 
-  /* Accordion rows read better in the sans face. */
-  & .studio-accordion [data-slot="accordion-trigger"] {
-    min-height: 3.65rem;
-    padding-inline: 0.1rem;
-    gap: 1rem;
-    font-family: var(--font-geist-sans), sans-serif;
-    font-size: 0.98rem;
-    font-weight: 550;
-    letter-spacing: 0;
-    @media (max-width: 640px) {
-      font-size: 0.9rem;
-      min-height: 3.25rem;
-      padding-right: 0.25rem;
-    }
-  }
-  & .studio-accordion [data-slot="accordion-content"] {
-    color: var(--muted-foreground);
-    line-height: 1.65;
-  }
-
 }
 
 @keyframes studio-locale-in {
@@ -249,49 +262,6 @@
     opacity: 1;
     transform: none;
   }
-}
-
-
-
-.studio-card:focus-within .studio-card-link span,
-.studio-card:has(.studio-card-link:active) .studio-card-link span {
-  background: var(--studio-lime);
-}
-
-@media (hover: hover) {
-  .studio-card:hover .studio-card-link span {
-    background: var(--studio-lime);
-  }
-}
-
-
-
-
-
-/* Keep native tap targets and apply instant feedback during contact. */
-.studio :is(.studio-button, .studio-card-link, .studio-featured-actions button, [data-studio-mobile-menu] summary) {
-  --studio-press-scale: 0.96;
-  touch-action: manipulation;
-}
-
-.studio-card {
-  --studio-press-scale: 0.986;
-}
-
-.studio-button.studio-outline:active,
-.studio-button.studio-primary:active {
-  background: var(--clay-hover);
-  color: var(--studio-night);
-}
-
-.studio-button.studio-dark:active,
-.studio-featured-actions button:active {
-  background: #343e2c;
-  color: var(--studio-cream);
-}
-
-[data-studio-mobile-menu] summary:active {
-  background: var(--studio-lime);
 }
 
 ::view-transition {
@@ -344,80 +314,6 @@
 
   ::view-transition-group(.studio-cover-morph) {
     z-index: 2;
-  }
-
-  .studio :is(.studio-button, .studio-featured-actions button, [data-studio-mobile-menu] summary) {
-    transition: scale 200ms var(--studio-ease), background-color 200ms, color 200ms, border-color 200ms;
-  }
-
-  .studio :is(.studio-button, .studio-featured-actions button, [data-studio-mobile-menu] summary):active {
-    scale: var(--studio-press-scale);
-    transition-duration: 75ms;
-  }
-
-  .studio-card {
-    transition: scale 230ms var(--studio-ease), box-shadow 230ms var(--studio-ease);
-  }
-
-  .studio-card:has(.studio-card-link:active) {
-    scale: var(--studio-press-scale);
-    transition-duration: 90ms;
-  }
-
-  .studio-card-link span svg,
-  .studio-button svg {
-    transition: transform 230ms var(--studio-ease);
-  }
-
-  .studio-hero-copy > * {
-    animation: studio-rise 650ms var(--studio-ease) backwards;
-  }
-
-  .studio-hero-copy > :nth-child(2) {
-    animation-delay: 80ms;
-  }
-
-  .studio-hero-copy > :nth-child(3) {
-    animation-delay: 160ms;
-  }
-
-  .studio-hero-copy > :nth-child(4) {
-    animation-delay: 240ms;
-  }
-
-  .studio-hero-figure {
-    animation: studio-rise 850ms var(--studio-ease) 120ms backwards;
-  }
-
-  .studio-hero-image img {
-    animation: studio-featured-in 550ms var(--studio-ease) both;
-  }
-
-  [data-studio-mobile-menu][open] [data-studio-mobile-panel] {
-    animation: studio-rise 300ms var(--studio-ease) both;
-  }
-
-  :is(.studio-card-image, .studio-about-image) img {
-    transition: transform 650ms var(--studio-ease);
-  }
-
-  .studio-card:focus-within img {
-    transform: scale(1.045);
-  }
-
-  @media (hover: hover) {
-    .studio-card:hover {
-      box-shadow: 0 0.8rem 1.65rem rgb(30 34 27 / 9%);
-    }
-
-    .studio-card:hover .studio-card-link span svg,
-    .studio-button:hover svg {
-      transform: translateX(0.15rem);
-    }
-
-    :is(.studio-card, .studio-about-image):hover img {
-      transform: scale(1.045);
-    }
   }
 
   @supports (animation-timeline: scroll()) {
