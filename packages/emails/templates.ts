@@ -1,5 +1,8 @@
 import { normalizeEmailLocale } from "@thestariva/config";
 
+import MasterclassAccessEmail, {
+  type MasterclassAccessEmailProps,
+} from "./emails/masterclass-access";
 import OtpSignInEmail, {
   type OtpSignInEmailProps,
   resolveOtpEmailType,
@@ -10,6 +13,7 @@ import { sendEmail } from "./send";
 import { emailCopy, formatEmailCopy } from "./translations";
 
 const templates = {
+  "masterclass-access": MasterclassAccessEmail,
   "otp-sign-in": OtpSignInEmail,
   "reset-password": ResetPasswordEmail,
   welcome: WelcomeEmail,
@@ -47,6 +51,12 @@ export function getEmailSubject<T extends EmailTemplate>(
   const copy = emailCopy[locale];
 
   switch (template) {
+    case "masterclass-access": {
+      const accessProps = props as MasterclassAccessEmailProps;
+      return formatEmailCopy(copy.masterclassAccess.subject, {
+        masterclassTitle: accessProps.masterclassTitle,
+      });
+    }
     case "otp-sign-in": {
       const otpProps = props as OtpSignInEmailProps;
       return copy.otp[resolveOtpEmailType(otpProps)].subject;
@@ -68,7 +78,10 @@ export function withEmailSubject(message: TemplateEmail): TemplateEmail {
 }
 
 /** Renders `message.template` with its props and sends it. */
-export function sendTemplateEmail(message: TemplateEmail) {
+export function sendTemplateEmail(
+  message: TemplateEmail,
+  options?: { idempotencyKey?: string },
+) {
   const { template, to, subject, props } = message;
   // The union guarantees `props` matches `template`; TS can't correlate the
   // two through the lookup, hence the widened component type.
@@ -78,5 +91,8 @@ export function sendTemplateEmail(message: TemplateEmail) {
     to,
     subject: subject ?? getEmailSubject(template, props),
     react: Template(props),
+    ...(options?.idempotencyKey
+      ? { idempotencyKey: options.idempotencyKey }
+      : {}),
   });
 }

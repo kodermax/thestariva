@@ -45,6 +45,16 @@ type EmailCopy = {
     details: string;
     button: string;
   };
+  masterclassAccess: {
+    subject: string;
+    preview: string;
+    title: string;
+    intro: string;
+    codeLabel: string;
+    instructions: string;
+    button: string;
+    ignore: string;
+  };
 };
 
 export const emailCopy = {
@@ -113,6 +123,19 @@ export const emailCopy = {
       details:
         "Every tutorial includes step-by-step HD video and a printable PDF pattern in metric and imperial measurements.",
       button: "Explore masterclasses",
+    },
+    masterclassAccess: {
+      subject: "Your access to {masterclassTitle}",
+      preview: "Your personal activation code is inside",
+      title: "Your masterclass is waiting",
+      intro:
+        "Hello, {username}! Thank you for your purchase on Boosty — “{masterclassTitle}” is almost yours. Here is your personal activation code:",
+      codeLabel: "Your activation code",
+      instructions:
+        "Enter this one-time code on the site to unlock all video lessons and the printable PDF pattern. Keep it to yourself — it works once.",
+      button: "Activate my access",
+      ignore:
+        "If you did not buy this masterclass, simply ignore this email or write to us — we will sort it out.",
     },
   },
   fr: {
@@ -189,6 +212,19 @@ export const emailCopy = {
         "Chaque tutoriel comprend une vidéo HD pas à pas et un patron PDF imprimable en unités métriques et impériales.",
       button: "Découvrir les masterclass",
     },
+    masterclassAccess: {
+      subject: "Votre accès à {masterclassTitle}",
+      preview: "Votre code d’activation personnel est à l’intérieur",
+      title: "Votre masterclass vous attend",
+      intro:
+        "Bonjour, {username} ! Merci pour votre achat sur Boosty — « {masterclassTitle} » est presque à vous. Voici votre code d’activation personnel :",
+      codeLabel: "Votre code d’activation",
+      instructions:
+        "Saisissez ce code à usage unique sur le site pour débloquer toutes les leçons vidéo et le patron PDF imprimable. Gardez-le pour vous — il ne fonctionne qu’une seule fois.",
+      button: "Activer mon accès",
+      ignore:
+        "Si vous n’avez pas acheté cette masterclass, ignorez simplement cet e-mail ou écrivez-nous — nous réglerons cela ensemble.",
+    },
   },
   es: {
     common: {
@@ -259,6 +295,19 @@ export const emailCopy = {
       details:
         "Cada tutorial incluye vídeo HD paso a paso y un patrón PDF imprimible en unidades métricas e imperiales.",
       button: "Explorar clases magistrales",
+    },
+    masterclassAccess: {
+      subject: "Tu acceso a {masterclassTitle}",
+      preview: "Tu código de activación personal está dentro",
+      title: "Tu clase magistral te espera",
+      intro:
+        "¡Hola, {username}! Gracias por tu compra en Boosty — «{masterclassTitle}» ya casi es tuya. Aquí tienes tu código de activación personal:",
+      codeLabel: "Tu código de activación",
+      instructions:
+        "Introduce este código de un solo uso en el sitio para desbloquear todas las lecciones en vídeo y el patrón PDF imprimible. Guárdalo para ti — funciona una sola vez.",
+      button: "Activar mi acceso",
+      ignore:
+        "Si no compraste esta clase magistral, simplemente ignora este correo o escríbenos — lo solucionaremos.",
     },
   },
 } as const satisfies Record<EmailLocale, EmailCopy>;

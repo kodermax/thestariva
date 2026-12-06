@@ -57,6 +57,20 @@
       "when": 1796537037996,
       "tag": "0007_add_masterclass_boosty_url",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796541410979,
+      "tag": "0008_normal_scream",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796543289773,
+      "tag": "0009_huge_brother_voodoo",
+      "breakpoints": true
     }
   ]
 }

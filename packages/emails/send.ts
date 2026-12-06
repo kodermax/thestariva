@@ -14,6 +14,11 @@ export interface Emails {
   subject: string;
   to: string[];
   from?: string;
+  /**
+   * Resend idempotency key (24 h dedupe window) — pass a stable key derived
+   * from the domain entity when a retry must never re-send the email.
+   */
+  idempotencyKey?: string;
 }
 
 export type EmailHtml = {
@@ -29,9 +34,17 @@ type OutgoingEmail = {
   subject: string;
   html: string;
   text?: string;
+  idempotencyKey?: string;
 };
 
-async function send(email: OutgoingEmail): Promise<void> {
+/**
+ * Delivery outcome. `delivered: false` means the email was NOT handed to any
+ * provider (nothing configured) — callers that record a "sent" marker must
+ * treat it as a failure. Provider/render errors are still thrown.
+ */
+export type EmailDelivery = { delivered: boolean };
+
+async function send(email: OutgoingEmail): Promise<EmailDelivery> {
   if (env.EMAIL_SANDBOX_ENABLED) {
     const mailOptions: Mail.Options = {
       from: email.from,
@@ -47,25 +60,29 @@ async function send(email: OutgoingEmail): Promise<void> {
       port: 2500,
     });
     await transporter.sendMail(mailOptions);
-    return;
+    return { delivered: true };
   }
 
   if (!resend) {
     logger.warn("email.provider_not_configured", {
       hint: "Set RESEND_API_KEY in .env for emails to work",
     });
-    return;
+    return { delivered: false };
   }
 
-  const { error } = await resend.emails.send({
-    from: email.from,
-    to: email.to,
-    subject: email.subject,
-    html: email.html,
-    ...(email.text ? { text: email.text } : {}),
-  });
+  const { error } = await resend.emails.send(
+    {
+      from: email.from,
+      to: email.to,
+      subject: email.subject,
+      html: email.html,
+      ...(email.text ? { text: email.text } : {}),
+    },
+    email.idempotencyKey ? { idempotencyKey: email.idempotencyKey } : undefined,
+  );
   // Resend reports failures in the result instead of rejecting.
   if (error) throw new Error(`${error.name}: ${error.message}`);
+  return { delivered: true };
 }
 
 export const sendEmail = async (email: Emails) => {
@@ -80,6 +97,7 @@ export const sendEmail = async (email: Emails) => {
     subject: email.subject,
     html,
     text,
+    ...(email.idempotencyKey ? { idempotencyKey: email.idempotencyKey } : {}),
   });
 };
 
