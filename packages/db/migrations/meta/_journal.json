@@ -71,6 +71,13 @@
       "when": 1796543289773,
       "tag": "0009_huge_brother_voodoo",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796545821902,
+      "tag": "0010_student_enrollment_progress",
+      "breakpoints": true
     }
   ]
 }

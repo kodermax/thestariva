@@ -10,7 +10,6 @@ interface MasterclassTranslationFields {
   description?: string;
   whatYouLearn?: string[];
   materials?: string[];
-  briefHowTo?: string;
   briefOutro?: string;
 }
 
@@ -53,7 +52,6 @@ export interface RawMasterclass {
   whatYouLearn: string[];
   materials: string[];
   materialFiles: { key: string; label: string }[];
-  briefHowTo: string;
   briefOutro: string;
   briefImageUrl: string | null;
   translations: Partial<
@@ -83,7 +81,6 @@ export interface CatalogMasterclass {
   whatYouLearn: string[];
   materials: string[];
   materialFiles: { key: string; label: string }[];
-  briefHowTo: string;
   briefOutro: string;
   briefImageUrl: string | null;
   lessons: LocalizedLesson[];
@@ -121,7 +118,6 @@ export function localizeMasterclass(
     whatYouLearn,
     materials,
     materialFiles: raw.materialFiles,
-    briefHowTo: translation?.briefHowTo ?? raw.briefHowTo,
     briefOutro: translation?.briefOutro ?? raw.briefOutro,
     briefImageUrl: raw.briefImageUrl,
     lessons: raw.lessons.map((lesson) => {

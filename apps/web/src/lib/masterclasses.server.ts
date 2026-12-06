@@ -2,6 +2,23 @@ import { db } from "@thestariva/db";
 
 import type { RawMasterclass } from "./masterclasses";
 
+type PublicMasterclassTranslation = NonNullable<
+  RawMasterclass["translations"]["fr"]
+>;
+
+function publicMasterclassTranslation(
+  translation: PublicMasterclassTranslation,
+): PublicMasterclassTranslation {
+  return {
+    title: translation.title,
+    subtitle: translation.subtitle,
+    description: translation.description,
+    whatYouLearn: translation.whatYouLearn,
+    materials: translation.materials,
+    briefOutro: translation.briefOutro,
+  };
+}
+
 /**
  * Published masterclasses with aggregated lesson stats, for the public
  * catalog. Cached at the framework level — a fresh deploy or revalidate
@@ -44,10 +61,16 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
     whatYouLearn: row.whatYouLearn,
     materials: row.materials,
     materialFiles: row.materialFiles,
-    briefHowTo: row.briefHowTo,
     briefOutro: row.briefOutro,
     briefImageUrl: row.briefImageUrl,
-    translations: row.translations,
+    translations: {
+      fr: row.translations.fr
+        ? publicMasterclassTranslation(row.translations.fr)
+        : undefined,
+      es: row.translations.es
+        ? publicMasterclassTranslation(row.translations.es)
+        : undefined,
+    },
     lessons: [...row.lessons]
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((lesson) => ({

@@ -8,6 +8,7 @@
  * Current route map:
  *
  *   user.*          – current user profile & account settings  (protected)
+ *   masterclass.*   – student catalog, access and playback     (protected)
  *   post.list       – paginated list of posts                  (public)
  *   post.byId       – single post by UUID                      (public)
  *   post.create     – create a post                            (protected)
@@ -20,11 +21,13 @@
  */
 
 import { adminRouter } from "./admin";
+import { masterclassRouter } from "./masterclass";
 import { postRouter } from "./post";
 import { userRouter } from "./user";
 
 export const appRouter = {
   user: userRouter,
+  masterclass: masterclassRouter,
   post: postRouter,
   admin: adminRouter,
 };
