@@ -88,34 +88,32 @@ function StudioAccountLinks({
   const darkClass = mobile
     ? "min-h-11 bg-studio-lime text-studio-night"
     : "studio-dark";
-  return (
+  return session?.user ? (
+    <Link
+      className={cn("studio-button studio-button-sm", darkClass)}
+      href="/dashboard"
+      transitionTypes={["studio-nav"]}
+      onClick={onNavigate}
+    >
+      {t("myStudio")} <ArrowUpRight aria-hidden="true" />
+    </Link>
+  ) : (
     <>
       <Link
         className={cn("studio-button studio-button-sm", outlineClass)}
-        href="/dashboard"
+        href="/auth/signup"
         transitionTypes={["studio-nav"]}
         onClick={onNavigate}
       >
-        {t("redeemCode")}
+        {t("createAccount")}
       </Link>
-      {session?.user ? (
-        <Link
-          className={cn("studio-button studio-button-sm", darkClass)}
-          href="/dashboard"
-          transitionTypes={["studio-nav"]}
-          onClick={onNavigate}
-        >
-          {t("myStudio")} <ArrowUpRight aria-hidden="true" />
-        </Link>
-      ) : (
-        <a
-          className={cn("studio-button studio-button-sm", darkClass)}
-          href="/login"
-          onClick={onNavigate}
-        >
-          {t("studioLogin")} <ArrowUpRight aria-hidden="true" />
-        </a>
-      )}
+      <a
+        className={cn("studio-button studio-button-sm", darkClass)}
+        href="/login"
+        onClick={onNavigate}
+      >
+        {t("studioLogin")} <ArrowUpRight aria-hidden="true" />
+      </a>
     </>
   );
 }

@@ -14,12 +14,12 @@
     "tutorials": "Tutoriales",
     "howItWorks": "Cómo funciona",
     "about": "Acerca de",
-    "redeemCode": "Canjear código",
     "studioLogin": "Acceso al Studio",
     "menu": "Menú",
     "homeAria": "Inicio de {siteName}",
     "mainNavigation": "Navegación principal",
-    "myStudio": "Mi estudio"
+    "myStudio": "Mi estudio",
+    "createAccount": "Crear cuenta"
   },
   "Home": {
     "skipToContent": "Saltar al contenido",
@@ -185,11 +185,42 @@
     }
   },
   "Dashboard": {
-    "metadataTitle": "Canjea tu código de acceso al Studio",
-    "title": "Canjea tu código de acceso al Studio",
-    "body": "Abre la publicación de Boosty que compraste para encontrar tu código de acceso al Studio. El canje en línea no está disponible actualmente. Envíame el nombre del tutorial y la referencia de tu pedido de Boosty, y te ayudaré a obtener acceso.",
-    "contactSupport": "Escríbeme",
-    "signIn": "Inicia sesión en tu cuenta del Studio"
+    "metadataTitle": "Tu cuenta del Studio",
+    "kicker": "Studio personal",
+    "greeting": "Hola de nuevo, {name}",
+    "greetingFallback": "Bienvenida a tu Studio",
+    "intro": "Tu cuenta está lista tanto si has comprado un tutorial como si no. Guarda tu progreso, activa un código cuando tengas uno y empieza con un tutorial gratuito cuando quieras.",
+    "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión…",
+    "statsOwned": "Tus tutoriales",
+    "statsFree": "Gratis para empezar",
+    "accountEmail": "Email de la cuenta",
+    "ownedTitle": "Tus tutoriales",
+    "ownedDescription": "Los cursos que actives aparecerán aquí.",
+    "browseTutorials": "Ver tutoriales",
+    "openTutorial": "Abrir tutorial",
+    "emptyTitle": "Aún no tienes tutoriales comprados",
+    "emptyDescription": "Puedes usar tu cuenta igualmente: activa un código más tarde, guarda tu progreso y empieza con cualquier tutorial gratuito.",
+    "chooseTutorial": "Elegir un tutorial",
+    "freeTitle": "Gratis para empezar",
+    "freeDescription": "Estos cursos son gratuitos — no necesitas comprar ni activar un código.",
+    "startFree": "Empezar gratis",
+    "redeem": {
+      "title": "¿Tienes un código de acceso?",
+      "description": "Si compraste un curso en Boosty, introduce aquí el código de un solo uso. No necesitas comprar nada para usar el resto de tu cuenta.",
+      "label": "Código de acceso",
+      "placeholder": "K7PX-9M2W",
+      "activate": "Activar acceso",
+      "activating": "Activando…",
+      "success": "Acceso activado. El tutorial ya está en tu cuenta.",
+      "errors": {
+        "invalid": "Introduce el código de acceso completo.",
+        "notFound": "Código no encontrado. Revisa las letras y los números.",
+        "conflict": "Este código ya fue activado por otra cuenta.",
+        "unauthorized": "Inicia sesión de nuevo para activar tu código.",
+        "generic": "Algo salió mal. Inténtalo de nuevo en un momento."
+      }
+    }
   },
   "Terms": {
     "metadataTitle": "Términos de servicio",

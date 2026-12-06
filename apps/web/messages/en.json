@@ -14,12 +14,12 @@
     "tutorials": "Tutorials",
     "howItWorks": "How It Works",
     "about": "About",
-    "redeemCode": "Redeem Code",
     "studioLogin": "Studio Login",
     "menu": "Menu",
     "homeAria": "{siteName} home",
     "mainNavigation": "Main navigation",
-    "myStudio": "My Studio"
+    "myStudio": "My Studio",
+    "createAccount": "Create account"
   },
   "Home": {
     "skipToContent": "Skip to content",
@@ -185,11 +185,42 @@
     }
   },
   "Dashboard": {
-    "metadataTitle": "Redeem Your Studio Access Code",
-    "title": "Redeem your Studio Access Code",
-    "body": "Open the Boosty post you purchased to find your Studio Access Code. Online redemption is currently unavailable. Email me the tutorial name and your Boosty order reference, and I’ll help you get access.",
-    "contactSupport": "Email me",
-    "signIn": "Sign in to your Studio account"
+    "metadataTitle": "Your Studio account",
+    "kicker": "Personal studio",
+    "greeting": "Welcome back, {name}",
+    "greetingFallback": "Welcome to your Studio",
+    "intro": "Your account is ready whether you have bought a tutorial or not. Save your progress, activate a code when you have one, and start with a free tutorial whenever you like.",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "statsOwned": "Your tutorials",
+    "statsFree": "Free to start",
+    "accountEmail": "Account email",
+    "ownedTitle": "Your tutorials",
+    "ownedDescription": "Masterclasses you have activated appear here.",
+    "browseTutorials": "Browse tutorials",
+    "openTutorial": "Open tutorial",
+    "emptyTitle": "No purchased tutorials yet",
+    "emptyDescription": "You can still use your account: activate a code later, save your progress, and start with any free tutorial.",
+    "chooseTutorial": "Choose a tutorial",
+    "freeTitle": "Free to start",
+    "freeDescription": "These masterclasses are free — no purchase or activation code needed.",
+    "startFree": "Start free",
+    "redeem": {
+      "title": "Have an access code?",
+      "description": "If you bought a masterclass on Boosty, enter the one-time code here. You do not need a purchase to use the rest of your account.",
+      "label": "Access code",
+      "placeholder": "K7PX-9M2W",
+      "activate": "Activate access",
+      "activating": "Activating…",
+      "success": "Access activated. The tutorial is now in your account.",
+      "errors": {
+        "invalid": "Enter the full access code.",
+        "notFound": "Code not found. Please check the letters and numbers.",
+        "conflict": "This code has already been activated by another account.",
+        "unauthorized": "Please sign in again to activate your code.",
+        "generic": "Something went wrong. Please try again in a moment."
+      }
+    }
   },
   "Terms": {
     "metadataTitle": "Terms of Service",
