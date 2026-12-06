@@ -1,6 +1,11 @@
 name: Migrate production database
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/db/migrations/**"
+      - "packages/db/src/scripts/migrate.ts"
   workflow_dispatch:
     inputs:
       confirm:
@@ -22,20 +27,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Validate manual confirmation
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           CONFIRM: ${{ inputs.confirm }}
         run: |
           if [ "$CONFIRM" != "migrate" ]; then
             echo "::error::Type exactly 'migrate' in the confirmation input."
-            exit 1
-          fi
-
-      - name: Validate branch
-        shell: bash
-        run: |
-          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Production migrations can only run from main."
             exit 1
           fi
 
