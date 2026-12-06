@@ -39,7 +39,7 @@ export const BoostySale = pgTable(
  * One-time activation code unlocking a masterclass for a student.
  * Rows are created by the Boosty sales sync; `redeemedAt` /
  * `redeemedByUserId` stay null until the student activates the code
- * (the redeem flow itself is not implemented yet).
+ * in their account.
  */
 export const ActivationCode = pgTable(
   "activation_codes",

@@ -24,3 +24,50 @@
     letter-spacing: var(--tracking-normal);
   }
 }
+
+@layer components {
+  /* A quiet woven texture used only in the student studio. */
+  .studio-weave {
+    background-image:
+      linear-gradient(90deg, color-mix(in oklab, var(--studio-line) 34%, transparent) 1px, transparent 1px),
+      linear-gradient(color-mix(in oklab, var(--studio-line) 28%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .thread-rail {
+    position: relative;
+    padding-left: var(--thread-indent, 2.5rem);
+  }
+
+  .thread-rail::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0.6875rem;
+    width: 2px;
+    border-radius: 999px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--studio-thread) 0 8px,
+      transparent 8px 14px
+    );
+    opacity: 0.34;
+  }
+
+  .thread-knot {
+    position: relative;
+  }
+
+  .thread-knot::before {
+    content: "";
+    position: absolute;
+    left: calc(0.25rem - var(--thread-indent, 2.5rem));
+    top: 1.35rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 3px solid var(--studio-thread);
+    border-radius: 999px;
+    background: var(--studio-cotton);
+    box-shadow: 0 0 0 4px var(--studio-cotton);
+  }
+}

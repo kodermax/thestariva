@@ -267,6 +267,17 @@ export async function uploadBufferToS3(
   }
 }
 
+/** Reads a small object as UTF-8 text — used for HLS playlists. */
+export async function getObjectText(key: string): Promise<string> {
+  const command = new GetObjectCommand({
+    Bucket: getStorageConfig().bucket,
+    Key: key,
+  });
+  const res = await getClient().send(command);
+  if (!res.Body) throw new Error(`Object '${key}' returned no body`);
+  return res.Body.transformToString("utf-8");
+}
+
 /** Presigned GET URL for a private object. */
 export async function getDownloadUrl(
   key: string,

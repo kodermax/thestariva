@@ -8,6 +8,12 @@ export const paths = {
   dashboard: {
     root: ROOTS.DASHBOARD,
   },
+  masterclasses: {
+    root: "/masterclasses",
+    detail: (slug: string) => `/masterclasses/${slug}` as const,
+    lesson: (slug: string, lessonId: string) =>
+      `/masterclasses/${slug}/lessons/${lessonId}` as const,
+  },
   auth: {
     root: ROOTS.AUTH,
     login: `${ROOTS.AUTH}/login`,
