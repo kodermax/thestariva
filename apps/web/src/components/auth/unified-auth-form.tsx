@@ -198,7 +198,10 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         <form className="grid gap-4" onSubmit={submitPassword} noValidate>
           {formError && <FormError>{formError}</FormError>}
           <div className={authFieldClass}>
-            <label className={authFieldLabelClass} htmlFor="auth-email-password">
+            <label
+              className={authFieldLabelClass}
+              htmlFor="auth-email-password"
+            >
               {t("email")}
             </label>
             <input

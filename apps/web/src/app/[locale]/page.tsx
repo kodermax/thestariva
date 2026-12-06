@@ -110,7 +110,7 @@ export default async function Page({ params }: HomePageProps) {
   );
 
   return (
-    <div className="studio studio-home">
+    <div className="studio studio-home min-h-screen bg-background text-foreground">
       <script type="application/ld+json">
         {structuredData([organizationNode(), websiteNode(locale)])}
       </script>
@@ -127,27 +127,42 @@ export default async function Page({ params }: HomePageProps) {
       <StudioPageTransition>
         <main id="main">
           <section className="studio-hero" aria-labelledby="hero-title">
-            <div className="studio-shell studio-hero-grid">
+            <div className="studio-shell grid items-center gap-[clamp(1.75rem,4vw,4.5rem)] py-[clamp(1.5rem,3vw,3.25rem)] max-[760px]:gap-[1.55rem] max-[760px]:pt-8 max-[760px]:pb-5 min-[761px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
               <div className="studio-hero-copy">
                 <p className="studio-kicker">{t("kicker")}</p>
-                <h1 id="hero-title" className="studio-h1">
-                  {t("heroTitleStart")} <span>{t("heroTitleAccent")}</span>
+                <h1
+                  id="hero-title"
+                  className="studio-h1 mt-[1.2rem] mb-[1.8rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(4rem,15vw,6.7rem)]"
+                >
+                  {t("heroTitleStart")}{" "}
+                  <span className="block text-primary">
+                    {t("heroTitleAccent")}
+                  </span>
                 </h1>
-                <p className="studio-intro">{t("intro")}</p>
-                <div className="studio-hero-actions">
-                  <a className="studio-button studio-primary" href="#tutorials">
+                <p className="studio-intro max-w-96 leading-[1.6] max-[760px]:text-base">
+                  {t("intro")}
+                </p>
+                <div className="mt-[1.6rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-[1.15rem] max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem]">
+                  <a
+                    className="studio-button studio-primary max-[760px]:min-h-12 max-[760px]:px-[0.9rem]"
+                    href="#tutorials"
+                  >
                     {t("exploreMasterclasses")} <ArrowDown aria-hidden="true" />
                   </a>
-                  <a className="studio-text-link" href="#how-it-works">
+                  <a className="studio-text-link min-h-11" href="#how-it-works">
                     {t("howItWorks")} <ArrowRight aria-hidden="true" />
                   </a>
                 </div>
               </div>
               <FeaturedProjects items={catalog} />
             </div>
-            <ul className="studio-shell studio-benefits">
+            <ul className="studio-shell grid grid-cols-3 border-y border-border py-[1.15rem] text-muted-foreground max-[760px]:grid-cols-1 max-[760px]:py-0">
               {trustItems.map(({ icon: Icon, label }) => (
-                <li key={label} data-studio-reveal="">
+                <li
+                  key={label}
+                  className="flex items-center justify-center gap-[0.65rem] border-border text-[0.8rem] max-[760px]:min-h-[2.65rem] max-[760px]:justify-start max-[760px]:gap-[0.7rem] max-[760px]:border-t max-[760px]:first:border-t-0 min-[761px]:border-s min-[761px]:first:border-s-0 [&_svg]:size-4 [&_svg]:flex-none [&_svg]:text-primary"
+                  data-studio-reveal=""
+                >
                   <Icon aria-hidden="true" />
                   {label}
                 </li>
@@ -156,13 +171,19 @@ export default async function Page({ params }: HomePageProps) {
           </section>
           <TutorialGrid items={catalog} />
           <section
-            className="studio-process"
+            className="border-y border-border bg-[#e9ebdd]"
             id="how-it-works"
             aria-labelledby="process-title"
           >
-            <div className="studio-shell studio-process-layout">
-              <div className="studio-process-heading" data-studio-reveal="">
-                <h2 id="process-title" className="studio-h2">
+            <div className="studio-shell grid grid-cols-1 items-start gap-y-[1.8rem] py-[clamp(3.5rem,6vw,6rem)] min-[761px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] min-[761px]:gap-[clamp(1.5rem,6vw,6rem)]">
+              <div
+                className="grid justify-items-start gap-[1.45rem]"
+                data-studio-reveal=""
+              >
+                <h2
+                  id="process-title"
+                  className="studio-h2 [text-wrap:initial]"
+                >
                   {t("processTitle")}
                 </h2>
                 <Link
@@ -220,11 +241,11 @@ export default async function Page({ params }: HomePageProps) {
           <StudioFaq />
         </main>
       </StudioPageTransition>
-      <footer className="studio-footer pt-12">
+      <footer className="bg-studio-night pt-12 text-studio-cream [--ring:var(--studio-lime)]">
         <div className="studio-shell">
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-6 pb-8">
             <div data-studio-reveal="">
-              <Wordmark />
+              <Wordmark iconClassName="bg-studio-lime text-studio-night" />
               <p className="mt-2 text-[0.78rem] text-[#e0e0d8]">
                 {t("footerTagline")}
               </p>

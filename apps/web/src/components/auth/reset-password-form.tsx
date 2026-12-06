@@ -74,9 +74,7 @@ export function ResetPasswordForm() {
           <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
             <ShieldAlert aria-hidden="true" />
           </div>
-          <h1 className={authTitleClass}>
-            {t("reset.invalidLinkTitle")}
-          </h1>
+          <h1 className={authTitleClass}>{t("reset.invalidLinkTitle")}</h1>
           <p className={authSubClass}>{t("reset.invalidLinkBody")}</p>
         </div>
         <Link

@@ -23,7 +23,7 @@ export function FormError({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
     <p
-      className="rounded-[0.55rem] border border-[color-mix(in_srgb,#b4472f_35%,transparent)] bg-[color-mix(in_srgb,#b4472f_7%,var(--background))] px-[0.95rem] py-3 text-[0.85rem] leading-[1.5] text-[#8c3520]"
+      className="rounded-[0.55rem] border border-[color-mix(in_srgb,#b4472f_35%,transparent)] bg-[color-mix(in_srgb,#b4472f_7%,var(--background))] px-[0.95rem] py-3 text-[0.85rem] leading-normal text-[#8c3520]"
       role="alert"
     >
       {children}
