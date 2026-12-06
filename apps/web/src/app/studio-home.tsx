@@ -77,6 +77,7 @@ export function StudioImage({ alt, src, className, ...props }: ImageProps) {
       <span
         className="absolute inset-0 grid place-items-center text-sage/55"
         role="img"
+        aria-label={alt || undefined}
         aria-hidden={!alt}
       >
         {alt ? <span className="sr-only">{alt}</span> : null}

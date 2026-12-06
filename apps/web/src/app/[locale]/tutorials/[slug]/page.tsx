@@ -90,7 +90,10 @@ async function TutorialDetails({ params }: TutorialProps) {
       ? tutorial.briefImageUrl
       : null;
   const productFaq = [
-    [tHome("questionPayment"), tHome("answerPayment")],
+    [
+      tHome("questionPayment"),
+      tutorial.boostyUrl ? tHome("answerPayment") : tHome("answerPaymentEmail"),
+    ],
     [tHome("questionMeasurements"), tHome("answerMeasurements")],
     [tHome("questionExpiry"), tHome("answerExpiry")],
   ] as const;
@@ -327,14 +330,14 @@ async function TutorialDetails({ params }: TutorialProps) {
             </section>
           ) : null}
 
-          {tutorial.briefHowTo || tutorial.briefOutro || detailImage ? (
+          {tutorial.briefOutro || detailImage ? (
             <section className="mt-[clamp(4rem,7vw,7rem)] grid items-center gap-[clamp(2rem,5vw,5rem)] border-t border-border pt-[clamp(2.5rem,5vw,4.5rem)] min-[761px]:grid-cols-2">
               <div data-studio-reveal="">
                 <h2 className="studio-destination-subtitle mb-5">
                   {t("studioNotesTitle")}
                 </h2>
                 <div className="grid max-w-[36rem] gap-4 leading-[1.75] text-muted-foreground">
-                  {[tutorial.briefHowTo, tutorial.briefOutro]
+                  {[tutorial.briefOutro]
                     .filter((text) => text.length > 0)
                     .flatMap((text) => text.split(/\n+/))
                     .map((paragraph) => (
