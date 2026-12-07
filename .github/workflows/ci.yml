@@ -80,7 +80,9 @@ jobs:
         run: bun db:migrate
 
       - name: Build, typecheck, test (affected)
-        run: bun turbo run build typecheck test --affected
+        run: |
+          bun turbo run build --affected
+          bun turbo run typecheck test --affected
 
   e2e:
     runs-on: ubuntu-latest
