@@ -31,7 +31,7 @@
       "ignoreDependencies": ["@tailwindcss/postcss", "postcss", "tailwindcss"]
     },
     "packages/jobs": {
-      "entry": ["src/**/*.test.ts"]
+      "entry": ["trigger.config.ts", "src/**/*.test.ts"]
     }
   }
 }

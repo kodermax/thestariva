@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { logger } from "@thestariva/config";
+import { env, logger } from "@thestariva/config";
 import { and, db, eq, Lesson, ne } from "@thestariva/db";
 import {
   deleteObject,
@@ -15,6 +15,19 @@ import ffmpegPath from "ffmpeg-static";
 import ffprobe from "ffprobe-static";
 
 const execFileAsync = promisify(execFile);
+
+function ffprobeBinary(): string {
+  return env.FFPROBE_PATH ?? ffprobe.path;
+}
+
+function ffmpegBinary(): string {
+  const binaryPath =
+    env.FFMPEG_PATH ?? (ffmpegPath as unknown as string | null);
+  if (!binaryPath) {
+    throw new Error("ffmpeg binary is not available on this platform");
+  }
+  return binaryPath;
+}
 
 export interface TranscodeVideoInput {
   lessonId: string;
@@ -61,7 +74,7 @@ interface ProbeResult {
 }
 
 async function probe(inputPath: string): Promise<ProbeResult> {
-  const { stdout } = await execFileAsync(ffprobe.path, [
+  const { stdout } = await execFileAsync(ffprobeBinary(), [
     "-v",
     "error",
     "-print_format",
@@ -241,13 +254,13 @@ async function deleteRunArtifacts(
 }
 
 /**
- * The actual pipeline, separated from the Hatchet wrapper so the inline
- * fallback (`@thestariva/jobs` without a token) can run the same code.
+ * The actual pipeline, separated from the Trigger.dev wrapper so the inline
+ * fallback (`@thestariva/jobs` without a secret key) can run the same code.
  */
 export async function transcodeLessonVideo(
   lessonId: string,
   videoVersion: string,
-  log: (msg: string, extra?: object) => void = (msg, extra) =>
+  log: (msg: string, extra?: Record<string, unknown>) => void = (msg, extra) =>
     logger.info("jobs.transcode", { message: msg, ...extra }),
   options: { terminal?: boolean } = {},
 ): Promise<void> {
@@ -309,13 +322,13 @@ export async function transcodeLessonVideo(
     log("source downloaded", { bytes: sourceStat.size });
 
     const info = await probe(sourcePath);
-    log("probed", info as unknown as object);
+    log("probed", { ...info });
 
     const renditions = pickRenditions(info.height);
     const args = buildFfmpegArgs(sourcePath, hlsDir, renditions, info.hasAudio);
 
     log("ffmpeg started", { renditions: renditions.map((r) => r.height) });
-    await execFileAsync(ffmpegPath as unknown as string, args, {
+    await execFileAsync(ffmpegBinary(), args, {
       maxBuffer: 16 * 1024 * 1024,
     });
     log("ffmpeg finished");

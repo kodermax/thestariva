@@ -27,7 +27,7 @@ type TemplateProps<T extends EmailTemplate> = NonNullable<
 
 /**
  * A template email as plain JSON: template name + props instead of a React
- * element, so it can cross a process boundary (a Hatchet task input) and be
+ * element, so it can cross a process boundary (a Trigger.dev task payload) and be
  * rendered by whoever sends it. `subject` may be omitted; the localized
  * default is derived from the same template props as the body.
  */

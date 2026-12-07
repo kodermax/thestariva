@@ -43,8 +43,15 @@ export const env = createEnv({
     BLOB_PUBLIC_STORE_ID: z.string().optional(),
     BLOB_PUBLIC_READ_WRITE_TOKEN: z.string().optional(),
 
-    // Hatchet (background jobs). Unset: @thestariva/jobs runs work inline.
-    HATCHET_CLIENT_TOKEN: z.string().optional(),
+    // Trigger.dev (background jobs). Unset: @thestariva/jobs runs work inline.
+    TRIGGER_SECRET_KEY: z.string().optional(),
+    TRIGGER_PROJECT_REF: z.string().optional(),
+    TRIGGER_API_URL: z.url().optional(),
+
+    // ffmpeg binaries. Trigger.dev's deployed image provides these through
+    // its ffmpeg build extension; locally the ffmpeg-static packages are used.
+    FFMPEG_PATH: z.string().optional(),
+    FFPROBE_PATH: z.string().optional(),
 
     // Boosty integration: access token of the blog owner's web session
     // (the private api.boosty.to API has no official author tokens). The
@@ -100,7 +107,11 @@ export const env = createEnv({
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
     BLOB_PUBLIC_STORE_ID: process.env.BLOB_PUBLIC_STORE_ID,
     BLOB_PUBLIC_READ_WRITE_TOKEN: process.env.BLOB_PUBLIC_READ_WRITE_TOKEN,
-    HATCHET_CLIENT_TOKEN: process.env.HATCHET_CLIENT_TOKEN,
+    TRIGGER_SECRET_KEY: process.env.TRIGGER_SECRET_KEY,
+    TRIGGER_PROJECT_REF: process.env.TRIGGER_PROJECT_REF,
+    TRIGGER_API_URL: process.env.TRIGGER_API_URL,
+    FFMPEG_PATH: process.env.FFMPEG_PATH,
+    FFPROBE_PATH: process.env.FFPROBE_PATH,
     BOOSTY_ACCESS_TOKEN: process.env.BOOSTY_ACCESS_TOKEN,
     BOOSTY_BLOG_NAME: process.env.BOOSTY_BLOG_NAME,
     RESEND_INBOUND_WEBHOOK_SECRET: process.env.RESEND_INBOUND_WEBHOOK_SECRET,
