@@ -60,6 +60,16 @@ describe("resolveAuthEmailLocale", () => {
       }),
     ).toBe("en");
   });
+
+  it("falls back to English when no language is known", () => {
+    expect(resolveAuthEmailLocale({})).toBe("en");
+    expect(
+      resolveAuthEmailLocale({
+        userLanguage: null,
+        headers: new Headers(),
+      }),
+    ).toBe("en");
+  });
 });
 
 describe("auth email locale resolution", () => {
