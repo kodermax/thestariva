@@ -52,7 +52,7 @@ export default function StudentStudioPage() {
 function StudioSkeleton() {
   return (
     <div className="space-y-8 px-4 py-6 lg:px-8">
-      <Skeleton className="h-72 rounded-[2rem]" />
+      <Skeleton className="h-72 rounded-4xl" />
       <div className="grid gap-4 lg:grid-cols-2">
         <Skeleton className="h-56 rounded-[1.75rem]" />
         <Skeleton className="h-56 rounded-[1.75rem]" />
@@ -90,7 +90,7 @@ async function StudioContent() {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-6 lg:px-8 lg:py-8">
-      <section className="relative overflow-hidden rounded-[2rem] bg-studio-ink text-white shadow-[0_28px_90px_rgba(23,35,31,0.24)]">
+      <section className="relative overflow-hidden rounded-4xl bg-studio-ink text-white shadow-[0_28px_90px_rgba(23,35,31,0.24)]">
         <div className="studio-weave absolute inset-0 opacity-[0.08]" />
         <div className="absolute -top-24 -right-24 size-72 rounded-full border-[28px] border-studio-thread/35" />
         <div className="absolute -bottom-32 left-1/3 size-56 rounded-full border-[22px] border-studio-gold/25" />
@@ -131,7 +131,7 @@ async function StudioContent() {
             </dl>
           </div>
 
-          <div className="rounded-[1.5rem] border border-white/12 bg-studio-cotton p-5 text-studio-ink shadow-2xl sm:p-6">
+          <div className="rounded-3xl border border-white/12 bg-studio-cotton p-5 text-studio-ink shadow-2xl sm:p-6">
             <div className="space-y-2">
               <h2 className="font-display text-2xl">{t("activationTitle")}</h2>
               <p className="text-sm leading-6 text-muted-foreground">

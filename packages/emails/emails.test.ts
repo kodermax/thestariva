@@ -38,6 +38,25 @@ describe("localized email templates", () => {
     expect(html).toContain(emailCopy.fr.resetPassword.button);
   });
 
+  it("renders English when the locale is missing or unsupported", async () => {
+    const html = await render(
+      createElement(OtpSignInEmail, {
+        otp: "123456",
+        type: "sign-in",
+        locale: "ru",
+      }),
+    );
+
+    expect(html).toContain('lang="en"');
+    expect(html).toContain(emailCopy.en.otp["sign-in"].title);
+    expect(
+      getEmailSubject("otp-sign-in", {
+        otp: "123456",
+        type: "sign-in",
+      }),
+    ).toBe(emailCopy.en.otp["sign-in"].subject);
+  });
+
   it("renders a localized welcome email", async () => {
     const html = await render(
       createElement(WelcomeEmail, { username: "Ada", locale: "es" }),

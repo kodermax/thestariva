@@ -370,35 +370,6 @@
   }
 }
 
-.studio-catalog-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: clamp(0.5rem, 1.2vw, 1rem);
-}
-
-@media (max-width: 580px) {
-  .studio-catalog-pair {
-    grid-template-columns: repeat(2, 92%);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-  }
-  .studio-catalog-pair > * {
-    scroll-snap-align: start;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .studio-opening-image {
-    animation: studio-macro 2.6s var(--studio-ease) both;
-  }
-  [data-studio-slide="1"], [data-studio-slide="-1"] {
-    animation: studio-uncover 420ms var(--studio-ease) both;
-  }
-  [data-studio-slide="-1"] {
-    --studio-inset: 0 100% 0 0;
-  }
-}
-
 @keyframes studio-macro {
   from { transform: scale(1.12); }
   to { transform: scale(1); }

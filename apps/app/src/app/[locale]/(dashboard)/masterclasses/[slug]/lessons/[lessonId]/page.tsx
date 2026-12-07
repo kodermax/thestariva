@@ -51,8 +51,8 @@ export default function LessonWatchPage({
 function WatchSkeleton() {
   return (
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1fr_420px] lg:px-8">
-      <Skeleton className="aspect-video rounded-[1.5rem] bg-white/10" />
-      <Skeleton className="h-96 rounded-[1.5rem] bg-white/10" />
+      <Skeleton className="aspect-video rounded-3xl bg-white/10" />
+      <Skeleton className="h-96 rounded-3xl bg-white/10" />
     </div>
   );
 }
@@ -153,7 +153,7 @@ async function WatchContent({
           ) : null}
         </div>
 
-        <aside className="rounded-[1.5rem] border border-white/10 bg-white/[0.045] p-4 backdrop-blur sm:p-5">
+        <aside className="rounded-3xl border border-white/10 bg-white/[0.045] p-4 backdrop-blur sm:p-5">
           <h2 className="mb-4 font-display text-2xl">{t("upNext")}</h2>
           <LessonList
             masterclass={masterclass}

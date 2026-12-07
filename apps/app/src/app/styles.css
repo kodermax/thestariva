@@ -25,21 +25,19 @@
   }
 }
 
-@layer components {
-  /* A quiet woven texture used only in the student studio. */
-  .studio-weave {
-    background-image:
-      linear-gradient(90deg, color-mix(in oklab, var(--studio-line) 34%, transparent) 1px, transparent 1px),
-      linear-gradient(color-mix(in oklab, var(--studio-line) 28%, transparent) 1px, transparent 1px);
-    background-size: 28px 28px;
-  }
+/* A quiet woven texture used only in the student studio. */
+@utility studio-weave {
+  background-image:
+    linear-gradient(90deg, color-mix(in oklab, var(--studio-line) 34%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in oklab, var(--studio-line) 28%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
 
-  .thread-rail {
-    position: relative;
-    padding-left: var(--thread-indent, 2.5rem);
-  }
+@utility thread-rail {
+  position: relative;
+  padding-left: var(--thread-indent, 2.5rem);
 
-  .thread-rail::before {
+  &::before {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -53,12 +51,12 @@
     );
     opacity: 0.34;
   }
+}
 
-  .thread-knot {
-    position: relative;
-  }
+@utility thread-knot {
+  position: relative;
 
-  .thread-knot::before {
+  &::before {
     content: "";
     position: absolute;
     left: calc(0.25rem - var(--thread-indent, 2.5rem));

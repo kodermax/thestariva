@@ -121,7 +121,7 @@ async function DetailContent({
           ) : (
             <div className="studio-weave absolute inset-0" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-studio-ink/70 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-studio-ink/70 via-transparent to-transparent" />
         </div>
 
         <div className="flex flex-col justify-between gap-8 p-6 sm:p-8 lg:p-10">

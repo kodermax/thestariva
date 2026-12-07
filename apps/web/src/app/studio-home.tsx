@@ -36,6 +36,8 @@ const heroImageClass =
   "relative isolate aspect-[0.92] overflow-hidden rounded-[0.25rem] studio-image-backdrop max-[760px]:aspect-[0.86]";
 const featuredActionButtonClass =
   "grid size-[2.45rem] cursor-pointer [--studio-press-scale:0.96] touch-manipulation place-items-center rounded-full border border-border bg-transparent hover:border-foreground active:bg-muted motion-safe:transition-[scale,background-color,color,border-color] motion-safe:duration-200 motion-safe:ease-(--studio-ease) motion-safe:active:scale-[0.96] motion-safe:active:duration-75 [&_svg]:size-4";
+const catalogPairClass =
+  "grid grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-[clamp(0.5rem,1.2vw,1rem)] max-[580px]:grid-cols-[repeat(2,92%)] max-[580px]:snap-x max-[580px]:snap-mandatory max-[580px]:overflow-x-auto [&>*]:snap-start";
 
 export function StudioProductImage({
   alt,
@@ -163,13 +165,21 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
         )}
         <div
           key={tutorial?.slug ?? "studio"}
-          className="absolute inset-0 studio-image-backdrop"
-          data-studio-slide={direction}
+          className={cn(
+            "absolute inset-0 studio-image-backdrop",
+            direction !== 0 &&
+              "motion-safe:animate-[studio-uncover_420ms_var(--studio-ease)_both]",
+            direction === -1 && "[--studio-inset:0_100%_0_0]",
+          )}
         >
           <StudioImage
             src={tutorial?.coverUrl ?? "/images/hero-macrame.jpg"}
             alt={tutorial?.title ?? ""}
-            className={direction === 0 ? "studio-opening-image" : undefined}
+            className={
+              direction === 0
+                ? "motion-safe:animate-[studio-macro_2.6s_var(--studio-ease)_both]"
+                : undefined
+            }
             sizes="(max-width: 760px) 94vw, 48vw"
             preload={direction === 0}
           />
@@ -261,7 +271,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
               data-studio-reveal=""
             >
               <figure
-                className={hasDetail ? "studio-catalog-pair" : undefined}
+                className={hasDetail ? catalogPairClass : undefined}
                 tabIndex={hasDetail ? 0 : undefined}
                 aria-label={hasDetail ? tutorial.title : undefined}
               >

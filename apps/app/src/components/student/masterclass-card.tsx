@@ -4,6 +4,7 @@ import { Badge, Button, cn } from "@thestariva/ui";
 import { ArrowRight, LockKeyhole, Play, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { Link } from "~/i18n/navigation";
 import {
   formatDate,
@@ -74,7 +75,7 @@ export function MasterclassCard({
           aria-label={masterclass.title}
         >
           <CoverImage masterclass={masterclass} />
-          <div className="absolute inset-0 bg-gradient-to-t from-studio-ink/35 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-studio-ink/35 via-transparent to-transparent" />
           {masterclass.featured ? (
             <Badge className="absolute top-4 left-4 border-0 bg-studio-gold text-studio-ink">
               <Sparkles />
@@ -120,8 +121,12 @@ export function MasterclassCard({
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-studio-thread-soft">
                 <div
-                  className="h-full rounded-full bg-studio-thread transition-[width]"
-                  style={{ width: `${masterclass.progress.percent}%` }}
+                  className="h-full w-(--progress) rounded-full bg-studio-thread transition-[width]"
+                  style={
+                    {
+                      "--progress": `${masterclass.progress.percent}%`,
+                    } as CSSProperties
+                  }
                 />
               </div>
             </div>
