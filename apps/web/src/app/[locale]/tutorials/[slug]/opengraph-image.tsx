@@ -99,7 +99,8 @@ async function renderCard(
         {tutorial.title}
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 30 }}>
-        {levelLabel} · {lessonsLabel} · {formatDuration(tutorial.durationSec)}
+        {levelLabel} · {lessonsLabel} ·{" "}
+        {formatDuration(tutorial.durationSec, locale)}
       </div>
       <div style={{ color: OLIVE, display: "flex", fontSize: 48 }}>
         {tutorial.priceCents === 0

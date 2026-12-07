@@ -143,13 +143,28 @@ export function localizeCatalog(
   return raws.map((raw) => localizeMasterclass(raw, locale));
 }
 
-/** `5400` → "1h 30m", `960` → "16m". */
-export function formatDuration(totalSec: number): string {
+function formatDurationUnit(
+  value: number,
+  unit: "hour" | "minute",
+  locale: string,
+): string {
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit,
+    unitDisplay: "narrow",
+  }).format(value);
+}
+
+/** `5400` → "1h 30m" in English, localized units in other locales. */
+export function formatDuration(totalSec: number, locale = "en"): string {
   const minutes = Math.round(totalSec / 60);
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  if (hours === 0) return `${rest}m`;
-  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+  if (hours === 0) return formatDurationUnit(rest, "minute", locale);
+  const hourLabel = formatDurationUnit(hours, "hour", locale);
+  return rest === 0
+    ? hourLabel
+    : `${hourLabel} ${formatDurationUnit(rest, "minute", locale)}`;
 }
 
 /** Formats a cent-denominated price in its ISO currency for one locale. */

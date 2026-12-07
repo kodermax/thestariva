@@ -3,7 +3,15 @@ import { expect, test } from "@playwright/test";
 test("redirects anonymous visitors to the login page", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveURL(/\/auth\/login$/);
+  await expect(page).toHaveURL(/\/auth\/login\?next=/);
+});
+
+test("preserves the protected path in the login redirect", async ({ page }) => {
+  await page.goto("/masterclasses/free-class");
+
+  await expect(page).toHaveURL(
+    /\/auth\/login\?next=%2Fmasterclasses%2Ffree-class$/,
+  );
 });
 
 test("renders the login form", async ({ page }) => {

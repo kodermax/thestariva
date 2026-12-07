@@ -64,6 +64,9 @@
     "questionPayment": "¿Cómo pago y recibo acceso?",
     "answerPayment": "Completa el pago en Boosty y abre la publicación comprada para encontrar tu código de acceso al Studio. Visita Canjear código para recibir ayuda con la activación de tu tutorial.",
     "answerPaymentEmail": "Escríbeme con el botón de esta página y te ayudaré a comprar la clase magistral y activar tu acceso.",
+    "questionFreeAccess": "¿Cómo accedo a una clase magistral gratuita?",
+    "answerFreeAccess": "Crea una cuenta gratuita de Studio o inicia sesión, y empieza la clase enseguida. Las clases magistrales gratuitas incluyen acceso de por vida a sus lecciones en vídeo y patrones PDF.",
+    "answerFreeAccessNoPdf": "Crea una cuenta gratuita de Studio o inicia sesión, y empieza la clase enseguida. Esta clase magistral gratuita incluye acceso de por vida a sus lecciones en vídeo.",
     "questionMeasurements": "¿Las medidas se indican tanto en pulgadas como en centímetros?",
     "answerMeasurements": "Sí. Incluyo medidas imperiales estadounidenses y métricas en cada patrón, desde las dimensiones finales hasta la lista de cuerdas.",
     "questionExpiry": "¿Los tutoriales caducan?",
@@ -101,6 +104,8 @@
     "accessValue": "De por vida",
     "askAbout": "Pregúntame sobre esta clase",
     "buyOnBoosty": "Comprar en Boosty",
+    "startFree": "Empezar gratis",
+    "noPaymentRequired": "No se requiere pago",
     "alreadyHaveCode": "¿Ya tienes un código de acceso?",
     "breadcrumbHome": "Inicio",
     "breadcrumbMasterclasses": "Las clases magistrales",
@@ -113,6 +118,7 @@
     "readyTitle": "¿Quieres empezar?",
     "readyBody": "El pago se procesa de forma segura en Boosty. Tu compra incluye acceso de por vida a todo el contenido de la clase magistral.",
     "readyBodyEmail": "Escríbeme y te ayudaré a acceder a esta clase magistral. Una vez activado, tu acceso a todo el contenido no caduca.",
+    "readyBodyFree": "Crea una cuenta gratuita de Studio o inicia sesión para empezar esta clase magistral. Tu acceso a todo el contenido no caduca.",
     "lifetimeAccess": "Acceso de por vida"
   },
   "Auth": {

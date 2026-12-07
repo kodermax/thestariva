@@ -2,6 +2,7 @@ import { APP_CONFIG, paths } from "@thestariva/config";
 import { GalleryVerticalEnd } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { OTPForm } from "~/components/auth";
 import { Link } from "~/i18n/navigation";
 
@@ -28,7 +29,9 @@ export default function OTPPage() {
           </div>
           {APP_CONFIG.name}
         </Link>
-        <OTPForm />
+        <Suspense fallback={null}>
+          <OTPForm />
+        </Suspense>
       </div>
     </div>
   );

@@ -2,10 +2,12 @@
 
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@thestariva/ui";
 import { MailCheck } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
+import { safeReturnPath } from "~/lib/return-url";
 import {
   authHeadingClass,
   authNoteClass,
@@ -22,6 +24,8 @@ const OTP_LENGTH = OTP_SLOTS.length;
 export function OTPForm() {
   const t = useTranslations("Auth");
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnPath = safeReturnPath(searchParams.get("next"));
 
   const [email, setEmail] = useState<string>();
   const [otp, setOtp] = useState("");
@@ -35,9 +39,12 @@ export function OTPForm() {
     if (stored) {
       setEmail(stored);
     } else {
-      router.replace("/auth/login");
+      router.replace({
+        pathname: "/auth/login",
+        query: { next: returnPath },
+      });
     }
-  }, [router]);
+  }, [returnPath, router]);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -60,7 +67,7 @@ export function OTPForm() {
         return;
       }
       localStorage.removeItem("studio_otp_email");
-      router.push("/dashboard");
+      router.push(returnPath);
     } catch {
       setFormError(t("otp.invalidCode"));
     } finally {
@@ -146,7 +153,14 @@ export function OTPForm() {
         </button>
       </p>
       <p className={authNoteClass}>
-        <Link href="/auth/login">{t("otp.differentEmail")}</Link>
+        <Link
+          href={{
+            pathname: "/auth/login",
+            query: { next: returnPath },
+          }}
+        >
+          {t("otp.differentEmail")}
+        </Link>
       </p>
     </div>
   );

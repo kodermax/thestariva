@@ -58,8 +58,9 @@ bun auth:generate        # regenerate Better Auth schema from config
 
 `bun check:fix && bun lint:deps && bun typecheck && bun test` — the same
 gates as CI (`.github/workflows/ci.yml`: biome, sherif, knip, then
-`turbo run build typecheck test --affected`; a separate job migrates a fresh
-Postgres and runs Playwright). Schema edits also need `bun db:generate` —
+`turbo run build --affected` followed by `turbo run typecheck test --affected`;
+a separate job migrates a fresh Postgres and runs Playwright). Schema edits
+also need `bun db:generate` —
 CI fails if `src/schema` has changes with no committed migration.
 
 ## Layout
