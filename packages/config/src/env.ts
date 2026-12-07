@@ -47,6 +47,9 @@ export const env = createEnv({
     TRIGGER_SECRET_KEY: z.string().optional(),
     TRIGGER_PROJECT_REF: z.string().optional(),
     TRIGGER_API_URL: z.url().optional(),
+    // `local`: uploads are only marked `processing`; a separately running
+    // worker on the owner's machine transcodes them instead of Trigger.dev.
+    VIDEO_TRANSCODE_MODE: z.enum(["trigger", "local"]).optional(),
 
     // ffmpeg binaries. Trigger.dev's deployed image provides these through
     // its ffmpeg build extension; locally the ffmpeg-static packages are used.
@@ -110,6 +113,7 @@ export const env = createEnv({
     TRIGGER_SECRET_KEY: process.env.TRIGGER_SECRET_KEY,
     TRIGGER_PROJECT_REF: process.env.TRIGGER_PROJECT_REF,
     TRIGGER_API_URL: process.env.TRIGGER_API_URL,
+    VIDEO_TRANSCODE_MODE: process.env.VIDEO_TRANSCODE_MODE,
     FFMPEG_PATH: process.env.FFMPEG_PATH,
     FFPROBE_PATH: process.env.FFPROBE_PATH,
     BOOSTY_ACCESS_TOKEN: process.env.BOOSTY_ACCESS_TOKEN,

@@ -26,7 +26,7 @@ export const transcodeVideoTask = task({
     maxTimeoutInMs: 60_000,
     randomize: true,
   },
-  run: async (payload: TranscodeVideoInput, { ctx }) => {
+  run: async (payload: TranscodeVideoInput) => {
     if (!payload.lessonId || !payload.videoVersion) {
       throw new AbortTaskRunError(
         "Invalid transcode-video input: lessonId and videoVersion are required",
@@ -37,9 +37,6 @@ export const transcodeVideoTask = task({
       payload.lessonId,
       payload.videoVersion,
       (message, extra) => logger.info(message, extra),
-      // The source object is removed only on the final attempt: earlier
-      // failures leave it in place so the retry can download it again.
-      { terminal: ctx.attempt.number > 1 },
     );
     return { lessonId: payload.lessonId };
   },

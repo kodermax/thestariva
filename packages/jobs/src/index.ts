@@ -45,23 +45,35 @@ export async function dispatchEmail(message: TemplateEmail): Promise<void> {
 export interface TranscodeVideoInput {
   lessonId: string;
   videoVersion: string;
+  mediaRevision?: number;
 }
 
 /**
  * Queues the HLS transcode of an uploaded lesson video via Trigger.dev, or —
  * without TRIGGER_SECRET_KEY — runs it in this process in the background
- * (local development). Fire-and-forget either way: transcoding takes minutes.
+ * (local development). With VIDEO_TRANSCODE_MODE=local the database row itself
+ * is the queue: `packages/jobs/src/local-transcode-worker.ts` polls it and
+ * transcodes on the machine where that worker runs. Fire-and-forget either
+ * way: transcoding takes minutes.
  */
 export async function dispatchVideoTranscode(
   input: TranscodeVideoInput,
 ): Promise<void> {
+  if (env.VIDEO_TRANSCODE_MODE === "local") {
+    logger.info("jobs.video_transcode_waiting_for_local_worker", {
+      lessonId: input.lessonId,
+      videoVersion: input.videoVersion,
+    });
+    return;
+  }
+
   if (jobsEnabled) {
     try {
       await tasks.trigger<typeof transcodeVideoTask>(
         "transcode-video",
         { ...input },
         {
-          idempotencyKey: `transcode-video/${input.lessonId}/${input.videoVersion}`,
+          idempotencyKey: `transcode-video/${input.lessonId}/${input.videoVersion}/${input.mediaRevision ?? 0}`,
         },
       );
       return;

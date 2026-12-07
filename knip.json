@@ -31,7 +31,11 @@
       "ignoreDependencies": ["@tailwindcss/postcss", "postcss", "tailwindcss"]
     },
     "packages/jobs": {
-      "entry": ["trigger.config.ts", "src/**/*.test.ts"]
+      "entry": [
+        "trigger.config.ts",
+        "src/local-transcode-worker.ts",
+        "src/**/*.test.ts"
+      ]
     }
   }
 }

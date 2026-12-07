@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { pgEnum, pgTable } from "drizzle-orm/pg-core";
+import { pgEnum, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -45,6 +45,21 @@ export const lessonVideoStatus = pgEnum("lesson_video_status", [
   "failed",
 ]);
 
+/**
+ * Lifecycle of an uploaded alternative-language MP3:
+ *   uploading → processing → ready
+ *                     ↘ failed
+ * `processing` means the source MP3 is in storage and the HLS audio
+ * rendition is queued/running; `ready` means it is referenced by the master
+ * playlist.
+ */
+export const lessonAudioTrackStatus = pgEnum("lesson_audio_track_status", [
+  "uploading",
+  "processing",
+  "ready",
+  "failed",
+]);
+
 export const Lesson = pgTable("lessons", (t) => ({
   id: t.uuid().notNull().primaryKey().defaultRandom(),
   masterclassId: t
@@ -67,12 +82,18 @@ export const Lesson = pgTable("lessons", (t) => ({
     .$type<LessonTranslations>()
     .notNull()
     .default(sql`'{}'::jsonb`),
-  /** Storage key of the uploaded source video (deleted after transcode). */
+  /** Storage key of the uploaded source video. Kept for future media rebuilds. */
   videoSourceKey: t.varchar({ length: 512 }),
   /** Multipart upload id of the active/most recent source upload. */
   videoUploadId: t.text(),
   /** Version identifying one uploaded source and its derived HLS output. */
   videoVersion: t.uuid(),
+  /**
+   * Revision of everything that affects the media package (source video or
+   * alternate audio tracks). Transcodes only publish results when this value
+   * is unchanged, so a newer edit is never overwritten by an older worker.
+   */
+  mediaRevision: t.integer().notNull().default(0),
   /** Storage key of the HLS master playlist (`master.m3u8`). */
   hlsKey: t.varchar({ length: 512 }),
   durationSec: t.integer(),
@@ -83,12 +104,56 @@ export const Lesson = pgTable("lessons", (t) => ({
     .$onUpdateFn(() => sql`now()`),
 }));
 
-export const lessonRelations = relations(Lesson, ({ one }) => ({
+/**
+ * One uploaded MP3 voice-over track for a lesson. The original Russian track
+ * is extracted from the source video and is not represented here.
+ */
+export const LessonAudioTrack = pgTable(
+  "lesson_audio_tracks",
+  (t) => ({
+    id: t.uuid().notNull().primaryKey().defaultRandom(),
+    lessonId: t
+      .uuid()
+      .notNull()
+      .references(() => Lesson.id, { onDelete: "cascade" }),
+    /** BCP-47-ish language tag normalized to lowercase, e.g. `en` or `pt-br`. */
+    language: t.varchar({ length: 32 }).notNull(),
+    /** Storage key of the uploaded MP3 source. Kept so audio can be re-encoded. */
+    sourceKey: t.varchar({ length: 512 }).notNull(),
+    status: lessonAudioTrackStatus().notNull().default("uploading"),
+    durationSec: t.integer(),
+    error: t.text(),
+    sortOrder: t.integer().notNull().default(0),
+    createdAt: t.timestamp().defaultNow().notNull(),
+    updatedAt: t
+      .timestamp({ mode: "date", withTimezone: true })
+      .$onUpdateFn(() => sql`now()`),
+  }),
+  (t) => [
+    uniqueIndex("lesson_audio_tracks_lesson_language_unique").on(
+      t.lessonId,
+      t.language,
+    ),
+  ],
+);
+
+export const lessonRelations = relations(Lesson, ({ one, many }) => ({
   masterclass: one(Masterclass, {
     fields: [Lesson.masterclassId],
     references: [Masterclass.id],
   }),
+  audioTracks: many(LessonAudioTrack),
 }));
+
+export const lessonAudioTrackRelations = relations(
+  LessonAudioTrack,
+  ({ one }) => ({
+    lesson: one(Lesson, {
+      fields: [LessonAudioTrack.lessonId],
+      references: [Lesson.id],
+    }),
+  }),
+);
 
 export const masterclassRelations = relations(Masterclass, ({ many }) => ({
   lessons: many(Lesson),
@@ -105,6 +170,7 @@ export const CreateLessonSchema = createInsertSchema(Lesson, {
   videoSourceKey: true,
   videoUploadId: true,
   videoVersion: true,
+  mediaRevision: true,
   hlsKey: true,
   durationSec: true,
   fileSizeBytes: true,

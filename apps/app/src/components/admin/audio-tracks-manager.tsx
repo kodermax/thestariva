@@ -1,0 +1,253 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Badge, Button, toast } from "@thestariva/ui";
+import { RotateCcw, Trash2, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { orpc } from "~/orpc/react";
+
+export interface LessonAudioTrackItem {
+  id: string;
+  language: string;
+  status: "uploading" | "processing" | "ready" | "failed";
+  durationSec: number | null;
+  error: string | null;
+}
+
+const LANGUAGE_OPTIONS = [
+  { value: "en", label: "Английский" },
+  { value: "fr", label: "Французский" },
+  { value: "es", label: "Испанский" },
+  { value: "de", label: "Немецкий" },
+  { value: "pt", label: "Португальский" },
+  { value: "it", label: "Итальянский" },
+];
+
+const STATUS_LABELS: Record<LessonAudioTrackItem["status"], string> = {
+  uploading: "загружается",
+  processing: "кодируется",
+  ready: "готово",
+  failed: "ошибка",
+};
+
+const STATUS_VARIANTS: Record<
+  LessonAudioTrackItem["status"],
+  "secondary" | "default" | "destructive" | "outline"
+> = {
+  uploading: "secondary",
+  processing: "secondary",
+  ready: "default",
+  failed: "destructive",
+};
+
+function languageLabel(language: string) {
+  return (
+    LANGUAGE_OPTIONS.find((option) => option.value === language)?.label ??
+    language
+  );
+}
+
+/**
+ * Alternative voice-over tracks of one lesson. MP3s go straight to R2 with a
+ * single presigned PUT; the media worker then encodes only the new audio and
+ * rewrites the HLS master playlist without touching video segments.
+ */
+export function AudioTracksManager({
+  lessonId,
+  tracks,
+}: {
+  lessonId: string;
+  tracks: LessonAudioTrackItem[];
+}) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [language, setLanguage] = useState("en");
+  const [uploading, setUploading] = useState(false);
+
+  const start = useMutation(orpc.admin.audioTracks.start.mutationOptions());
+  const complete = useMutation(
+    orpc.admin.audioTracks.complete.mutationOptions(),
+  );
+  const deleteTrack = useMutation({
+    ...orpc.admin.audioTracks.delete.mutationOptions(),
+    onSuccess: async () => {
+      toast.success("Аудиодорожка удалена, обновляем плейлист");
+      await invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const retry = useMutation({
+    ...orpc.admin.audioTracks.retry.mutationOptions(),
+    onSuccess: async () => {
+      toast.success("Повторная обработка дорожки запущена");
+      await invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  async function invalidate() {
+    await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
+    router.refresh();
+  }
+
+  async function uploadFile(file: File) {
+    const isMp3 =
+      file.type === "audio/mpeg" ||
+      file.type === "audio/mp3" ||
+      file.name.toLowerCase().endsWith(".mp3");
+    if (!isMp3) {
+      toast.error("Нужен MP3-файл");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const contentType =
+        file.type === "audio/mp3" || file.type === "audio/mpeg"
+          ? file.type
+          : "audio/mpeg";
+      const started = await start.mutateAsync({
+        lessonId,
+        language: effectiveLanguage,
+        contentType,
+        fileSizeBytes: file.size,
+      });
+
+      const response = await fetch(started.uploadUrl, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": contentType },
+      });
+      if (!response.ok) {
+        throw new Error(`Не удалось загрузить MP3: HTTP ${response.status}`);
+      }
+
+      await complete.mutateAsync({
+        lessonId,
+        trackId: started.track.id,
+      });
+      toast.success("Аудиодорожка загружена, кодирование началось");
+      await invalidate();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Ошибка загрузки MP3",
+      );
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
+  const usedLanguages = new Set(tracks.map((track) => track.language));
+  const availableLanguages = LANGUAGE_OPTIONS.filter(
+    (option) => !usedLanguages.has(option.value),
+  );
+  const selectedLanguageAvailable = availableLanguages.some(
+    (option) => option.value === language,
+  );
+  const effectiveLanguage = selectedLanguageAvailable
+    ? language
+    : (availableLanguages[0]?.value ?? language);
+
+  return (
+    <div className="space-y-2 rounded-lg border border-dashed p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="font-medium text-sm">Языки озвучки</p>
+          <p className="text-muted-foreground text-xs">
+            Русский — оригинальная дорожка видео. Без выбора языка зрители
+            слышат английскую, если она загружена.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <select
+            className="h-8 rounded-md border bg-background px-2 text-sm"
+            value={effectiveLanguage}
+            onChange={(event) => setLanguage(event.target.value)}
+            disabled={uploading || availableLanguages.length === 0}
+          >
+            {availableLanguages.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".mp3,audio/mpeg,audio/mp3"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void uploadFile(file);
+            }}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={
+              uploading || !effectiveLanguage || availableLanguages.length === 0
+            }
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="size-4" />
+            {uploading ? "Загружаем…" : "Добавить MP3"}
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <div className="flex items-center gap-2 text-sm">
+          <span>Русский</span>
+          <Badge variant="outline">оригинал</Badge>
+        </div>
+        {tracks.map((track) => (
+          <div key={track.id} className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span>{languageLabel(track.language)}</span>
+              <Badge variant={STATUS_VARIANTS[track.status]}>
+                {STATUS_LABELS[track.status]}
+              </Badge>
+              {track.status === "failed" && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={retry.isPending}
+                  onClick={() => retry.mutate({ lessonId, trackId: track.id })}
+                >
+                  <RotateCcw className="size-4" />
+                  Повторить
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={deleteTrack.isPending}
+                aria-label={`Удалить дорожку ${languageLabel(track.language)}`}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Удалить дорожку «${languageLabel(track.language)}»?`,
+                    )
+                  ) {
+                    deleteTrack.mutate({ lessonId, trackId: track.id });
+                  }
+                }}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+            {track.error && (
+              <p className="text-destructive text-xs">{track.error}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

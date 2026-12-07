@@ -29,6 +29,7 @@ package scripts.
 bun dev                  # Next.js app on :3000 (turbo watch, @thestariva/app + deps)
 bun jobs:dev             # Trigger.dev dev server; needs CLI login
 bun jobs:deploy          # deploy Trigger.dev tasks to production
+bun video:worker         # poll processing lessons and build video/audio HLS locally
 bun run build            # turbo build of everything
 bun typecheck            # tsc across all workspaces (needs ^build)
 bun check                # biome lint + format check
@@ -78,7 +79,7 @@ packages/config     @t3-oss/env-core `env`, structured `logger`, `paths`
 packages/db         Drizzle schema, env-aware client (node-postgres / Neon HTTP)
 packages/emails     React Email templates + send (Resend)
 packages/storage    Object storage — Yandex Cloud (primary), S3/MinIO fallback
-packages/jobs       Trigger.dev tasks + dispatch helpers (background jobs, emails)
+packages/jobs       Trigger.dev tasks + dispatch helpers + local video worker
 packages/ui         shadcn/ui components (Base UI), `cn`
 packages/validators shared Zod form schemas (+ bun:test tests)
 tooling/*           shared tsconfig, tailwind theme, GitHub Action setup
@@ -158,7 +159,15 @@ and run `tsc` by hand, build them first.
   travel as `TemplateEmail` (`template` + `props`, see
   `packages/emails/templates.ts`). Deployed Trigger.dev runs execute outside
   Vercel, so database/storage/email/Boosty env vars must also exist in the
-  Trigger.dev environment.
+  Trigger.dev environment. Lesson video transcoding can be diverted from
+  Trigger.dev with `VIDEO_TRANSCODE_MODE=local`: completed uploads remain
+  `processing` as the queue state, and `bun video:worker` on the owner's
+  machine polls Postgres and runs the same ffmpeg pipeline locally. Lesson
+  videos are video-only HLS renditions; the original Russian audio and uploaded
+  MP3 voice-overs become alternate audio renditions, so adding a language
+  reuses the video segments. The worker needs the target environment's
+  `POSTGRES_URL` and R2/S3 credentials; for a separate env file run
+  `bun --env-file=.env.production video:worker`).
 - `@thestariva/api` stays free of the concrete `Auth` type: callers resolve the
   session via `auth.api.getSession` and pass it into `createORPCContext`.
 - **Testing procedures**: `call(procedure, input, { context })` from

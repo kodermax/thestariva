@@ -82,7 +82,11 @@ export const complete = adminProcedure
     const videoVersion = updated.videoVersion;
 
     try {
-      await dispatchVideoTranscode({ lessonId, videoVersion });
+      await dispatchVideoTranscode({
+        lessonId,
+        videoVersion,
+        mediaRevision: updated.mediaRevision,
+      });
     } catch (error) {
       logger.error("admin.uploads.transcode_dispatch_failed", error, {
         lessonId,

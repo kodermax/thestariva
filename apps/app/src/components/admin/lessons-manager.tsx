@@ -24,6 +24,10 @@ import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { orpc } from "~/orpc/react";
+import {
+  AudioTracksManager,
+  type LessonAudioTrackItem,
+} from "./audio-tracks-manager";
 import { VideoUpload } from "./video-upload";
 
 export interface LessonItem {
@@ -38,6 +42,7 @@ export interface LessonItem {
   videoStatus: "none" | "uploading" | "processing" | "ready" | "failed";
   durationSec: number | null;
   fileSizeBytes: number | null;
+  audioTracks: LessonAudioTrackItem[];
 }
 
 const STATUS_LABELS: Record<LessonItem["videoStatus"], string> = {
@@ -311,6 +316,10 @@ export function LessonsManager({
             {lesson.videoStatus !== "uploading" && (
               <VideoUpload lessonId={lesson.id} />
             )}
+            <AudioTracksManager
+              lessonId={lesson.id}
+              tracks={lesson.audioTracks}
+            />
           </CardContent>
         </Card>
       ))}

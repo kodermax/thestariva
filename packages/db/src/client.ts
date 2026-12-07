@@ -18,6 +18,8 @@ import * as schema from "./schema";
  */
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
+let pool: NeonPool | Pool | undefined;
+
 function createDatabase(): Database {
   const connectionString = process.env.POSTGRES_URL;
   if (!connectionString) {
@@ -30,15 +32,20 @@ function createDatabase(): Database {
 
   if (driver === "neon-serverless") {
     neonConfig.webSocketConstructor = ws;
-    const pool = new NeonPool({ connectionString });
+    pool = new NeonPool({ connectionString });
     return drizzleNeon(pool, {
       schema,
       casing: "snake_case",
     }) as Database;
   }
 
-  const pool = new Pool({ connectionString });
+  pool = new Pool({ connectionString });
   return drizzlePg({ client: pool, schema, casing: "snake_case" });
 }
 
 export const db: Database = createDatabase();
+
+/** Close the singleton pool; scripts call this so the process can exit. */
+export async function closeDb(): Promise<void> {
+  await pool?.end();
+}

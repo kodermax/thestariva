@@ -5,6 +5,7 @@ import {
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
   UploadPartCommand,
@@ -276,6 +277,35 @@ export async function getObjectText(key: string): Promise<string> {
   const res = await getClient().send(command);
   if (!res.Body) throw new Error(`Object '${key}' returned no body`);
   return res.Body.transformToString("utf-8");
+}
+
+/** True when the object exists in the configured bucket. */
+export async function objectExists(key: string): Promise<boolean> {
+  const command = new HeadObjectCommand({
+    Bucket: getStorageConfig().bucket,
+    Key: key,
+  });
+
+  try {
+    await getClient().send(command);
+    return true;
+  } catch (error) {
+    const s3Error = error as {
+      name?: unknown;
+      code?: unknown;
+      Code?: unknown;
+      $metadata?: { httpStatusCode?: unknown };
+    };
+    if (
+      s3Error.$metadata?.httpStatusCode === 404 ||
+      [s3Error.name, s3Error.code, s3Error.Code].some((value) =>
+        ["NoSuchKey", "NotFound", "404"].includes(String(value)),
+      )
+    ) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /** Presigned GET URL for a private object. */

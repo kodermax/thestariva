@@ -1,14 +1,23 @@
 import { execFile } from "node:child_process";
-import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
 import { env, logger } from "@thestariva/config";
-import { and, db, eq, Lesson, ne } from "@thestariva/db";
+import { and, db, eq, Lesson, LessonAudioTrack, ne } from "@thestariva/db";
 import {
   deleteObject,
   downloadObjectToFile,
+  getObjectText,
+  objectExists,
   uploadBufferToS3,
 } from "@thestariva/storage";
 import ffmpegPath from "ffmpeg-static";
@@ -32,12 +41,12 @@ function ffmpegBinary(): string {
 export interface TranscodeVideoInput {
   lessonId: string;
   videoVersion: string;
+  mediaRevision?: number;
 }
 
 interface Rendition {
   height: number;
   videoBitrate: string;
-  audioBitrate: string;
   maxrate: string;
   bufsize: string;
 }
@@ -47,21 +56,18 @@ const LADDER: Rendition[] = [
   {
     height: 1080,
     videoBitrate: "5000k",
-    audioBitrate: "128k",
     maxrate: "5350k",
     bufsize: "7500k",
   },
   {
     height: 720,
     videoBitrate: "2800k",
-    audioBitrate: "128k",
     maxrate: "2996k",
     bufsize: "4200k",
   },
   {
     height: 480,
     videoBitrate: "1400k",
-    audioBitrate: "128k",
     maxrate: "1498k",
     bufsize: "2100k",
   },
@@ -72,6 +78,25 @@ interface ProbeResult {
   hasAudio: boolean;
   durationSec: number | null;
 }
+
+interface AudioProbeResult {
+  durationSec: number | null;
+}
+
+interface MasterAudioTrack {
+  id: string;
+  language: string;
+  name: string;
+}
+
+interface LocalFile {
+  filePath: string;
+  key: string;
+}
+
+const SOURCE_AUDIO_TRACK_ID = "source";
+const SOURCE_AUDIO_LANGUAGE = "ru";
+const AUDIO_GROUP_ID = "audio";
 
 async function probe(inputPath: string): Promise<ProbeResult> {
   const { stdout } = await execFileAsync(ffprobeBinary(), [
@@ -101,6 +126,32 @@ async function probe(inputPath: string): Promise<ProbeResult> {
   };
 }
 
+async function probeAudio(inputPath: string): Promise<AudioProbeResult> {
+  const { stdout } = await execFileAsync(ffprobeBinary(), [
+    "-v",
+    "error",
+    "-print_format",
+    "json",
+    "-show_streams",
+    "-show_format",
+    inputPath,
+  ]);
+
+  const info = JSON.parse(stdout) as {
+    streams?: { codec_type?: string }[];
+    format?: { duration?: string };
+  };
+  if (!info.streams?.some((stream) => stream.codec_type === "audio")) {
+    throw new Error("No audio stream found");
+  }
+
+  return {
+    durationSec: info.format?.duration
+      ? Math.round(Number(info.format.duration))
+      : null,
+  };
+}
+
 function pickRenditions(sourceHeight: number): Rendition[] {
   // A rendition is included when the source is at least its height (with a
   // small tolerance, e.g. 1080 for a 1072p phone video). Always produces at
@@ -111,11 +162,10 @@ function pickRenditions(sourceHeight: number): Rendition[] {
   return picked.length > 0 ? picked : [lowest];
 }
 
-function buildFfmpegArgs(
+function buildVideoFfmpegArgs(
   inputPath: string,
   outputDir: string,
   renditions: Rendition[],
-  hasAudio: boolean,
 ): string[] {
   const n = renditions.length;
   const parts: string[] = [
@@ -156,18 +206,7 @@ function buildFfmpegArgs(
       "-sc_threshold",
       "0",
     );
-    if (hasAudio) {
-      args.push("-map", "0:a:0");
-    }
   }
-
-  if (hasAudio) {
-    args.push("-c:a", "aac", "-b:a", "128k", "-ac", "2");
-  }
-
-  const varStreamMap = renditions
-    .map((_, i) => (hasAudio ? `v:${i},a:${i}` : `v:${i}`))
-    .join(" ");
 
   args.push(
     "-f",
@@ -179,9 +218,9 @@ function buildFfmpegArgs(
     "-hls_flags",
     "independent_segments",
     "-master_pl_name",
-    "master.m3u8",
+    "video-master.m3u8",
     "-var_stream_map",
-    varStreamMap,
+    renditions.map((_, i) => `v:${i}`).join(" "),
     "-hls_segment_filename",
     path.join(outputDir, "v%v_seg%05d.ts"),
     path.join(outputDir, "v%v.m3u8"),
@@ -190,67 +229,436 @@ function buildFfmpegArgs(
   return args;
 }
 
+function buildAudioFfmpegArgs(inputPath: string, outputDir: string): string[] {
+  return [
+    "-y",
+    "-i",
+    inputPath,
+    "-map",
+    "0:a:0",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-ac",
+    "2",
+    "-f",
+    "hls",
+    "-hls_time",
+    "6",
+    "-hls_playlist_type",
+    "vod",
+    "-hls_flags",
+    "independent_segments",
+    "-hls_segment_filename",
+    path.join(outputDir, "seg%05d.ts"),
+    path.join(outputDir, "index.m3u8"),
+  ];
+}
+
+async function encodeVideoRenditions(
+  inputPath: string,
+  outputDir: string,
+  renditions: Rendition[],
+): Promise<void> {
+  await mkdir(outputDir, { recursive: true });
+  await execFileAsync(
+    ffmpegBinary(),
+    buildVideoFfmpegArgs(inputPath, outputDir, renditions),
+    { maxBuffer: 16 * 1024 * 1024 },
+  );
+}
+
+async function encodeAudioRendition(
+  inputPath: string,
+  outputDir: string,
+): Promise<void> {
+  await mkdir(outputDir, { recursive: true });
+  await execFileAsync(
+    ffmpegBinary(),
+    buildAudioFfmpegArgs(inputPath, outputDir),
+    { maxBuffer: 16 * 1024 * 1024 },
+  );
+}
+
+function baseLanguage(language: string): string {
+  return language.toLowerCase().split("-")[0] ?? language.toLowerCase();
+}
+
+function languageDisplayName(language: string): string {
+  try {
+    const displayNames = new Intl.DisplayNames(["en"], { type: "language" });
+    return displayNames.of(language) ?? language;
+  } catch {
+    return language;
+  }
+}
+
+function hlsQuotedValue(value: string): string {
+  return [...value]
+    .filter(
+      (char) =>
+        char !== '"' &&
+        char !== String.fromCharCode(92) &&
+        char !== String.fromCharCode(13) &&
+        char !== String.fromCharCode(10),
+    )
+    .join("");
+}
+
+function addAudioCodecAndBandwidth(attributes: string): string {
+  const withBandwidth = attributes.replace(
+    /BANDWIDTH=(\d+)/,
+    (_match, bandwidth: string) => `BANDWIDTH=${Number(bandwidth) + 128_000}`,
+  );
+  return withBandwidth.replace(/CODECS="([^"]+)"/, (_match, codecs: string) => {
+    if (codecs.includes("mp4a")) return `CODECS="${codecs}"`;
+    return `CODECS="${codecs},mp4a.40.2"`;
+  });
+}
+
+function parseVideoVariants(videoMaster: string) {
+  const lines = videoMaster
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const variants: { attributes: string; uri: string }[] = [];
+
+  for (const [index, line] of lines.entries()) {
+    if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
+    const uri = lines[index + 1];
+    if (!uri || uri.startsWith("#")) continue;
+    variants.push({
+      attributes: line.slice("#EXT-X-STREAM-INF:".length),
+      uri,
+    });
+  }
+
+  if (variants.length === 0) {
+    throw new Error("Generated video master playlist has no variants");
+  }
+  return variants;
+}
+
+/**
+ * A variant playlist is uploaded only after every media segment upload has
+ * completed, so the presence of all variant playlists is a compact reuse
+ * check for the video-only ladder. This also lets a superseded first encode
+ * donate its already uploaded video segments to the next audio-only pass.
+ */
+async function videoRenditionsExist(
+  videoMaster: string,
+  keyPrefix: string,
+): Promise<boolean> {
+  const variants = parseVideoVariants(videoMaster);
+  const exists = await Promise.all(
+    variants.map((variant) =>
+      objectExists(`${keyPrefix}/video/${variant.uri}`),
+    ),
+  );
+  return exists.every(Boolean);
+}
+
+/**
+ * Combine ffmpeg's video-only variant master with manually described
+ * alternate audio renditions. English is the static HLS default when present:
+ * it is the safest choice for an international visitor whose language we do
+ * not know. The player may still override it with the account language.
+ */
+function buildMasterPlaylist(
+  videoMaster: string,
+  audioTracks: MasterAudioTrack[],
+): string {
+  const variants = parseVideoVariants(videoMaster);
+  const output = ["#EXTM3U", "#EXT-X-VERSION:6"];
+
+  if (audioTracks.length > 0) {
+    const englishTrack = audioTracks.find(
+      (track) => baseLanguage(track.language) === "en",
+    );
+    const defaultTrack = englishTrack ?? audioTracks[0];
+
+    for (const track of audioTracks) {
+      const attributes = [
+        "TYPE=AUDIO",
+        `GROUP-ID="${AUDIO_GROUP_ID}"`,
+        `NAME="${hlsQuotedValue(track.name)}"`,
+        `LANGUAGE="${hlsQuotedValue(track.language)}"`,
+        `DEFAULT=${track === defaultTrack ? "YES" : "NO"}`,
+        "AUTOSELECT=YES",
+        `URI="audio/${track.id}/index.m3u8"`,
+      ];
+      output.push(`#EXT-X-MEDIA:${attributes.join(",")}`);
+    }
+  }
+
+  for (const variant of variants) {
+    const attributes =
+      audioTracks.length > 0
+        ? `${addAudioCodecAndBandwidth(variant.attributes)},AUDIO="${AUDIO_GROUP_ID}"`
+        : variant.attributes;
+    output.push(`#EXT-X-STREAM-INF:${attributes}`);
+    output.push(`video/${variant.uri}`);
+  }
+
+  return `${output.join("\n")}\n`;
+}
+
+async function collectFiles(dir: string, relative = ""): Promise<LocalFile[]> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files: LocalFile[] = [];
+
+  for (const entry of entries) {
+    const filePath = path.join(dir, entry.name);
+    const key = relative ? `${relative}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      files.push(...(await collectFiles(filePath, key)));
+    } else if (entry.isFile()) {
+      files.push({ filePath, key });
+    }
+  }
+
+  return files;
+}
+
+function contentTypeForHlsFile(name: string): string {
+  if (name.endsWith(".m3u8")) return "application/vnd.apple.mpegurl";
+  if (name.endsWith(".m4s")) return "video/iso.segment";
+  return "video/mp2t";
+}
+
+async function uploadFiles(files: LocalFile[], keyPrefix: string) {
+  const concurrency = 6;
+  for (let index = 0; index < files.length; index += concurrency) {
+    await Promise.all(
+      files.slice(index, index + concurrency).map(async (file) => {
+        const body = await readFile(file.filePath);
+        await uploadBufferToS3(`${keyPrefix}/${file.key}`, body, {
+          contentType: contentTypeForHlsFile(file.key),
+          cacheControl: file.key.endsWith(".m3u8")
+            ? "public, max-age=60"
+            : "public, max-age=31536000, immutable",
+        });
+      }),
+    );
+  }
+}
+
+/**
+ * Upload a generated HLS tree. `master.m3u8` goes last: before it is replaced
+ * players keep using the previous coherent package, so a failure halfway
+ * through uploading new audio cannot leave a half-written master behind.
+ */
 async function uploadHlsDirectory(
   dir: string,
   keyPrefix: string,
-): Promise<void> {
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    const filePath = path.join(dir, entry.name);
-    const body = await readFile(filePath);
-    const contentType = entry.name.endsWith(".m3u8")
-      ? "application/vnd.apple.mpegurl"
-      : "video/mp2t";
-    await uploadBufferToS3(`${keyPrefix}/${entry.name}`, body, {
-      contentType,
-      cacheControl: entry.name.endsWith(".m3u8")
-        ? "public, max-age=60"
-        : "public, max-age=31536000, immutable",
-    });
-  }
+  beforeMasterUpload?: () => Promise<boolean>,
+): Promise<boolean> {
+  const files = await collectFiles(dir);
+  const masterFiles = files.filter((file) => file.key === "master.m3u8");
+  const playlistFiles = files.filter(
+    (file) => file.key !== "master.m3u8" && file.key.endsWith(".m3u8"),
+  );
+  const mediaFiles = files.filter((file) => !file.key.endsWith(".m3u8"));
+  await uploadFiles(mediaFiles, keyPrefix);
+  await uploadFiles(playlistFiles, keyPrefix);
+  if (beforeMasterUpload && !(await beforeMasterUpload())) return false;
+  await uploadFiles(masterFiles, keyPrefix);
+  return true;
 }
 
 /**
  * Best-effort removal of the versioned objects this run may have created.
  * Keys include the run's videoVersion, so they cannot belong to the
- * replacement version of the lesson. Returns whether the source was removed.
+ * replacement version of the lesson.
  */
 async function deleteRunArtifacts(
-  sourceKey: string,
   hlsDir: string,
   keyPrefix: string,
   context: { lessonId: string; videoVersion: string },
-  includeSource: boolean,
-): Promise<boolean> {
+): Promise<void> {
   const deleteKey = async (key: string) => {
     try {
       await deleteObject(key);
-      return true;
     } catch (error) {
       logger.error("jobs.transcode_artifact_cleanup_failed", error, {
         ...context,
         key,
       });
-      return false;
     }
   };
 
-  const sourceDeleted = includeSource ? await deleteKey(sourceKey) : false;
-  const entries = await readdir(hlsDir, { withFileTypes: true }).catch(
-    (error) => {
-      logger.error("jobs.transcode_artifact_list_failed", error, {
+  const files = await collectFiles(hlsDir).catch((error) => {
+    logger.error("jobs.transcode_artifact_list_failed", error, {
+      ...context,
+      keyPrefix,
+    });
+    return [] as LocalFile[];
+  });
+  await Promise.all(files.map((file) => deleteKey(`${keyPrefix}/${file.key}`)));
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function isDurationCompatible(
+  videoDurationSec: number | null,
+  audioDurationSec: number | null,
+): boolean {
+  if (!videoDurationSec || !audioDurationSec) return true;
+  const toleranceSec = Math.max(3, videoDurationSec * 0.02);
+  return Math.abs(videoDurationSec - audioDurationSec) <= toleranceSec;
+}
+
+async function loadExternalAudioTracks(lessonId: string) {
+  const tracks = await db
+    .select()
+    .from(LessonAudioTrack)
+    .where(
+      and(
+        eq(LessonAudioTrack.lessonId, lessonId),
+        ne(LessonAudioTrack.status, "uploading"),
+      ),
+    );
+
+  return tracks.sort(
+    (a, b) =>
+      a.sortOrder - b.sortOrder ||
+      a.language.localeCompare(b.language) ||
+      a.createdAt.getTime() - b.createdAt.getTime(),
+  );
+}
+
+async function markTrackFailed(
+  trackId: string,
+  error: unknown,
+  context: { lessonId: string; videoVersion: string },
+) {
+  await db
+    .update(LessonAudioTrack)
+    .set({ status: "failed", error: errorMessage(error).slice(0, 1000) })
+    .where(eq(LessonAudioTrack.id, trackId))
+    .catch((updateError) =>
+      logger.error("jobs.audio_track_failure_update_failed", updateError, {
         ...context,
-        keyPrefix,
-      });
-      return [];
-    },
+        trackId,
+      }),
+    );
+}
+
+/**
+ * Encode one uploaded MP3 into an audio-only HLS rendition. Ready tracks with
+ * an existing playlist are reused, which is what makes adding a second or
+ * third language cheap: video segments are never touched and unchanged audio
+ * is not encoded again.
+ */
+async function packageExternalAudioTrack(
+  track: typeof LessonAudioTrack.$inferSelect,
+  options: {
+    keyPrefix: string;
+    outputDir: string;
+    workDir: string;
+    videoDurationSec: number | null;
+    context: { lessonId: string; videoVersion: string };
+    log: (msg: string, extra?: Record<string, unknown>) => void;
+  },
+): Promise<MasterAudioTrack | null> {
+  const { keyPrefix, outputDir, workDir, videoDurationSec, context, log } =
+    options;
+  const language = track.language.toLowerCase();
+  const masterTrack: MasterAudioTrack = {
+    id: track.id,
+    language,
+    name: languageDisplayName(language),
+  };
+  const playlistKey = `${keyPrefix}/audio/${track.id}/index.m3u8`;
+
+  try {
+    if (track.status === "ready" && (await objectExists(playlistKey))) {
+      return masterTrack;
+    }
+
+    await db
+      .update(LessonAudioTrack)
+      .set({ status: "processing", error: null })
+      .where(eq(LessonAudioTrack.id, track.id));
+
+    const inputPath = path.join(workDir, `audio-source-${track.id}.mp3`);
+    await downloadObjectToFile(track.sourceKey, inputPath);
+    const audioInfo = await probeAudio(inputPath);
+
+    if (!isDurationCompatible(videoDurationSec, audioInfo.durationSec)) {
+      throw new Error(
+        `Audio duration ${audioInfo.durationSec ?? "unknown"}s does not match video duration ${videoDurationSec ?? "unknown"}s`,
+      );
+    }
+
+    await encodeAudioRendition(
+      inputPath,
+      path.join(outputDir, "audio", track.id),
+    );
+    await db
+      .update(LessonAudioTrack)
+      .set({
+        status: "ready",
+        error: null,
+        ...(audioInfo.durationSec
+          ? { durationSec: audioInfo.durationSec }
+          : {}),
+      })
+      .where(eq(LessonAudioTrack.id, track.id));
+    log("audio track packaged", {
+      ...context,
+      trackId: track.id,
+      language,
+    });
+    return masterTrack;
+  } catch (error) {
+    log("audio track packaging failed", {
+      ...context,
+      trackId: track.id,
+      language,
+      error: errorMessage(error),
+    });
+    await markTrackFailed(track.id, error, context);
+    return null;
+  }
+}
+
+async function packageOriginalAudio(options: {
+  keyPrefix: string;
+  outputDir: string;
+  sourcePath: string | null;
+  hasAudio: boolean | null;
+  log: (msg: string, extra?: Record<string, unknown>) => void;
+  context: { lessonId: string; videoVersion: string };
+}): Promise<MasterAudioTrack | null> {
+  const { keyPrefix, outputDir, sourcePath, hasAudio, log, context } = options;
+  const playlistKey = `${keyPrefix}/audio/${SOURCE_AUDIO_TRACK_ID}/index.m3u8`;
+  if (await objectExists(playlistKey)) {
+    return {
+      id: SOURCE_AUDIO_TRACK_ID,
+      language: SOURCE_AUDIO_LANGUAGE,
+      name: languageDisplayName(SOURCE_AUDIO_LANGUAGE),
+    };
+  }
+
+  if (!sourcePath || hasAudio !== true) {
+    log("original audio is not available in the source video", context);
+    return null;
+  }
+
+  await encodeAudioRendition(
+    sourcePath,
+    path.join(outputDir, "audio", SOURCE_AUDIO_TRACK_ID),
   );
-  await Promise.all(
-    entries
-      .filter((entry) => entry.isFile())
-      .map((entry) => deleteKey(`${keyPrefix}/${entry.name}`)),
-  );
-  return sourceDeleted;
+  log("original Russian audio packaged", context);
+  return {
+    id: SOURCE_AUDIO_TRACK_ID,
+    language: SOURCE_AUDIO_LANGUAGE,
+    name: languageDisplayName(SOURCE_AUDIO_LANGUAGE),
+  };
 }
 
 /**
@@ -262,9 +670,7 @@ export async function transcodeLessonVideo(
   videoVersion: string,
   log: (msg: string, extra?: Record<string, unknown>) => void = (msg, extra) =>
     logger.info("jobs.transcode", { message: msg, ...extra }),
-  options: { terminal?: boolean } = {},
 ): Promise<void> {
-  const terminal = options.terminal ?? true;
   const lesson = await db.query.Lesson.findFirst({
     where: eq(Lesson.id, lessonId),
   });
@@ -280,114 +686,211 @@ export async function transcodeLessonVideo(
     });
     return;
   }
-  const sourceKey = lesson.videoSourceKey;
 
+  const sourceKey = lesson.videoSourceKey;
+  const mediaRevision = lesson.mediaRevision;
   const workDir = path.join(tmpdir(), `transcode-${lessonId}-${videoVersion}`);
   const sourcePath = path.join(workDir, "source-video");
   const hlsDir = path.join(workDir, "hls");
   const keyPrefix = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}`;
-  let readyPublished = false;
+  const masterKey = `${keyPrefix}/master.m3u8`;
+  let fullVideoRebuild = lesson.hlsKey !== masterKey;
+  let sourceDownloaded = false;
+  let sourceInfo: ProbeResult | null = null;
 
   const fail = async (error: unknown) => {
-    logger.error("jobs.transcode_failed", error, { lessonId, videoVersion });
-    if (readyPublished) return;
-    const sourceDeleted = await deleteRunArtifacts(
-      sourceKey,
-      hlsDir,
-      keyPrefix,
-      { lessonId, videoVersion },
-      terminal,
-    );
+    logger.error("jobs.transcode_failed", error, {
+      lessonId,
+      videoVersion,
+    });
+    await deleteRunArtifacts(hlsDir, keyPrefix, {
+      lessonId,
+      videoVersion,
+    });
     await db
       .update(Lesson)
-      .set({
-        videoStatus: "failed",
-        ...(sourceDeleted ? { videoSourceKey: null, videoUploadId: null } : {}),
-      })
+      .set({ videoStatus: "failed" })
       .where(
         and(
           eq(Lesson.id, lessonId),
           eq(Lesson.videoVersion, videoVersion),
+          eq(Lesson.mediaRevision, mediaRevision),
           ne(Lesson.videoStatus, "ready"),
         ),
       );
   };
 
+  const downloadSource = async () => {
+    if (sourceDownloaded) return;
+    log("downloading source", { key: sourceKey });
+    await downloadObjectToFile(sourceKey, sourcePath);
+    sourceDownloaded = true;
+    const sourceStat = await stat(sourcePath);
+    log("source downloaded", { bytes: sourceStat.size });
+  };
+
   try {
     await mkdir(hlsDir, { recursive: true });
 
-    log("downloading source", { key: sourceKey });
-    await downloadObjectToFile(sourceKey, sourcePath);
-    const sourceStat = await stat(sourcePath);
-    log("source downloaded", { bytes: sourceStat.size });
+    let videoMasterText: string | null = null;
+    try {
+      const existingVideoMaster = await getObjectText(
+        `${keyPrefix}/video/video-master.m3u8`,
+      );
+      if (await videoRenditionsExist(existingVideoMaster, keyPrefix)) {
+        videoMasterText = existingVideoMaster;
+        fullVideoRebuild = false;
+      } else {
+        log("video renditions are incomplete; falling back to full rebuild", {
+          lessonId,
+          videoVersion,
+        });
+      }
+    } catch (error) {
+      if (!fullVideoRebuild) {
+        log("video renditions are not reusable; falling back to full rebuild", {
+          lessonId,
+          videoVersion,
+          error: errorMessage(error),
+        });
+      }
+      fullVideoRebuild = true;
+    }
 
-    const info = await probe(sourcePath);
-    log("probed", { ...info });
+    if (fullVideoRebuild) {
+      await downloadSource();
+      sourceInfo = await probe(sourcePath);
+      log("probed", { ...sourceInfo });
 
-    const renditions = pickRenditions(info.height);
-    const args = buildFfmpegArgs(sourcePath, hlsDir, renditions, info.hasAudio);
+      const renditions = pickRenditions(sourceInfo.height);
+      log("video ffmpeg started", {
+        renditions: renditions.map((r) => r.height),
+      });
+      await encodeVideoRenditions(
+        sourcePath,
+        path.join(hlsDir, "video"),
+        renditions,
+      );
+      log("video ffmpeg finished");
+      videoMasterText = await readFile(
+        path.join(hlsDir, "video", "video-master.m3u8"),
+        "utf8",
+      );
+    }
 
-    log("ffmpeg started", { renditions: renditions.map((r) => r.height) });
-    await execFileAsync(ffmpegBinary(), args, {
-      maxBuffer: 16 * 1024 * 1024,
+    if (!videoMasterText) {
+      throw new Error("Video master playlist metadata is unavailable");
+    }
+
+    // The original track is Russian. It is extracted once and then reused by
+    // all later audio-only rebuilds. For objects missing that rendition we can
+    // still extract it because the source video is now retained.
+    if (!sourceDownloaded) {
+      const originalExists = await objectExists(
+        `${keyPrefix}/audio/${SOURCE_AUDIO_TRACK_ID}/index.m3u8`,
+      );
+      if (!originalExists) {
+        await downloadSource();
+        sourceInfo = await probe(sourcePath);
+      }
+    }
+
+    const originalAudio = await packageOriginalAudio({
+      keyPrefix,
+      outputDir: hlsDir,
+      sourcePath: sourceDownloaded ? sourcePath : null,
+      hasAudio: sourceInfo?.hasAudio ?? null,
+      log,
+      context: { lessonId, videoVersion },
     });
-    log("ffmpeg finished");
 
-    // Flat layout: v0.m3u8 + v0_seg*.ts per rendition, plus the master
-    // playlist ffmpeg wrote next to them.
-    await uploadHlsDirectory(hlsDir, keyPrefix);
+    const videoDurationSec = sourceInfo?.durationSec ?? lesson.durationSec;
+    const externalTracks = await loadExternalAudioTracks(lessonId);
+    const packagedExternalTracks: MasterAudioTrack[] = [];
+    for (const track of externalTracks) {
+      const packaged = await packageExternalAudioTrack(track, {
+        keyPrefix,
+        outputDir: hlsDir,
+        workDir,
+        videoDurationSec,
+        context: { lessonId, videoVersion },
+        log,
+      });
+      if (packaged) packagedExternalTracks.push(packaged);
+    }
+
+    const audioTracks = [
+      ...(originalAudio ? [originalAudio] : []),
+      ...packagedExternalTracks,
+    ];
+    const masterPlaylist = buildMasterPlaylist(videoMasterText, audioTracks);
+    await writeFile(path.join(hlsDir, "master.m3u8"), masterPlaylist, "utf8");
+
+    const revisionIsCurrent = async () => {
+      const [latest] = await db
+        .select({
+          videoVersion: Lesson.videoVersion,
+          mediaRevision: Lesson.mediaRevision,
+        })
+        .from(Lesson)
+        .where(eq(Lesson.id, lessonId))
+        .limit(1);
+      return (
+        latest?.videoVersion === videoVersion &&
+        latest.mediaRevision === mediaRevision
+      );
+    };
+
+    const masterUploaded = await uploadHlsDirectory(
+      hlsDir,
+      keyPrefix,
+      revisionIsCurrent,
+    );
+    if (!masterUploaded) {
+      log("media package became superseded before master upload", {
+        lessonId,
+        videoVersion,
+        mediaRevision,
+      });
+      return;
+    }
 
     const [ready] = await db
       .update(Lesson)
       .set({
         videoStatus: "ready",
-        hlsKey: `${keyPrefix}/master.m3u8`,
-        ...(info.durationSec ? { durationSec: info.durationSec } : {}),
+        hlsKey: masterKey,
+        ...(videoDurationSec ? { durationSec: videoDurationSec } : {}),
       })
       .where(
-        and(eq(Lesson.id, lessonId), eq(Lesson.videoVersion, videoVersion)),
+        and(
+          eq(Lesson.id, lessonId),
+          eq(Lesson.videoVersion, videoVersion),
+          eq(Lesson.mediaRevision, mediaRevision),
+        ),
       )
       .returning({ id: Lesson.id });
 
     if (!ready) {
-      log("transcode finished for a superseded upload", {
+      log("media package finished for a superseded revision", {
         lessonId,
         videoVersion,
+        mediaRevision,
       });
-      await deleteRunArtifacts(
-        sourceKey,
-        hlsDir,
-        keyPrefix,
-        { lessonId, videoVersion },
-        true,
-      );
+      // Keep the uploaded video renditions: when only the media revision
+      // moved (for example an audio track was added during the first encode),
+      // the next pass can reuse them instead of encoding the video again.
+      // Old versions are versioned objects and are cleaned up with the rest
+      // of the lesson media lifecycle, not opportunistically here.
       return;
     }
-    readyPublished = true;
-    log("lesson ready", { lessonId, videoVersion });
 
-    // The lesson is already watchable at this point. Source cleanup is
-    // deliberately isolated: a storage/DB hiccup here must not flip the
-    // finished HLS output back to failed.
-    try {
-      await deleteObject(sourceKey);
-      await db
-        .update(Lesson)
-        .set({ videoSourceKey: null })
-        .where(
-          and(
-            eq(Lesson.id, lessonId),
-            eq(Lesson.videoVersion, videoVersion),
-            eq(Lesson.videoSourceKey, sourceKey),
-          ),
-        );
-    } catch (cleanupError) {
-      logger.error("jobs.transcode_source_cleanup_failed", cleanupError, {
-        lessonId,
-        videoVersion,
-        key: sourceKey,
-      });
-    }
+    log("lesson media package ready", {
+      lessonId,
+      videoVersion,
+      fullVideoRebuild,
+      audioLanguages: audioTracks.map((track) => track.language),
+    });
   } catch (error) {
     await fail(error).catch((failureError) =>
       logger.error("jobs.transcode_fail_update_failed", failureError, {
