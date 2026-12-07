@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
-import { env } from "~/env";
 import { languageAlternates, localizedPath } from "~/i18n/metadata";
 import { Link } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
@@ -78,9 +77,7 @@ async function TutorialDetails({ params }: TutorialProps) {
   const price = isFree
     ? tHome("priceFree")
     : formatPrice(tutorial.priceCents, tutorial.currency, locale);
-  const freeAccessUrl = env.APP_URL
-    ? `${env.APP_URL.replace(/\/+$/, "")}/masterclasses/${encodeURIComponent(tutorial.slug)}`
-    : localizedPath(locale, "/dashboard");
+  const freeAccessUrl = `${localizedPath(locale, "/dashboard")}?start=${encodeURIComponent(tutorial.slug)}`;
   const purchaseUrl = isFree
     ? freeAccessUrl
     : (tutorial.boostyUrl ??
@@ -113,7 +110,9 @@ async function TutorialDetails({ params }: TutorialProps) {
     [
       isFree ? tHome("questionFreeAccess") : tHome("questionPayment"),
       isFree
-        ? tHome("answerFreeAccess")
+        ? tutorial.hasPdf
+          ? tHome("answerFreeAccess")
+          : tHome("answerFreeAccessNoPdf")
         : tutorial.boostyUrl
           ? tHome("answerPayment")
           : tHome("answerPaymentEmail"),

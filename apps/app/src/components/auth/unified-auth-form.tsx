@@ -22,6 +22,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@thestariva/ui";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -29,6 +30,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
+import { safeReturnPath } from "~/lib/return-url";
 
 const createEmailPasswordSchema = (emailInvalid: string, passwordMin: string) =>
   z.object({
@@ -55,6 +57,8 @@ export function UnifiedAuthForm({
   const tc = useTranslations("Common");
   const tv = useTranslations("Validation");
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnPath = safeReturnPath(searchParams.get("next"));
 
   const passwordForm = useForm<EmailPasswordData>({
     resolver: zodResolver(
@@ -102,7 +106,7 @@ export function UnifiedAuthForm({
       }
       // Hard navigation: the client router cache holds the login redirect
       // prefetched while anonymous, so router.push never reaches the server.
-      window.location.assign(paths.dashboard.root);
+      window.location.assign(returnPath);
     } catch (_error) {
       toast.error(
         mode === "signup" ? t("signUpFailed") : t("invalidCredentials"),
@@ -125,7 +129,10 @@ export function UnifiedAuthForm({
       }
       localStorage.setItem("otp_email", data.email);
       toast.success(t("otpSent"));
-      router.push(paths.auth.otp);
+      router.push({
+        pathname: paths.auth.otp,
+        query: { next: returnPath },
+      });
     } catch (_error) {
       toast.error(t("otpSendFailed"));
     } finally {
@@ -134,7 +141,7 @@ export function UnifiedAuthForm({
   };
 
   const handleGoogleSignIn = () => {
-    authClient.signIn.social({ provider: "google" });
+    authClient.signIn.social({ provider: "google", callbackURL: returnPath });
   };
 
   return (
@@ -304,7 +311,10 @@ export function UnifiedAuthForm({
               <>
                 {t("haveAccount")}{" "}
                 <Link
-                  href={paths.auth.login}
+                  href={{
+                    pathname: paths.auth.login,
+                    query: { next: returnPath },
+                  }}
                   className="text-primary underline-offset-4 hover:underline"
                 >
                   {t("signIn")}
@@ -314,7 +324,10 @@ export function UnifiedAuthForm({
               <>
                 {t("noAccount")}{" "}
                 <Link
-                  href={paths.auth.signup}
+                  href={{
+                    pathname: paths.auth.signup,
+                    query: { next: returnPath },
+                  }}
                   className="text-primary underline-offset-4 hover:underline"
                 >
                   {t("signUp")}

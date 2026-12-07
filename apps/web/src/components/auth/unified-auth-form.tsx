@@ -1,9 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { authClient } from "~/auth/client";
+import { localizedPath } from "~/i18n/metadata";
 import { Link, useRouter } from "~/i18n/navigation";
+import { safeReturnPath } from "~/lib/return-url";
 import {
   authFieldClass,
   authFieldLabelClass,
@@ -24,7 +27,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
   const t = useTranslations("Auth");
+  const locale = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnPath = safeReturnPath(searchParams.get("next"));
 
   const [method, setMethod] = useState<"code" | "password">("code");
   const [email, setEmail] = useState("");
@@ -68,7 +74,10 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         return;
       }
       localStorage.setItem("studio_otp_email", email.trim());
-      router.push("/auth/otp");
+      router.push({
+        pathname: "/auth/otp",
+        query: { next: returnPath },
+      });
     } catch {
       setFormError(t("genericError"));
     } finally {
@@ -106,7 +115,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
           return;
         }
       }
-      router.push("/dashboard");
+      router.push(returnPath);
     } catch {
       setFormError(t("genericError"));
     } finally {
@@ -120,7 +129,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: localizedPath(locale, returnPath),
       });
       if (error) {
         setFormError(t("genericError"));
@@ -262,11 +271,27 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
       <p className={authNoteClass}>
         {mode === "signup" ? (
           <>
-            {t("haveAccount")} <Link href="/auth/login">{t("signInLink")}</Link>
+            {t("haveAccount")}{" "}
+            <Link
+              href={{
+                pathname: "/auth/login",
+                query: { next: returnPath },
+              }}
+            >
+              {t("signInLink")}
+            </Link>
           </>
         ) : (
           <>
-            {t("noAccount")} <Link href="/auth/signup">{t("signUpLink")}</Link>
+            {t("noAccount")}{" "}
+            <Link
+              href={{
+                pathname: "/auth/signup",
+                query: { next: returnPath },
+              }}
+            >
+              {t("signUpLink")}
+            </Link>
           </>
         )}
       </p>

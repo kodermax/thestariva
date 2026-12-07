@@ -66,6 +66,7 @@
     "answerPaymentEmail": "Write to me using the button on this page, and I’ll help you purchase the masterclass and activate your access.",
     "questionFreeAccess": "How do I access a free masterclass?",
     "answerFreeAccess": "Create a free Studio account or sign in, then start the class right away. Free masterclasses include lifetime access to their video lessons and PDF patterns.",
+    "answerFreeAccessNoPdf": "Create a free Studio account or sign in, then start the class right away. This free masterclass includes lifetime access to its video lessons.",
     "questionMeasurements": "Are measurements provided in inches as well as centimeters?",
     "answerMeasurements": "Yes. I include both US imperial and metric measurements in every pattern, from the finished dimensions to the cord list.",
     "questionExpiry": "Do tutorials expire?",

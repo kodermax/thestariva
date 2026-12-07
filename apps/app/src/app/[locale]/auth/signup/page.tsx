@@ -2,6 +2,7 @@ import { APP_CONFIG, paths } from "@thestariva/config";
 import { GalleryVerticalEnd } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { UnifiedAuthForm } from "~/components/auth";
 import { Link } from "~/i18n/navigation";
 
@@ -28,7 +29,9 @@ export default function SignUpPage() {
           </div>
           {APP_CONFIG.name}
         </Link>
-        <UnifiedAuthForm mode="signup" />
+        <Suspense fallback={null}>
+          <UnifiedAuthForm mode="signup" />
+        </Suspense>
       </div>
     </div>
   );

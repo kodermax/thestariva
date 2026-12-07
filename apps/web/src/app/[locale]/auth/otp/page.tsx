@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { OTPForm } from "~/components/auth/otp-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,5 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function OTPPage() {
-  return <OTPForm />;
+  return (
+    <Suspense fallback={null}>
+      <OTPForm />
+    </Suspense>
+  );
 }

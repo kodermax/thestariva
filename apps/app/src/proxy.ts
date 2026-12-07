@@ -77,7 +77,12 @@ export function proxy(request: NextRequest) {
   // Auth is still enforced in each protected page/route.
   if (!sessionCookie && !isAuthPath) {
     const locale = getI18nLocale(request, i18nResponse, pathname);
-    return NextResponse.redirect(new URL(`/${locale}/auth/login`, request.url));
+    const loginUrl = new URL(`/${locale}/auth/login`, request.url);
+    loginUrl.searchParams.set(
+      "next",
+      `${pathnameWithoutLocale}${request.nextUrl.search}`,
+    );
+    return NextResponse.redirect(loginUrl);
   }
 
   return i18nResponse;

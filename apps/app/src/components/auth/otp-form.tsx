@@ -21,12 +21,14 @@ import {
   InputOTPSlot,
 } from "@thestariva/ui";
 import { type OTPFormData, otpFormSchema } from "@thestariva/validators";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { authClient } from "~/auth/client";
 import { useRouter } from "~/i18n/navigation";
+import { safeReturnPath } from "~/lib/return-url";
 
 export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
   const [loading, setLoading] = useState(false);
@@ -34,6 +36,8 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnPath = safeReturnPath(searchParams.get("next"));
   const [email, setEmail] = useState("");
 
   const form = useForm<OTPFormData>({
@@ -48,9 +52,12 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
     if (storedEmail) {
       setEmail(storedEmail);
     } else {
-      router.push(paths.auth.login);
+      router.push({
+        pathname: paths.auth.login,
+        query: { next: returnPath },
+      });
     }
-  }, [router]);
+  }, [returnPath, router]);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -74,14 +81,14 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
         toast.success(t("otp.codeVerified"));
         // Hard navigation: the client router cache holds the login redirect
         // prefetched while anonymous, so router.push never reaches the server.
-        window.location.assign(paths.dashboard.root);
+        window.location.assign(returnPath);
       } catch (_error) {
         toast.error(t("otp.invalidCode"));
       } finally {
         setLoading(false);
       }
     },
-    [email, t],
+    [email, returnPath, t],
   );
 
   useEffect(() => {

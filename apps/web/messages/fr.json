@@ -66,6 +66,7 @@
     "answerPaymentEmail": "Écrivez-moi avec le bouton de cette page, et je vous aiderai à acheter la masterclass et à activer votre accès.",
     "questionFreeAccess": "Comment accéder à une masterclass gratuite ?",
     "answerFreeAccess": "Créez un compte Studio gratuit ou connectez-vous, puis commencez la masterclass tout de suite. Les masterclasses gratuites comprennent un accès à vie à leurs leçons vidéo et patrons PDF.",
+    "answerFreeAccessNoPdf": "Créez un compte Studio gratuit ou connectez-vous, puis commencez la masterclass tout de suite. Cette masterclass gratuite comprend un accès à vie à ses leçons vidéo.",
     "questionMeasurements": "Les mesures sont-elles indiquées en pouces et en centimètres ?",
     "answerMeasurements": "Oui. J’indique des mesures impériales américaines et métriques dans chaque patron, des dimensions finales à la liste des cordons.",
     "questionExpiry": "Les tutoriels expirent-ils ?",

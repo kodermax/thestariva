@@ -1,6 +1,6 @@
 import { ArrowRight, Clock3, Play } from "lucide-react";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import type { Metadata, Route } from "next";
+import { redirect as externalRedirect, notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -17,6 +17,7 @@ import { StudioProductImage } from "../../studio-home";
 
 type DashboardPageProps = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ start?: string | string[] }>;
 };
 
 export async function generateMetadata({
@@ -31,11 +32,14 @@ export async function generateMetadata({
   };
 }
 
-export default function DashboardPage({ params }: DashboardPageProps) {
+export default function DashboardPage({
+  params,
+  searchParams,
+}: DashboardPageProps) {
   return (
     <StudioDestination>
       <Suspense fallback={<DashboardSkeleton />}>
-        <AccountContent params={params} />
+        <AccountContent params={params} searchParams={searchParams} />
       </Suspense>
     </StudioDestination>
   );
@@ -53,14 +57,27 @@ function DashboardSkeleton() {
   );
 }
 
-async function AccountContent({ params }: DashboardPageProps) {
+async function AccountContent({ params, searchParams }: DashboardPageProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+
+  const { start } = await searchParams;
+  const requestedStart = Array.isArray(start) ? start[0] : start;
+  const startSlug =
+    requestedStart && /^[a-z0-9-]{1,128}$/.test(requestedStart)
+      ? requestedStart
+      : undefined;
+  const returnPath = startSlug
+    ? `/dashboard?start=${encodeURIComponent(startSlug)}`
+    : "/dashboard";
 
   const session = await getSession();
   const user = session?.user;
   if (!user) {
-    redirect({ href: "/auth/login", locale });
+    redirect({
+      href: { pathname: "/auth/login", query: { next: returnPath } },
+      locale,
+    });
     return null;
   }
 
@@ -71,6 +88,15 @@ async function AccountContent({ params }: DashboardPageProps) {
   );
   const firstName = user.name?.trim().split(/\s+/)[0];
   const appOrigin = env.APP_URL.replace(/\/+$/, "");
+
+  if (
+    startSlug &&
+    [...owned, ...free].some((masterclass) => masterclass.slug === startSlug)
+  ) {
+    externalRedirect(
+      `${appOrigin}/masterclasses/${encodeURIComponent(startSlug)}` as Route,
+    );
+  }
 
   return (
     <div className="grid max-w-6xl gap-[clamp(2.5rem,5vw,4.5rem)]">
