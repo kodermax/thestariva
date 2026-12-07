@@ -52,6 +52,9 @@ dist/
 # turbo
 .turbo
 
+# Trigger.dev
+.trigger
+
 # tanstack
 .tanstack
 # claude code (personal overrides)

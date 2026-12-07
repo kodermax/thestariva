@@ -93,7 +93,11 @@
     "AWS_SECRET_ACCESS_KEY",
     "AWS_REGION",
     "AWS_S3_BUCKET",
-    "HATCHET_CLIENT_TOKEN",
+    "TRIGGER_SECRET_KEY",
+    "TRIGGER_PROJECT_REF",
+    "TRIGGER_API_URL",
+    "FFMPEG_PATH",
+    "FFPROBE_PATH",
     "ADMIN_EMAILS"
   ],
   "globalPassThroughEnv": [

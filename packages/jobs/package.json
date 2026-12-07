@@ -6,36 +6,34 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./src/index.ts"
-    },
-    "./workflows": {
-      "types": "./dist/workflows/index.d.ts",
-      "default": "./src/workflows/index.ts"
     }
   },
   "license": "MIT",
   "scripts": {
     "build": "tsc",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
-    "worker": "bun --env-file=../../.env --watch run src/worker.ts",
-    "start": "bun run src/worker.ts",
+    "trigger:dev": "bun x --no-install -p trigger.dev trigger dev start --env-file ../../.env",
+    "trigger:deploy": "bun x --no-install -p trigger.dev trigger deploy --env-file ../../.env",
     "format": "biome format .",
     "lint": "biome lint .",
     "check": "biome check .",
-    "typecheck": "tsc --noEmit --emitDeclarationOnly false"
+    "typecheck": "tsc --noEmit --emitDeclarationOnly false && tsc -p tsconfig.trigger.json"
   },
   "dependencies": {
-    "@hatchet-dev/typescript-sdk": "1.49.3",
     "@thestariva/config": "workspace:*",
     "@thestariva/db": "workspace:*",
     "@thestariva/emails": "workspace:*",
     "@thestariva/storage": "workspace:*",
+    "@trigger.dev/sdk": "4.9.3",
     "ffmpeg-static": "5.3.0",
     "ffprobe-static": "3.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@thestariva/tsconfig": "workspace:*",
+    "@trigger.dev/build": "4.9.3",
     "@types/node": "26.6.11",
+    "trigger.dev": "4.9.3",
     "typescript": "7.0.2"
   }
 }

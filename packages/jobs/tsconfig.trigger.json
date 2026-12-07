@@ -1,0 +1,7 @@
+{
+  "extends": "@thestariva/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["trigger.config.ts"]
+}

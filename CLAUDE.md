@@ -27,7 +27,8 @@ package scripts.
 
 ```bash
 bun dev                  # Next.js app on :3000 (turbo watch, @thestariva/app + deps)
-bun jobs:dev             # Hatchet worker (watch); needs HATCHET_CLIENT_TOKEN
+bun jobs:dev             # Trigger.dev dev server; needs CLI login
+bun jobs:deploy          # deploy Trigger.dev tasks to production
 bun run build            # turbo build of everything
 bun typecheck            # tsc across all workspaces (needs ^build)
 bun check                # biome lint + format check
@@ -77,7 +78,7 @@ packages/config     @t3-oss/env-core `env`, structured `logger`, `paths`
 packages/db         Drizzle schema, env-aware client (node-postgres / Neon HTTP)
 packages/emails     React Email templates + send (Resend)
 packages/storage    Object storage — Yandex Cloud (primary), S3/MinIO fallback
-packages/jobs       Hatchet tasks + worker (background jobs, emails)
+packages/jobs       Trigger.dev tasks + dispatch helpers (background jobs, emails)
 packages/ui         shadcn/ui components (Base UI), `cn`
 packages/validators shared Zod form schemas (+ bun:test tests)
 tooling/*           shared tsconfig, tailwind theme, GitHub Action setup
@@ -148,13 +149,16 @@ and run `tsc` by hand, build them first.
   get the role on sign-up / sign-in and always pass `adminProcedure`. Role
   checks live in `@thestariva/auth/roles` (no better-auth import — usable from
   `@thestariva/api`).
-- **Background jobs** (Hatchet, `packages/jobs`): declare tasks in
-  `src/workflows/` and register them in `src/worker.ts`. App code imports
-  only `@thestariva/jobs` (e.g. `dispatchEmail`), never `@thestariva/jobs/workflows` at
-  module level: creating the Hatchet client throws without
-  HATCHET_CLIENT_TOKEN. Without a token, `@thestariva/jobs` runs the work inline.
-  Task inputs must be JSON — emails travel as `TemplateEmail`
-  (`template` + `props`, see `packages/emails/templates.ts`).
+- **Background jobs** (Trigger.dev, `packages/jobs`): declare `task()`s in
+  `src/trigger/`; `trigger.config.ts` is the project/build configuration.
+  App code imports only `@thestariva/jobs` (e.g. `dispatchEmail`). Dispatchers
+  call `tasks.trigger` with type-only task imports, so Next.js bundles never
+  include the task implementations. Without `TRIGGER_SECRET_KEY`,
+  `@thestariva/jobs` runs the work inline. Task inputs must be JSON — emails
+  travel as `TemplateEmail` (`template` + `props`, see
+  `packages/emails/templates.ts`). Deployed Trigger.dev runs execute outside
+  Vercel, so database/storage/email/Boosty env vars must also exist in the
+  Trigger.dev environment.
 - `@thestariva/api` stays free of the concrete `Auth` type: callers resolve the
   session via `auth.api.getSession` and pass it into `createORPCContext`.
 - **Testing procedures**: `call(procedure, input, { context })` from
