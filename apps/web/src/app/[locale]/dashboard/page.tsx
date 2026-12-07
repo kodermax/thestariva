@@ -137,6 +137,7 @@ async function AccountContent({ params }: DashboardPageProps) {
                   masterclass={masterclass}
                   actionLabel={t("openTutorial")}
                   href={`${appOrigin}/masterclasses/${encodeURIComponent(masterclass.slug)}`}
+                  locale={locale}
                 />
               ))}
             </div>
@@ -185,6 +186,7 @@ async function AccountContent({ params }: DashboardPageProps) {
                 masterclass={masterclass}
                 actionLabel={t("startFree")}
                 href={`${appOrigin}/masterclasses/${encodeURIComponent(masterclass.slug)}`}
+                locale={locale}
               />
             ))}
           </div>
@@ -198,10 +200,12 @@ function MasterclassCard({
   masterclass,
   actionLabel,
   href,
+  locale,
 }: {
   masterclass: CatalogMasterclass;
   actionLabel: string;
   href: string;
+  locale: string;
 }) {
   return (
     <article className="grid overflow-hidden border border-border bg-background">
@@ -229,7 +233,7 @@ function MasterclassCard({
             </span>
             <span className="flex items-center gap-1.5">
               <Clock3 aria-hidden="true" />
-              {formatDuration(masterclass.durationSec)}
+              {formatDuration(masterclass.durationSec, locale)}
             </span>
           </div>
           <span className="studio-text-link mt-2 text-[0.78rem]">

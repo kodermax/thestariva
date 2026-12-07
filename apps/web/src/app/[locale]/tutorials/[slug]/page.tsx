@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
+import { env } from "~/env";
 import { languageAlternates, localizedPath } from "~/i18n/metadata";
 import { Link } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
@@ -73,17 +74,36 @@ async function TutorialDetails({ params }: TutorialProps) {
     intermediate: tHome("difficultyIntermediate"),
     advanced: tHome("difficultyAdvanced"),
   } as const;
-  const price =
-    tutorial.priceCents === 0
-      ? tHome("priceFree")
-      : formatPrice(tutorial.priceCents, tutorial.currency, locale);
-  const purchaseUrl =
-    tutorial.boostyUrl ??
-    `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`;
+  const isFree = tutorial.priceCents === 0;
+  const price = isFree
+    ? tHome("priceFree")
+    : formatPrice(tutorial.priceCents, tutorial.currency, locale);
+  const freeAccessUrl = env.APP_URL
+    ? `${env.APP_URL.replace(/\/+$/, "")}/masterclasses/${encodeURIComponent(tutorial.slug)}`
+    : localizedPath(locale, "/dashboard");
+  const purchaseUrl = isFree
+    ? freeAccessUrl
+    : (tutorial.boostyUrl ??
+      `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(tutorial.title)}`);
+  const purchaseLabel = isFree
+    ? t("startFree")
+    : tutorial.boostyUrl
+      ? t("buyOnBoosty")
+      : t("askAbout");
+  const readyBody = isFree
+    ? t("readyBodyFree")
+    : tutorial.boostyUrl
+      ? t("readyBody")
+      : t("readyBodyEmail");
+  const externalCheckout = !isFree && Boolean(tutorial.boostyUrl);
   const purchaseReassurance = [
     t("lifetimeAccess"),
     tHome("trustMeasurements"),
-    tutorial.boostyUrl ? tHome("trustCheckout") : null,
+    isFree
+      ? t("noPaymentRequired")
+      : externalCheckout
+        ? tHome("trustCheckout")
+        : null,
   ].filter((item): item is string => Boolean(item));
   const detailImage =
     tutorial.briefImageUrl && tutorial.briefImageUrl !== tutorial.coverUrl
@@ -91,8 +111,12 @@ async function TutorialDetails({ params }: TutorialProps) {
       : null;
   const productFaq = [
     [
-      tHome("questionPayment"),
-      tutorial.boostyUrl ? tHome("answerPayment") : tHome("answerPaymentEmail"),
+      isFree ? tHome("questionFreeAccess") : tHome("questionPayment"),
+      isFree
+        ? tHome("answerFreeAccess")
+        : tutorial.boostyUrl
+          ? tHome("answerPayment")
+          : tHome("answerPaymentEmail"),
     ],
     [tHome("questionMeasurements"), tHome("answerMeasurements")],
     [tHome("questionExpiry"), tHome("answerExpiry")],
@@ -167,7 +191,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                 </li>
                 <li className="flex items-center gap-[0.42rem]">
                   <Clock3 aria-hidden="true" />
-                  {formatDuration(tutorial.durationSec)}
+                  {formatDuration(tutorial.durationSec, locale)}
                 </li>
                 {tutorial.hasPdf ? (
                   <li className="flex items-center gap-[0.42rem]">
@@ -201,10 +225,10 @@ async function TutorialDetails({ params }: TutorialProps) {
                   <a
                     className="studio-button studio-dark"
                     href={purchaseUrl}
-                    target={tutorial.boostyUrl ? "_blank" : undefined}
-                    rel={tutorial.boostyUrl ? "noopener noreferrer" : undefined}
+                    target={externalCheckout ? "_blank" : undefined}
+                    rel={externalCheckout ? "noopener noreferrer" : undefined}
                   >
-                    {tutorial.boostyUrl ? t("buyOnBoosty") : t("askAbout")}
+                    {purchaseLabel}
                     <ArrowUpRight aria-hidden="true" />
                   </a>
                 </div>
@@ -292,7 +316,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                 </h2>
                 <p className="studio-intro mt-4 text-[0.95rem]">
                   {t("videoLessons", { count: tutorial.lessonsCount })} ·{" "}
-                  {formatDuration(tutorial.durationSec)}
+                  {formatDuration(tutorial.durationSec, locale)}
                 </p>
               </div>
               <ol className="border-t border-border">
@@ -320,7 +344,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                       {lesson.durationSec ? (
                         <span className="flex items-center gap-1">
                           <Clock3 aria-hidden="true" className="size-3.5" />
-                          {formatDuration(lesson.durationSec)}
+                          {formatDuration(lesson.durationSec, locale)}
                         </span>
                       ) : null}
                     </div>
@@ -390,7 +414,7 @@ async function TutorialDetails({ params }: TutorialProps) {
             <div>
               <h2 className="studio-destination-subtitle">{t("readyTitle")}</h2>
               <p className="mt-3 max-w-[38rem] leading-[1.7] text-[#c9c1b3]">
-                {tutorial.boostyUrl ? t("readyBody") : t("readyBodyEmail")}
+                {readyBody}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-5">
@@ -400,10 +424,10 @@ async function TutorialDetails({ params }: TutorialProps) {
               <a
                 className="studio-button bg-studio-lime text-studio-night hover:bg-clay-hover"
                 href={purchaseUrl}
-                target={tutorial.boostyUrl ? "_blank" : undefined}
-                rel={tutorial.boostyUrl ? "noopener noreferrer" : undefined}
+                target={externalCheckout ? "_blank" : undefined}
+                rel={externalCheckout ? "noopener noreferrer" : undefined}
               >
-                {tutorial.boostyUrl ? t("buyOnBoosty") : t("askAbout")}
+                {purchaseLabel}
                 <ArrowUpRight aria-hidden="true" />
               </a>
             </div>

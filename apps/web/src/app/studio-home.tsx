@@ -323,7 +323,7 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
                   {t(difficultyLabelKeys[tutorial.level])}
                   <span aria-hidden="true">·</span>
                   <Clock3 aria-hidden="true" />{" "}
-                  {formatDuration(tutorial.durationSec)}{" "}
+                  {formatDuration(tutorial.durationSec, locale)}{" "}
                   <span aria-hidden="true">·</span>{" "}
                   {tutorial.hasPdf
                     ? t("lessonsPdf", { count: tutorial.lessonsCount })

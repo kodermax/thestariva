@@ -64,6 +64,8 @@
     "questionPayment": "How do I pay and receive access?",
     "answerPayment": "Complete checkout on Boosty and open the purchased post to find your Studio Access Code. Visit Redeem Code for help activating your tutorial.",
     "answerPaymentEmail": "Write to me using the button on this page, and I’ll help you purchase the masterclass and activate your access.",
+    "questionFreeAccess": "How do I access a free masterclass?",
+    "answerFreeAccess": "Create a free Studio account or sign in, then start the class right away. Free masterclasses include lifetime access to their video lessons and PDF patterns.",
     "questionMeasurements": "Are measurements provided in inches as well as centimeters?",
     "answerMeasurements": "Yes. I include both US imperial and metric measurements in every pattern, from the finished dimensions to the cord list.",
     "questionExpiry": "Do tutorials expire?",
@@ -101,6 +103,8 @@
     "accessValue": "Lifetime",
     "askAbout": "Ask me about this class",
     "buyOnBoosty": "Buy on Boosty",
+    "startFree": "Start for free",
+    "noPaymentRequired": "No payment required",
     "alreadyHaveCode": "Already have an access code?",
     "breadcrumbHome": "Home",
     "breadcrumbMasterclasses": "The masterclasses",
@@ -113,6 +117,7 @@
     "readyTitle": "Ready to begin?",
     "readyBody": "Checkout is handled securely on Boosty. Your purchase includes lifetime access to the complete masterclass content.",
     "readyBodyEmail": "Write to me and I’ll help you access this masterclass. Once activated, your access to the complete masterclass content does not expire.",
+    "readyBodyFree": "Create a free Studio account or sign in to start this masterclass. Your access to the complete content does not expire.",
     "lifetimeAccess": "Lifetime access"
   },
   "Auth": {
@@ -205,7 +210,7 @@
     "chooseTutorial": "Choose a tutorial",
     "freeTitle": "Free to start",
     "freeDescription": "These masterclasses are free — no purchase or activation code needed.",
-    "startFree": "Start free",
+    "startFree": "Start for free",
     "redeem": {
       "title": "Have an access code?",
       "description": "If you bought a masterclass on Boosty, enter the one-time code here. You do not need a purchase to use the rest of your account.",
