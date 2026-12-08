@@ -252,7 +252,8 @@
           "en": "English",
           "fr": "French",
           "es": "Spanish",
-          "ru": "Russian"
+          "ru": "Russian",
+          "de": "German"
         },
         "save": "Save changes",
         "saving": "Saving…",

@@ -33,7 +33,7 @@ describe("resolveAuthEmailLocale", () => {
     expect(
       resolveAuthEmailLocale({
         headers: new Headers({
-          "accept-language": "de-DE,de;q=0.9,es-MX;q=0.8,en;q=0.7",
+          "accept-language": "pt-PT,pt;q=0.9,es-MX;q=0.8,en;q=0.7",
         }),
       }),
     ).toBe("es");
@@ -42,12 +42,12 @@ describe("resolveAuthEmailLocale", () => {
   it("ignores locales with a zero Accept-Language quality", () => {
     expect(
       resolveAuthEmailLocale({
-        headers: new Headers({ "accept-language": "de,fr;q=0" }),
+        headers: new Headers({ "accept-language": "pt,fr;q=0" }),
       }),
     ).toBe("en");
     expect(
       resolveAuthEmailLocale({
-        headers: new Headers({ "accept-language": "de,fr;q=0.8" }),
+        headers: new Headers({ "accept-language": "pt,fr;q=0.8" }),
       }),
     ).toBe("fr");
   });

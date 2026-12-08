@@ -38,7 +38,9 @@ interface TranslationFields {
   briefOutro?: string;
 }
 
-type Translations = Partial<Record<"fr" | "es" | "ru", TranslationFields>>;
+type Translations = Partial<
+  Record<"fr" | "es" | "ru" | "de", TranslationFields>
+>;
 
 export interface MasterclassFormData {
   id: string;
@@ -319,6 +321,9 @@ export function MasterclassForm({
   const [ru, setRu] = useState<LocaleFieldsState>(() =>
     toLocaleFields(initialData?.translations?.ru),
   );
+  const [de, setDe] = useState<LocaleFieldsState>(() =>
+    toLocaleFields(initialData?.translations?.de),
+  );
   const [category, setCategory] = useState<Category>(
     initialData?.category ?? "other",
   );
@@ -412,6 +417,8 @@ export function MasterclassForm({
     if (esTranslation) translations.es = esTranslation;
     const ruTranslation = toTranslation(ru);
     if (ruTranslation) translations.ru = ruTranslation;
+    const deTranslation = toTranslation(de);
+    if (deTranslation) translations.de = deTranslation;
 
     return {
       title: en.title.trim(),
@@ -481,6 +488,7 @@ export function MasterclassForm({
           <TabsTrigger value="fr">Французский</TabsTrigger>
           <TabsTrigger value="es">Испанский</TabsTrigger>
           <TabsTrigger value="ru">Русский</TabsTrigger>
+          <TabsTrigger value="de">Немецкий</TabsTrigger>
         </TabsList>
         <TabsContent value="en">
           <LocaleFields value={en} onChange={setEn} requireTitle />
@@ -502,6 +510,12 @@ export function MasterclassForm({
             Пустые поля подставляются из английской версии.
           </p>
           <LocaleFields value={ru} onChange={setRu} requireTitle={false} />
+        </TabsContent>
+        <TabsContent value="de">
+          <p className="text-muted-foreground pt-2 text-sm">
+            Пустые поля подставляются из английской версии.
+          </p>
+          <LocaleFields value={de} onChange={setDe} requireTitle={false} />
         </TabsContent>
       </Tabs>
 

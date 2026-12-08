@@ -393,6 +393,92 @@ export const emailCopy = {
         "Если вы не покупали этот мастер-класс, просто проигнорируйте письмо или напишите нам — мы разберёмся.",
     },
   },
+  de: {
+    common: {
+      greeting: "Hallo,",
+      codeLabel: "Einmalcode",
+      codeExpiry:
+        "Er funktioniert nur einmal und läuft nach wenigen Minuten ab.",
+      linkFallback:
+        "Wenn die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:",
+      footerTagline:
+        "Moderne Makramee-Anleitungen für kreative Menschen weltweit.",
+      automatedMessage:
+        "Dies ist eine automatische Nachricht von {siteName}. Bitte antworte nicht darauf.",
+    },
+    otp: {
+      "sign-in": {
+        subject: "Dein Anmeldecode",
+        preview: "Verwende diesen Einmalcode, um dich anzumelden",
+        title: "Dein Anmeldecode",
+        intro:
+          "Verwende diesen Einmalcode, um die Anmeldung in deinem Studio abzuschließen.",
+        ignore:
+          "Wenn du diesen Code nicht angefordert hast, kannst du diese E-Mail ignorieren.",
+      },
+      "email-verification": {
+        subject: "Bestätige deine E-Mail-Adresse",
+        preview: "Verwende diesen Einmalcode, um deine E-Mail zu bestätigen",
+        title: "Bestätige deine E-Mail",
+        intro:
+          "Verwende diesen Einmalcode, um deine E-Mail-Adresse zu bestätigen und die Einrichtung deines Kontos abzuschließen.",
+        ignore:
+          "Wenn du dieses Konto nicht erstellt hast, kannst du diese E-Mail ignorieren.",
+      },
+      "forget-password": {
+        subject: "Dein Code zum Zurücksetzen des Passworts",
+        preview: "Verwende diesen Einmalcode, um dein Passwort zurückzusetzen",
+        title: "Dein Code zum Zurücksetzen",
+        intro: "Verwende diesen Einmalcode, um ein neues Passwort zu wählen.",
+        ignore:
+          "Wenn du kein Zurücksetzen angefordert hast, kannst du diese E-Mail ignorieren.",
+      },
+      "change-email": {
+        subject: "Bestätige deine neue E-Mail-Adresse",
+        preview:
+          "Verwende diesen Einmalcode, um deine neue E-Mail zu bestätigen",
+        title: "Bestätige deine neue E-Mail",
+        intro:
+          "Verwende diesen Einmalcode, um deine neue E-Mail-Adresse zu bestätigen.",
+        ignore:
+          "Wenn du diese Änderung nicht angefordert hast, kannst du diese E-Mail ignorieren.",
+      },
+    },
+    resetPassword: {
+      subject: "Setze dein Passwort zurück",
+      preview: "Wähle ein neues Passwort für dein Konto",
+      title: "Setze dein Passwort zurück",
+      intro:
+        "Wir haben eine Anfrage zum Zurücksetzen deines Passworts erhalten. Wähle innerhalb der nächsten Stunde ein neues.",
+      button: "Passwort zurücksetzen",
+      expiry: "Zu deiner Sicherheit läuft dieser Link in einer Stunde ab.",
+      ignore:
+        "Wenn du kein Zurücksetzen angefordert hast, kannst du diese E-Mail ignorieren — dein Passwort bleibt unverändert.",
+    },
+    welcome: {
+      subject: "Willkommen bei {siteName}",
+      preview: "Dein Makramee-Studio ist bereit",
+      title: "Willkommen, {username}",
+      intro:
+        "Dein Konto ist bereit. Mach es dir gemütlich, wähle eine Meisterklasse und knüpfe in deinem eigenen Tempo.",
+      details:
+        "Jede Anleitung enthält ein Schritt-für-Schritt-HD-Video und ein druckbares PDF-Schnittmuster in metrischen und imperialen Maßeinheiten.",
+      button: "Meisterklassen entdecken",
+    },
+    masterclassAccess: {
+      subject: "Dein Zugang zu {masterclassTitle}",
+      preview: "Dein persönlicher Aktivierungscode ist drin",
+      title: "Deine Meisterklasse wartet",
+      intro:
+        "Hallo, {username}! Danke für deinen Kauf auf Boosty — „{masterclassTitle}“ ist fast deins. Hier ist dein persönlicher Aktivierungscode:",
+      codeLabel: "Dein Aktivierungscode",
+      instructions:
+        "Gib diesen Einmalcode auf der Website ein, um alle Videolektionen und das druckbare PDF-Schnittmuster freizuschalten. Behalte ihn für dich — er funktioniert nur einmal.",
+      button: "Meinen Zugang aktivieren",
+      ignore:
+        "Wenn du diese Meisterklasse nicht gekauft hast, ignoriere diese E-Mail einfach oder schreib uns — wir klären das.",
+    },
+  },
 } as const satisfies Record<EmailLocale, EmailCopy>;
 
 export function copyForLocale(locale: string | null | undefined) {

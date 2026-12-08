@@ -42,7 +42,7 @@ export interface MasterclassTranslation {
  * the non-default locales of `apps/app/src/i18n/routing.ts`.
  */
 export type MasterclassTranslations = Partial<
-  Record<"fr" | "es" | "ru", MasterclassTranslation>
+  Record<"fr" | "es" | "ru" | "de", MasterclassTranslation>
 >;
 
 export const masterclassTranslationSchema = z.object({
@@ -59,6 +59,7 @@ export const masterclassTranslationsSchema = z.object({
   fr: masterclassTranslationSchema.optional(),
   es: masterclassTranslationSchema.optional(),
   ru: masterclassTranslationSchema.optional(),
+  de: masterclassTranslationSchema.optional(),
 });
 
 export interface MaterialFile {
