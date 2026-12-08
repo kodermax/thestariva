@@ -48,6 +48,21 @@ Second line
 `);
   });
 
+  it("keeps cue identifiers that merely start with NOTE", () => {
+    const vtt = normalizeVtt(`WEBVTT
+
+NOTE-1
+00:00:01.000 --> 00:00:02.000
+First replica
+
+NOTEBOOK
+00:00:03.000 --> 00:00:04.000
+Second replica
+`);
+    expect(vtt).toContain("First replica");
+    expect(vtt).toContain("Second replica");
+  });
+
   it("rejects malformed timings and empty files", () => {
     expect(() => srtToVtt("1\n00:00:03,000 --> 00:00:01,000\nbad\n")).toThrow(
       "Invalid subtitle cue timing",

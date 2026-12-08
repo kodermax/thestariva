@@ -25,16 +25,19 @@ const languageSchema = z
  * Start a direct upload of one subtitle file. SRT files are normalized to
  * WebVTT by `complete`; playback never rebuilds the video/HLS package.
  *
- * @example client.admin.subtitleTracks.start({ lessonId, language: "en", format: "srt", contentType: "text/plain", fileSizeBytes })
+ * @example client.admin.subtitleTracks.start({ lessonId, expectedVideoVersion, language: "en", format: "srt", contentType: "text/plain", fileSizeBytes })
  */
 export const start = adminProcedure
   .errors({
     NOT_FOUND: { message: "Урок не найден или видео ещё не загружено" },
-    CONFLICT: { message: "Субтитры с таким языком уже добавлены" },
+    CONFLICT: {
+      message: "Субтитры уже добавлены или версия видео изменилась",
+    },
   })
   .input(
     z.object({
       lessonId: z.uuid(),
+      expectedVideoVersion: z.uuid(),
       language: languageSchema,
       format: z.enum(["srt", "vtt"]),
       contentType: z.string().max(128),
@@ -56,6 +59,9 @@ export const start = adminProcedure
     }
     const subtitleVideoVersion =
       lesson.videoVersion ?? LEGACY_SUBTITLES_VIDEO_VERSION;
+    if (subtitleVideoVersion !== input.expectedVideoVersion) {
+      throw errors.CONFLICT();
+    }
 
     const trackId = randomUUID();
     const baseKey = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/subtitles/${trackId}`;

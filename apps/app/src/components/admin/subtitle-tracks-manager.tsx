@@ -89,26 +89,43 @@ export function SubtitleTracksManager({
       toast.error("Нужен файл .srt или .vtt");
       return;
     }
+    if (!videoVersion) {
+      toast.error("Сначала загрузите видео");
+      return;
+    }
 
     setUploading(true);
     try {
       const contentType = file.type || "text/plain";
       const started = await start.mutateAsync({
         lessonId,
+        expectedVideoVersion: videoVersion,
         language: effectiveLanguage,
         format,
         contentType,
         fileSizeBytes: file.size,
       });
-      const response = await fetch(started.uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": contentType },
-      });
-      if (!response.ok) {
-        throw new Error(
-          `Не удалось загрузить субтитры: HTTP ${response.status}`,
-        );
+      try {
+        const response = await fetch(started.uploadUrl, {
+          method: "PUT",
+          body: file,
+          headers: { "Content-Type": contentType },
+        });
+        if (!response.ok) {
+          throw new Error(
+            `Не удалось загрузить субтитры: HTTP ${response.status}`,
+          );
+        }
+      } catch (error) {
+        try {
+          await deleteTrack.mutateAsync({
+            lessonId,
+            trackId: started.track.id,
+          });
+        } catch {
+          // The incomplete row remains visible and can be deleted manually.
+        }
+        throw error;
       }
       await complete.mutateAsync({ lessonId, trackId: started.track.id });
       toast.success("Субтитры загружены");

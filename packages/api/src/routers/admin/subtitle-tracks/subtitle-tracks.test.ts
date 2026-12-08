@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { randomUUID } from "node:crypto";
 
 import { call } from "@orpc/server";
-import { eq, Lesson } from "@thestariva/db";
+import { eq, Lesson, LessonSubtitleTrack } from "@thestariva/db";
 
 import { createSession, setupTestApi } from "../../../../test/helpers";
 import { LEGACY_SUBTITLES_VIDEO_VERSION } from "../../../lib/subtitles";
@@ -45,6 +45,7 @@ describe("admin.subtitleTracks", () => {
       subtitleTracks.start,
       {
         lessonId: lesson.id,
+        expectedVideoVersion: videoVersion,
         language: "EN",
         format: "srt",
         contentType: "text/plain",
@@ -70,6 +71,7 @@ describe("admin.subtitleTracks", () => {
       subtitleTracks.start,
       {
         lessonId: legacy.lesson.id,
+        expectedVideoVersion: LEGACY_SUBTITLES_VIDEO_VERSION,
         language: "es",
         format: "vtt",
         contentType: "text/vtt",
@@ -82,16 +84,46 @@ describe("admin.subtitleTracks", () => {
     );
   });
 
+  it("rejects deletion while conversion is processing", async () => {
+    const context = api.context(await createSession(api.db, { role: "admin" }));
+    const { lesson } = await createLesson(context);
+    const videoVersion = randomUUID();
+    const trackId = randomUUID();
+    await api.db
+      .update(Lesson)
+      .set({ videoStatus: "ready", videoVersion })
+      .where(eq(Lesson.id, lesson.id));
+    await api.db.insert(LessonSubtitleTrack).values({
+      id: trackId,
+      lessonId: lesson.id,
+      language: "en",
+      sourceKey: `subs/${trackId}-source.srt`,
+      vttKey: `subs/${trackId}.vtt`,
+      videoVersion,
+      status: "processing",
+    });
+
+    await expect(
+      call(
+        subtitleTracks.delete,
+        { lessonId: lesson.id, trackId },
+        { context },
+      ),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
   it("rejects duplicates for the same language/version and lessons without video", async () => {
     const context = api.context(await createSession(api.db, { role: "admin" }));
     const { lesson } = await createLesson(context);
+    const videoVersion = randomUUID();
     await api.db
       .update(Lesson)
-      .set({ videoStatus: "ready", videoVersion: randomUUID() })
+      .set({ videoStatus: "ready", videoVersion })
       .where(eq(Lesson.id, lesson.id));
 
     const input = {
       lessonId: lesson.id,
+      expectedVideoVersion: videoVersion,
       language: "fr",
       format: "srt" as const,
       contentType: "text/plain",
@@ -110,5 +142,13 @@ describe("admin.subtitleTracks", () => {
         { context },
       ),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    await expect(
+      call(
+        subtitleTracks.start,
+        { ...input, expectedVideoVersion: randomUUID(), language: "de" },
+        { context },
+      ),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
   });
 });

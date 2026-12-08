@@ -357,6 +357,45 @@ describe("masterclass playback and progress", () => {
     expect(playback.subtitles.map((track) => track.language)).toEqual(["en"]);
   });
 
+  it("uses legacy subtitles when playback falls back to the legacy mp4", async () => {
+    const session = await createSession(api.db);
+    const { lesson } = await createMasterclass({
+      slug: "legacy-fallback-subtitles",
+      priceCents: 0,
+    });
+    const interruptedVideoVersion = crypto.randomUUID();
+    await api.db
+      .update(Lesson)
+      .set({ videoVersion: interruptedVideoVersion })
+      .where(eq(Lesson.id, lesson.id));
+    await api.db.insert(LessonSubtitleTrack).values([
+      {
+        lessonId: lesson.id,
+        language: "en",
+        sourceKey: "subs/fallback-en-source.srt",
+        vttKey: "subs/fallback-en.vtt",
+        videoVersion: LEGACY_SUBTITLES_VIDEO_VERSION,
+        status: "ready",
+      },
+      {
+        lessonId: lesson.id,
+        language: "fr",
+        sourceKey: "subs/fallback-fr-source.srt",
+        vttKey: "subs/fallback-fr.vtt",
+        videoVersion: interruptedVideoVersion,
+        status: "ready",
+      },
+    ]);
+
+    const playback = await call(
+      router.playback,
+      { lessonId: lesson.id },
+      { context: api.context(session) },
+    );
+    expect(playback.kind).toBe("mp4");
+    expect(playback.subtitles.map((track) => track.language)).toEqual(["en"]);
+  });
+
   it("creates a free enrollment lazily and keeps completion sticky", async () => {
     const session = await createSession(api.db);
     const { masterclass, lesson } = await createMasterclass({

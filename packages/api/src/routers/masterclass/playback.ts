@@ -40,8 +40,11 @@ export const playback = protectedProcedure
     });
 
     const subtitleVideoVersion =
-      lesson.videoVersion ??
-      (lesson.legacyVideoKey ? LEGACY_SUBTITLES_VIDEO_VERSION : null);
+      lesson.hlsKey && lesson.videoVersion
+        ? lesson.videoVersion
+        : lesson.legacyVideoKey
+          ? LEGACY_SUBTITLES_VIDEO_VERSION
+          : null;
     const subtitleRows = subtitleVideoVersion
       ? await context.db
           .select({

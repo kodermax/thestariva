@@ -289,6 +289,49 @@ export function LessonPlayer({
     }
   }, [playbackData, selectedSubtitleLanguage]);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    const subtitles = playbackData?.subtitles ?? [];
+    if (!video) return;
+
+    let timeout: number | undefined;
+    const syncFromTextTracks = () => {
+      window.clearTimeout(timeout);
+      timeout = window.setTimeout(() => {
+        let showingLanguage: string | null = null;
+        for (let index = 0; index < video.textTracks.length; index += 1) {
+          const textTrack = video.textTracks[index];
+          const subtitle = subtitles[index];
+          if (textTrack?.mode === "showing" && subtitle) {
+            showingLanguage = subtitle.language;
+            break;
+          }
+        }
+
+        if (showingLanguage) {
+          if (showingLanguage !== selectedSubtitleLanguage) {
+            setSelectedSubtitleLanguage(showingLanguage);
+          }
+          rememberSubtitleLanguage(showingLanguage);
+        } else if (selectedSubtitleLanguage !== "off") {
+          setSelectedSubtitleLanguage("off");
+          rememberSubtitleLanguage("off");
+        }
+      }, 0);
+    };
+
+    const tracks = video.textTracks;
+    tracks.addEventListener("change", syncFromTextTracks);
+    tracks.addEventListener("addtrack", syncFromTextTracks);
+    tracks.addEventListener("removetrack", syncFromTextTracks);
+    return () => {
+      window.clearTimeout(timeout);
+      tracks.removeEventListener("change", syncFromTextTracks);
+      tracks.removeEventListener("addtrack", syncFromTextTracks);
+      tracks.removeEventListener("removetrack", syncFromTextTracks);
+    };
+  }, [playbackData, selectedSubtitleLanguage]);
+
   function selectSubtitleLanguage(language: string) {
     setSelectedSubtitleLanguage(language);
     rememberSubtitleLanguage(language);

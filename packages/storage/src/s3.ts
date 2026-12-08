@@ -67,11 +67,6 @@ export interface UploadResult {
   etag?: string;
 }
 
-export interface ObjectMetadata {
-  sizeBytes: number | null;
-  contentType?: string;
-}
-
 const DEFAULT_EXPIRES_IN = 3600; // 1 hour
 
 function readR2Config(): StorageConfig | null {
@@ -273,28 +268,29 @@ export async function uploadBufferToS3(
   }
 }
 
-/** Returns object size/content type without downloading the payload. */
-export async function getObjectMetadata(key: string): Promise<ObjectMetadata> {
-  const command = new HeadObjectCommand({
-    Bucket: getStorageConfig().bucket,
-    Key: key,
-  });
-  const res = await getClient().send(command);
-  return {
-    sizeBytes: res.ContentLength ?? null,
-    contentType: res.ContentType,
-  };
-}
-
 /** Reads a small object as bytes so callers can enforce strict text decoding. */
-export async function getObjectBytes(key: string): Promise<Uint8Array> {
+export async function getObjectBytes(
+  key: string,
+  maxBytes?: number,
+): Promise<Uint8Array> {
   const command = new GetObjectCommand({
     Bucket: getStorageConfig().bucket,
     Key: key,
   });
   const res = await getClient().send(command);
+  if (
+    maxBytes !== undefined &&
+    res.ContentLength !== undefined &&
+    res.ContentLength > maxBytes
+  ) {
+    throw new Error(`Object '${key}' exceeds the ${maxBytes} byte limit`);
+  }
   if (!res.Body) throw new Error(`Object '${key}' returned no body`);
-  return res.Body.transformToByteArray();
+  const bytes = await res.Body.transformToByteArray();
+  if (maxBytes !== undefined && bytes.byteLength > maxBytes) {
+    throw new Error(`Object '${key}' exceeds the ${maxBytes} byte limit`);
+  }
+  return bytes;
 }
 
 /** Reads a small object as UTF-8 text — used for HLS playlists. */

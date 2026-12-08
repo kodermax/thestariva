@@ -99,7 +99,7 @@ export function normalizeVtt(input: string): string {
     .filter((block) => {
       const firstLine = block.split("\n")[0]?.trim() ?? "";
       return !(
-        firstLine.startsWith("NOTE") ||
+        /^NOTE(?:[ \t]|$)/.test(firstLine) ||
         firstLine === "STYLE" ||
         firstLine === "REGION"
       );
