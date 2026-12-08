@@ -9,6 +9,7 @@ import {
   authInputClass,
   FieldError,
   FormError,
+  FormSuccess,
   SubmitButton,
 } from "~/components/auth/shared";
 import { useRouter } from "~/i18n/navigation";
@@ -299,12 +300,7 @@ export function EmailChangeForm({ currentEmail }: { currentEmail: string }) {
 
         {step === "success" ? (
           <div className="grid gap-4">
-            <p
-              className="rounded-[0.55rem] border border-primary/30 bg-primary/8 px-[0.95rem] py-3 text-[0.85rem] leading-normal text-primary"
-              role="status"
-            >
-              {t("success", { email: newEmail })}
-            </p>
+            <FormSuccess>{t("success", { email: newEmail })}</FormSuccess>
             <div>
               <button
                 type="button"

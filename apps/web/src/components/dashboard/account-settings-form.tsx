@@ -8,6 +8,7 @@ import {
   authInputClass,
   FieldError,
   FormError,
+  FormSuccess,
   SubmitButton,
 } from "~/components/auth/shared";
 import {
@@ -23,7 +24,7 @@ export function AccountSettingsForm({
   initialLanguage,
 }: {
   initialName: string;
-  initialLanguage: "en" | "fr" | "es";
+  initialLanguage: "en" | "fr" | "es" | "ru";
 }) {
   const t = useTranslations("Dashboard.settings.account");
   const [state, formAction, pending] = useActionState(
@@ -41,12 +42,7 @@ export function AccountSettingsForm({
           <FormError>{t(`errors.${state.reason}`)}</FormError>
         ) : null}
         {state.status === "success" ? (
-          <p
-            className="rounded-[0.55rem] border border-primary/30 bg-primary/8 px-[0.95rem] py-3 text-[0.85rem] leading-normal text-primary"
-            role="status"
-          >
-            {t("success")}
-          </p>
+          <FormSuccess>{t("success")}</FormSuccess>
         ) : null}
 
         <div className={authFieldClass}>
@@ -92,6 +88,7 @@ export function AccountSettingsForm({
             <option value="en">{t("languages.en")}</option>
             <option value="fr">{t("languages.fr")}</option>
             <option value="es">{t("languages.es")}</option>
+            <option value="ru">{t("languages.ru")}</option>
           </select>
           {languageInvalid ? (
             <FieldError id="settings-language-error" role="alert">
