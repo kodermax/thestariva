@@ -73,6 +73,9 @@ export async function getPublishedMasterclasses(): Promise<RawMasterclass[]> {
       ru: row.translations.ru
         ? publicMasterclassTranslation(row.translations.ru)
         : undefined,
+      de: row.translations.de
+        ? publicMasterclassTranslation(row.translations.de)
+        : undefined,
     },
     lessons: [...row.lessons]
       .sort((a, b) => a.sortOrder - b.sortOrder)

@@ -13,6 +13,7 @@ const localeMeta: Record<Locale, { nativeName: string; englishName: string }> =
     fr: { nativeName: "Français", englishName: "French" },
     es: { nativeName: "Español", englishName: "Spanish" },
     ru: { nativeName: "Русский", englishName: "Russian" },
+    de: { nativeName: "Deutsch", englishName: "German" },
   };
 
 /*
@@ -43,6 +44,15 @@ function Flag({ locale }: { locale: Locale }) {
         <rect width="24" height="18" fill="#f5f3ee" />
         <rect y="6" width="24" height="6" fill="#0039a6" />
         <rect y="12" width="24" height="6" fill="#d52b1e" />
+      </svg>
+    );
+  }
+  if (locale === "de") {
+    return (
+      <svg viewBox="0 0 24 18" aria-hidden="true">
+        <rect width="24" height="18" fill="#241f21" />
+        <rect y="6" width="24" height="6" fill="#dd0000" />
+        <rect y="12" width="24" height="6" fill="#ffce00" />
       </svg>
     );
   }

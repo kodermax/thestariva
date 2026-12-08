@@ -26,7 +26,7 @@ import { useForm } from "react-hook-form";
 
 import { orpc } from "~/orpc/react";
 
-const languageValues = ["en", "fr", "es", "ru"] as const;
+const languageValues = ["en", "fr", "es", "ru", "de"] as const;
 
 const normalizeLanguage = (language?: string | null) =>
   languageValues.find((option) => option === language);

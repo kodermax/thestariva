@@ -41,7 +41,7 @@ export interface LessonItem {
   sortOrder: number;
   free: boolean;
   translations: Partial<
-    Record<"fr" | "es" | "ru", { title?: string; description?: string }>
+    Record<"fr" | "es" | "ru" | "de", { title?: string; description?: string }>
   >;
   videoStatus: "none" | "uploading" | "processing" | "ready" | "failed";
   durationSec: number | null;
@@ -103,6 +103,7 @@ export function LessonsManager({
   const [editTitleFr, setEditTitleFr] = useState("");
   const [editTitleEs, setEditTitleEs] = useState("");
   const [editTitleRu, setEditTitleRu] = useState("");
+  const [editTitleDe, setEditTitleDe] = useState("");
   const [editFree, setEditFree] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LessonItem | null>(null);
 
@@ -197,6 +198,9 @@ export function LessonsManager({
                   if (editTitleRu.trim()) {
                     translations.ru = { title: editTitleRu.trim() };
                   }
+                  if (editTitleDe.trim()) {
+                    translations.de = { title: editTitleDe.trim() };
+                  }
                   update.mutate({
                     id: lesson.id,
                     title: editTitle,
@@ -227,6 +231,11 @@ export function LessonsManager({
                     value={editTitleRu}
                     onChange={(e) => setEditTitleRu(e.target.value)}
                     placeholder="Название (рус., необязательно)"
+                  />
+                  <Input
+                    value={editTitleDe}
+                    onChange={(e) => setEditTitleDe(e.target.value)}
+                    placeholder="Название (нем., необязательно)"
                   />
                 </div>
                 <Textarea
@@ -276,6 +285,7 @@ export function LessonsManager({
                         setEditTitleFr(lesson.translations.fr?.title ?? "");
                         setEditTitleEs(lesson.translations.es?.title ?? "");
                         setEditTitleRu(lesson.translations.ru?.title ?? "");
+                        setEditTitleDe(lesson.translations.de?.title ?? "");
                         setEditFree(lesson.free);
                       }}
                     >

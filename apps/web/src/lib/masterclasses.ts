@@ -2,7 +2,7 @@ import type { Locale } from "~/i18n/routing";
 
 type MasterclassLevel = "beginner" | "intermediate" | "advanced";
 
-type TranslationLocale = "fr" | "es" | "ru";
+type TranslationLocale = "fr" | "es" | "ru" | "de";
 
 interface MasterclassTranslationFields {
   title?: string;
