@@ -16,7 +16,7 @@ export interface LessonTranslation {
 
 /** Per-locale translations — same keys as the app's non-default locales. */
 export type LessonTranslations = Partial<
-  Record<"fr" | "es", LessonTranslation>
+  Record<"fr" | "es" | "ru", LessonTranslation>
 >;
 
 export const lessonTranslationSchema = z.object({
@@ -27,6 +27,7 @@ export const lessonTranslationSchema = z.object({
 export const lessonTranslationsSchema = z.object({
   fr: lessonTranslationSchema.optional(),
   es: lessonTranslationSchema.optional(),
+  ru: lessonTranslationSchema.optional(),
 });
 
 /**
