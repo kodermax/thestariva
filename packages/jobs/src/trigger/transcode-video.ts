@@ -37,6 +37,7 @@ export const transcodeVideoTask = task({
       payload.lessonId,
       payload.videoVersion,
       (message, extra) => logger.info(message, extra),
+      payload.mediaRevision,
     );
     return { lessonId: payload.lessonId };
   },

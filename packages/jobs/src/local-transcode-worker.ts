@@ -1,7 +1,16 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { logger } from "@thestariva/config";
-import { and, asc, closeDb, db, eq, isNotNull, Lesson } from "@thestariva/db";
+import {
+  and,
+  asc,
+  closeDb,
+  db,
+  eq,
+  isNotNull,
+  Lesson,
+  sql,
+} from "@thestariva/db";
 import { isStorageConfigured } from "@thestariva/storage";
 
 import { transcodeLessonVideo } from "./workflows/transcode-pipeline";
@@ -37,48 +46,73 @@ function requestStop(signal: string): void {
 process.on("SIGINT", () => requestStop("SIGINT"));
 process.on("SIGTERM", () => requestStop("SIGTERM"));
 
-async function findNextLesson(): Promise<
-  { id: string; videoVersion: string } | undefined
-> {
-  const [lesson] = await db
-    .select({ id: Lesson.id, videoVersion: Lesson.videoVersion })
-    .from(Lesson)
-    .where(
-      and(
-        eq(Lesson.videoStatus, "processing"),
-        isNotNull(Lesson.videoSourceKey),
-        isNotNull(Lesson.videoVersion),
-      ),
-    )
-    .orderBy(asc(Lesson.createdAt))
-    .limit(1);
+async function transcodeNextWithRetry(): Promise<boolean> {
+  let claimed = false;
+  await db.transaction(async (tx) => {
+    const candidates = await tx
+      .select({ id: Lesson.id, videoVersion: Lesson.videoVersion })
+      .from(Lesson)
+      .where(
+        and(
+          eq(Lesson.videoStatus, "processing"),
+          isNotNull(Lesson.videoSourceKey),
+          isNotNull(Lesson.videoVersion),
+        ),
+      )
+      .orderBy(asc(Lesson.createdAt))
+      .limit(10);
 
-  if (!lesson?.videoVersion) return undefined;
-  return { id: lesson.id, videoVersion: lesson.videoVersion };
-}
-
-async function transcodeWithRetry(
-  lessonId: string,
-  videoVersion: string,
-): Promise<void> {
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    if (stopping) return;
-    try {
-      await transcodeLessonVideo(lessonId, videoVersion, (message, extra) =>
-        logger.info(message, extra),
-      );
-      return;
-    } catch (error) {
-      if (attempt === MAX_ATTEMPTS) throw error;
-      logger.warn("jobs.local_transcode_retry", {
-        lessonId,
-        videoVersion,
-        attempt,
-        error: error instanceof Error ? error.message : String(error),
-      });
-      await sleep(RETRY_DELAY_MS);
+    let lesson: { id: string; videoVersion: string } | undefined;
+    for (const candidate of candidates) {
+      if (!candidate.videoVersion) continue;
+      const lockKey = `transcode:${candidate.id}`;
+      const result = (await tx.execute(sql`
+        select pg_try_advisory_xact_lock(hashtextextended(${lockKey}, 0)) as acquired
+      `)) as { rows: { acquired: boolean }[] };
+      if (result.rows[0]?.acquired === true) {
+        lesson = { id: candidate.id, videoVersion: candidate.videoVersion };
+        break;
+      }
     }
-  }
+    if (!lesson) return;
+    claimed = true;
+
+    logger.info("jobs.local_transcode_started", {
+      lessonId: lesson.id,
+      videoVersion: lesson.videoVersion,
+    });
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      if (stopping) return;
+      try {
+        await transcodeLessonVideo(
+          lesson.id,
+          lesson.videoVersion,
+          (message, extra) => logger.info(message, extra),
+        );
+        logger.info("jobs.local_transcode_finished", {
+          lessonId: lesson.id,
+          videoVersion: lesson.videoVersion,
+        });
+        return;
+      } catch (error) {
+        if (attempt === MAX_ATTEMPTS) {
+          logger.error("jobs.local_transcode_failed", error, {
+            lessonId: lesson.id,
+            videoVersion: lesson.videoVersion,
+          });
+          return;
+        }
+        logger.warn("jobs.local_transcode_retry", {
+          lessonId: lesson.id,
+          videoVersion: lesson.videoVersion,
+          attempt,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        await sleep(RETRY_DELAY_MS);
+      }
+    }
+  });
+  return claimed;
 }
 
 async function main(): Promise<void> {
@@ -97,9 +131,9 @@ async function main(): Promise<void> {
   for (;;) {
     if (stopping) break;
 
-    let lesson: { id: string; videoVersion: string } | undefined;
+    let claimed = false;
     try {
-      lesson = await findNextLesson();
+      claimed = await transcodeNextWithRetry();
     } catch (error) {
       logger.error("jobs.local_transcode_queue_poll_failed", error);
       if (once) throw error;
@@ -107,29 +141,9 @@ async function main(): Promise<void> {
       continue;
     }
 
-    if (!lesson) {
+    if (!claimed) {
       if (once) break;
       await sleep(POLL_INTERVAL_MS);
-      continue;
-    }
-
-    logger.info("jobs.local_transcode_started", {
-      lessonId: lesson.id,
-      videoVersion: lesson.videoVersion,
-    });
-    try {
-      await transcodeWithRetry(lesson.id, lesson.videoVersion);
-      logger.info("jobs.local_transcode_finished", {
-        lessonId: lesson.id,
-        videoVersion: lesson.videoVersion,
-      });
-    } catch (error) {
-      // The pipeline has already marked the lesson failed when possible. Keep
-      // the worker alive so one broken video does not stop the whole queue.
-      logger.error("jobs.local_transcode_failed", error, {
-        lessonId: lesson.id,
-        videoVersion: lesson.videoVersion,
-      });
     }
   }
 

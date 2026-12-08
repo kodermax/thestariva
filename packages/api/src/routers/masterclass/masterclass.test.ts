@@ -254,7 +254,7 @@ describe("masterclass playback and progress", () => {
         videoStatus: "processing",
         videoVersion,
         videoSourceKey: `sources/${videoVersion}.mp4`,
-        hlsKey: `hls/${videoVersion}/master.m3u8`,
+        hlsKey: `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}/master-r3.m3u8`,
       })
       .where(eq(Lesson.id, lesson.id));
 
@@ -265,6 +265,7 @@ describe("masterclass playback and progress", () => {
     );
 
     expect(playback.kind).toBe("hls");
+    expect(playback.url).toContain("/hls/master-r3.m3u8?token=");
     expect(playback.preferredAudioLanguage).toBe("es");
   });
 

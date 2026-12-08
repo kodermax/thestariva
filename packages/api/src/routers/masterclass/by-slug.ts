@@ -140,7 +140,7 @@ export const bySlug = protectedProcedure
         const canWatch =
           isReleased &&
           (hasFullAccess || lesson.free) &&
-          ((lesson.videoStatus === "ready" && Boolean(lesson.hlsKey)) ||
+          (Boolean(lesson.hlsKey && lesson.videoVersion) ||
             Boolean(lesson.legacyVideoKey));
         return {
           id: lesson.id,

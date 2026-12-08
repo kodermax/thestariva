@@ -48,9 +48,13 @@ export const playback = protectedProcedure
     // rebuilt. New video uploads clear hlsKey, so they still correctly show as
     // processing; audio-only rebuilds keep it and must not interrupt students.
     if (lesson.hlsKey && lesson.videoVersion) {
+      const hlsPrefix = `masterclasses/${masterclass.id}/lessons/${lesson.id}/hls/${lesson.videoVersion}/`;
+      const hlsMasterPath = lesson.hlsKey.startsWith(hlsPrefix)
+        ? lesson.hlsKey.slice(hlsPrefix.length)
+        : "master.m3u8";
       return {
         kind: "hls" as const,
-        url: `/api/media/lessons/${lesson.id}/hls/master.m3u8?token=${token}`,
+        url: `/api/media/lessons/${lesson.id}/hls/${hlsMasterPath}?token=${token}`,
         lessonId: lesson.id,
         lessonTitle: lesson.title,
         masterclassId: masterclass.id,

@@ -112,6 +112,9 @@ export function LessonPlayer({
 
   useEffect(() => {
     const video = videoRef.current;
+    setAudioTrackOptions([]);
+    setSelectedAudioTrack(null);
+    audioControlRef.current = null;
     if (!video || !playbackData || playbackData.kind !== "hls") return;
     const source = playbackData.url;
     const preferredLanguage =
@@ -119,9 +122,6 @@ export function LessonPlayer({
 
     let cleanup: (() => void) | undefined;
     let cancelled = false;
-    setAudioTrackOptions([]);
-    setSelectedAudioTrack(null);
-    audioControlRef.current = null;
 
     const publishTracks = (tracks: AudioTrackOption[]) => {
       if (tracks.length === 0) return;

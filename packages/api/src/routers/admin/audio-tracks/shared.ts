@@ -1,6 +1,6 @@
 import { logger } from "@thestariva/config";
 import type { db } from "@thestariva/db";
-import { eq, Lesson, sql } from "@thestariva/db";
+import { and, eq, Lesson, ne, sql } from "@thestariva/db";
 import { dispatchVideoTranscode } from "@thestariva/jobs";
 
 type Db = typeof db;
@@ -44,7 +44,13 @@ export async function queueMediaPackageRebuild(
       mediaRevision: sql`${Lesson.mediaRevision} + 1`,
       videoStatus: "processing",
     })
-    .where(eq(Lesson.id, lessonId))
+    .where(
+      and(
+        eq(Lesson.id, lessonId),
+        ne(Lesson.videoStatus, "uploading"),
+        eq(Lesson.videoVersion, current.videoVersion),
+      ),
+    )
     .returning({
       id: Lesson.id,
       videoVersion: Lesson.videoVersion,

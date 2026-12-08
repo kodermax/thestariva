@@ -91,7 +91,12 @@ export async function dispatchVideoTranscode(
   );
   // Inline fallback: deliberately not awaited — the upload request must not
   // block on a multi-minute ffmpeg run.
-  void transcodeLessonVideo(input.lessonId, input.videoVersion).catch((error) =>
+  void transcodeLessonVideo(
+    input.lessonId,
+    input.videoVersion,
+    undefined,
+    input.mediaRevision,
+  ).catch((error) =>
     logger.error("jobs.transcode_inline_failed", error, {
       lessonId: input.lessonId,
     }),

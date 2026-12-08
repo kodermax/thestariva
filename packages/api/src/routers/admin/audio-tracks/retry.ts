@@ -47,10 +47,20 @@ export const retry = adminProcedure
       throw errors.CONFLICT();
     }
 
-    const rebuildState = await queueMediaPackageRebuild(
-      context.db,
-      input.lessonId,
-    );
+    let rebuildState: Awaited<ReturnType<typeof queueMediaPackageRebuild>>;
+    try {
+      rebuildState = await queueMediaPackageRebuild(context.db, input.lessonId);
+    } catch (error) {
+      await context.db
+        .update(LessonAudioTrack)
+        .set({
+          status: "failed",
+          error:
+            "Не удалось поставить дорожку в очередь обработки. Повторите попытку.",
+        })
+        .where(eq(LessonAudioTrack.id, input.trackId));
+      throw error;
+    }
     if (rebuildState === "source-missing") {
       await context.db
         .update(LessonAudioTrack)
@@ -62,5 +72,5 @@ export const retry = adminProcedure
         .where(eq(LessonAudioTrack.id, input.trackId));
       throw errors.SOURCE_MISSING();
     }
-    return track;
+    return { ...track, rebuildState };
   });

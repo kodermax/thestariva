@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import {
   mkdir,
   readdir,
@@ -452,7 +453,7 @@ async function uploadFiles(files: LocalFile[], keyPrefix: string) {
 async function uploadHlsDirectory(
   dir: string,
   keyPrefix: string,
-  beforeMasterUpload?: () => Promise<boolean>,
+  publishMaster?: (masterFiles: LocalFile[]) => Promise<boolean>,
 ): Promise<boolean> {
   const files = await collectFiles(dir);
   const masterFiles = files.filter((file) => file.key === "master.m3u8");
@@ -462,7 +463,7 @@ async function uploadHlsDirectory(
   const mediaFiles = files.filter((file) => !file.key.endsWith(".m3u8"));
   await uploadFiles(mediaFiles, keyPrefix);
   await uploadFiles(playlistFiles, keyPrefix);
-  if (beforeMasterUpload && !(await beforeMasterUpload())) return false;
+  if (publishMaster) return publishMaster(masterFiles);
   await uploadFiles(masterFiles, keyPrefix);
   return true;
 }
@@ -475,8 +476,28 @@ async function uploadHlsDirectory(
 async function deleteRunArtifacts(
   hlsDir: string,
   keyPrefix: string,
-  context: { lessonId: string; videoVersion: string },
+  context: { lessonId: string; videoVersion: string; mediaRevision: number },
 ): Promise<void> {
+  const livePackagePrefix = `${keyPrefix}/`;
+  let currentLesson: { hlsKey: string | null } | undefined;
+  try {
+    [currentLesson] = await db
+      .select({ hlsKey: Lesson.hlsKey })
+      .from(Lesson)
+      .where(eq(Lesson.id, context.lessonId))
+      .limit(1);
+  } catch (error) {
+    logger.error("jobs.transcode_live_master_check_failed", error, context);
+    return;
+  }
+  if (currentLesson?.hlsKey?.startsWith(livePackagePrefix)) {
+    logger.warn("jobs.transcode_artifact_cleanup_skipped_live_package", {
+      ...context,
+      keyPrefix,
+    });
+    return;
+  }
+
   const deleteKey = async (key: string) => {
     try {
       await deleteObject(key);
@@ -495,7 +516,17 @@ async function deleteRunArtifacts(
     });
     return [] as LocalFile[];
   });
-  await Promise.all(files.map((file) => deleteKey(`${keyPrefix}/${file.key}`)));
+  await Promise.all(
+    files.map((file) =>
+      deleteKey(
+        `${keyPrefix}/${
+          file.key === "master.m3u8"
+            ? `master-r${context.mediaRevision}.m3u8`
+            : file.key
+        }`,
+      ),
+    ),
+  );
 }
 
 function errorMessage(error: unknown): string {
@@ -670,15 +701,12 @@ export async function transcodeLessonVideo(
   videoVersion: string,
   log: (msg: string, extra?: Record<string, unknown>) => void = (msg, extra) =>
     logger.info("jobs.transcode", { message: msg, ...extra }),
+  expectedMediaRevision?: number,
 ): Promise<void> {
   const lesson = await db.query.Lesson.findFirst({
     where: eq(Lesson.id, lessonId),
   });
 
-  if (lesson?.videoVersion === videoVersion && lesson.videoStatus === "ready") {
-    log("lesson video is already ready", { lessonId, videoVersion });
-    return;
-  }
   if (!lesson?.videoSourceKey || lesson.videoVersion !== videoVersion) {
     log("lesson missing, has no source video, or was superseded", {
       lessonId,
@@ -688,13 +716,29 @@ export async function transcodeLessonVideo(
   }
 
   const sourceKey = lesson.videoSourceKey;
-  const mediaRevision = lesson.mediaRevision;
-  const workDir = path.join(tmpdir(), `transcode-${lessonId}-${videoVersion}`);
+  const mediaRevision = expectedMediaRevision ?? lesson.mediaRevision;
+  if (lesson.mediaRevision !== mediaRevision) {
+    log("media package revision was superseded before transcode", {
+      lessonId,
+      videoVersion,
+      mediaRevision,
+      currentMediaRevision: lesson.mediaRevision,
+    });
+    return;
+  }
+  if (lesson.videoStatus === "ready") {
+    log("lesson video is already ready", { lessonId, videoVersion });
+    return;
+  }
+  const workDir = path.join(
+    tmpdir(),
+    `transcode-${lessonId}-${videoVersion}-${randomUUID()}`,
+  );
   const sourcePath = path.join(workDir, "source-video");
   const hlsDir = path.join(workDir, "hls");
   const keyPrefix = `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}`;
-  const masterKey = `${keyPrefix}/master.m3u8`;
-  let fullVideoRebuild = lesson.hlsKey !== masterKey;
+  const masterKey = `${keyPrefix}/master-r${mediaRevision}.m3u8`;
+  let fullVideoRebuild = !lesson.hlsKey?.startsWith(`${keyPrefix}/`);
   let sourceDownloaded = false;
   let sourceInfo: ProbeResult | null = null;
 
@@ -706,8 +750,9 @@ export async function transcodeLessonVideo(
     await deleteRunArtifacts(hlsDir, keyPrefix, {
       lessonId,
       videoVersion,
+      mediaRevision,
     });
-    await db
+    const [failedLesson] = await db
       .update(Lesson)
       .set({ videoStatus: "failed" })
       .where(
@@ -717,7 +762,26 @@ export async function transcodeLessonVideo(
           eq(Lesson.mediaRevision, mediaRevision),
           ne(Lesson.videoStatus, "ready"),
         ),
-      );
+      )
+      .returning({ id: Lesson.id });
+
+    if (failedLesson) {
+      await db
+        .update(LessonAudioTrack)
+        .set({ status: "failed", error: errorMessage(error).slice(0, 1000) })
+        .where(
+          and(
+            eq(LessonAudioTrack.lessonId, lessonId),
+            eq(LessonAudioTrack.status, "processing"),
+          ),
+        )
+        .catch((updateError) =>
+          logger.error("jobs.audio_tracks_failure_update_failed", updateError, {
+            lessonId,
+            videoVersion,
+          }),
+        );
+    }
   };
 
   const downloadSource = async () => {
@@ -745,6 +809,7 @@ export async function transcodeLessonVideo(
           lessonId,
           videoVersion,
         });
+        fullVideoRebuild = true;
       }
     } catch (error) {
       if (!fullVideoRebuild) {
@@ -826,52 +891,39 @@ export async function transcodeLessonVideo(
     const masterPlaylist = buildMasterPlaylist(videoMasterText, audioTracks);
     await writeFile(path.join(hlsDir, "master.m3u8"), masterPlaylist, "utf8");
 
-    const revisionIsCurrent = async () => {
-      const [latest] = await db
-        .select({
-          videoVersion: Lesson.videoVersion,
-          mediaRevision: Lesson.mediaRevision,
+    const publishMaster = async (masterFiles: LocalFile[]) => {
+      const revisionedMasterFiles = masterFiles.map((file) => ({
+        ...file,
+        key:
+          file.key === "master.m3u8"
+            ? `master-r${mediaRevision}.m3u8`
+            : file.key,
+      }));
+      await uploadFiles(revisionedMasterFiles, keyPrefix);
+      const [ready] = await db
+        .update(Lesson)
+        .set({
+          videoStatus: "ready",
+          hlsKey: masterKey,
+          ...(videoDurationSec ? { durationSec: videoDurationSec } : {}),
         })
-        .from(Lesson)
-        .where(eq(Lesson.id, lessonId))
-        .limit(1);
-      return (
-        latest?.videoVersion === videoVersion &&
-        latest.mediaRevision === mediaRevision
-      );
+        .where(
+          and(
+            eq(Lesson.id, lessonId),
+            eq(Lesson.videoVersion, videoVersion),
+            eq(Lesson.mediaRevision, mediaRevision),
+          ),
+        )
+        .returning({ id: Lesson.id });
+      return Boolean(ready);
     };
 
     const masterUploaded = await uploadHlsDirectory(
       hlsDir,
       keyPrefix,
-      revisionIsCurrent,
+      publishMaster,
     );
     if (!masterUploaded) {
-      log("media package became superseded before master upload", {
-        lessonId,
-        videoVersion,
-        mediaRevision,
-      });
-      return;
-    }
-
-    const [ready] = await db
-      .update(Lesson)
-      .set({
-        videoStatus: "ready",
-        hlsKey: masterKey,
-        ...(videoDurationSec ? { durationSec: videoDurationSec } : {}),
-      })
-      .where(
-        and(
-          eq(Lesson.id, lessonId),
-          eq(Lesson.videoVersion, videoVersion),
-          eq(Lesson.mediaRevision, mediaRevision),
-        ),
-      )
-      .returning({ id: Lesson.id });
-
-    if (!ready) {
       log("media package finished for a superseded revision", {
         lessonId,
         videoVersion,

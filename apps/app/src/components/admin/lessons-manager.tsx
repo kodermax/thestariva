@@ -318,6 +318,7 @@ export function LessonsManager({
             )}
             <AudioTracksManager
               lessonId={lesson.id}
+              videoStatus={lesson.videoStatus}
               tracks={lesson.audioTracks}
             />
           </CardContent>

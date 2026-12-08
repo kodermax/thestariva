@@ -55,9 +55,11 @@ function languageLabel(language: string) {
  */
 export function AudioTracksManager({
   lessonId,
+  videoStatus,
   tracks,
 }: {
   lessonId: string;
+  videoStatus: "none" | "uploading" | "processing" | "ready" | "failed";
   tracks: LessonAudioTrackItem[];
 }) {
   const queryClient = useQueryClient();
@@ -124,16 +126,21 @@ export function AudioTracksManager({
         throw new Error(`Не удалось загрузить MP3: HTTP ${response.status}`);
       }
 
-      await complete.mutateAsync({
+      const completed = await complete.mutateAsync({
         lessonId,
         trackId: started.track.id,
       });
-      toast.success("Аудиодорожка загружена, кодирование началось");
+      toast.success(
+        completed.rebuildState === "waiting-for-video"
+          ? "Аудиодорожка загружена и будет обработана после загрузки видео"
+          : "Аудиодорожка загружена, кодирование началось",
+      );
       await invalidate();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Ошибка загрузки MP3",
       );
+      await invalidate();
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -163,6 +170,7 @@ export function AudioTracksManager({
         </div>
         <div className="flex items-center gap-2">
           <select
+            aria-label="Язык новой аудиодорожки"
             className="h-8 rounded-md border bg-background px-2 text-sm"
             value={effectiveLanguage}
             onChange={(event) => setLanguage(event.target.value)}
@@ -209,7 +217,10 @@ export function AudioTracksManager({
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span>{languageLabel(track.language)}</span>
               <Badge variant={STATUS_VARIANTS[track.status]}>
-                {STATUS_LABELS[track.status]}
+                {track.status === "processing" &&
+                (videoStatus === "none" || videoStatus === "uploading")
+                  ? "ожидает видео"
+                  : STATUS_LABELS[track.status]}
               </Badge>
               {track.status === "failed" && (
                 <Button
