@@ -24,7 +24,7 @@ export function AccountSettingsForm({
   initialLanguage,
 }: {
   initialName: string;
-  initialLanguage: "en" | "fr" | "es" | "ru";
+  initialLanguage: "en" | "fr" | "es";
 }) {
   const t = useTranslations("Dashboard.settings.account");
   const [state, formAction, pending] = useActionState(
@@ -88,7 +88,6 @@ export function AccountSettingsForm({
             <option value="en">{t("languages.en")}</option>
             <option value="fr">{t("languages.fr")}</option>
             <option value="es">{t("languages.es")}</option>
-            <option value="ru">{t("languages.ru")}</option>
           </select>
           {languageInvalid ? (
             <FieldError id="settings-language-error" role="alert">
