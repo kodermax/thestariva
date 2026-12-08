@@ -1,8 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { call } from "@orpc/server";
-import { ActivationCode, eq, Lesson, Masterclass } from "@thestariva/db";
+import {
+  ActivationCode,
+  eq,
+  Lesson,
+  LessonSubtitleTrack,
+  Masterclass,
+} from "@thestariva/db";
 
 import { createSession, setupTestApi } from "../../../test/helpers";
+import { LEGACY_SUBTITLES_VIDEO_VERSION } from "../../lib/subtitles";
 import { masterclassRouter as router } from ".";
 
 let api: Awaited<ReturnType<typeof setupTestApi>>;
@@ -267,6 +274,126 @@ describe("masterclass playback and progress", () => {
     expect(playback.kind).toBe("hls");
     expect(playback.url).toContain("/hls/master-r3.m3u8?token=");
     expect(playback.preferredAudioLanguage).toBe("es");
+  });
+
+  it("returns only ready subtitles for the active video version", async () => {
+    const session = await createSession(api.db);
+    const { lesson } = await createMasterclass({
+      slug: "subtitle-version-filter",
+      priceCents: 0,
+    });
+    const videoVersion = crypto.randomUUID();
+    const staleVersion = crypto.randomUUID();
+    await api.db
+      .update(Lesson)
+      .set({
+        videoStatus: "ready",
+        videoVersion,
+        hlsKey: `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}/master-r1.m3u8`,
+      })
+      .where(eq(Lesson.id, lesson.id));
+    await api.db.insert(LessonSubtitleTrack).values([
+      {
+        lessonId: lesson.id,
+        language: "en",
+        sourceKey: "subs/en-source.srt",
+        vttKey: "subs/en.vtt",
+        videoVersion,
+        status: "ready",
+      },
+      {
+        lessonId: lesson.id,
+        language: "fr",
+        sourceKey: "subs/fr-source.srt",
+        vttKey: "subs/fr.vtt",
+        videoVersion: staleVersion,
+        status: "ready",
+      },
+      {
+        lessonId: lesson.id,
+        language: "es",
+        sourceKey: "subs/es-source.srt",
+        vttKey: "subs/es.vtt",
+        videoVersion,
+        status: "failed",
+      },
+    ]);
+
+    const playback = await call(
+      router.playback,
+      { lessonId: lesson.id },
+      { context: api.context(session) },
+    );
+    expect(playback.kind).toBe("hls");
+    expect(playback.subtitles).toHaveLength(1);
+    expect(playback.subtitles[0]).toMatchObject({ language: "en" });
+    expect(playback.subtitles[0]?.url).toContain(
+      `/api/media/lessons/${lesson.id}/subtitles/`,
+    );
+    expect(playback.subtitles[0]?.url).toContain(".vtt?token=");
+  });
+
+  it("returns legacy subtitles for unmigrated mp4 lessons", async () => {
+    const session = await createSession(api.db);
+    const { lesson } = await createMasterclass({
+      slug: "legacy-subtitles",
+      priceCents: 0,
+    });
+    await api.db.insert(LessonSubtitleTrack).values({
+      lessonId: lesson.id,
+      language: "en",
+      sourceKey: "subs/legacy-en-source.srt",
+      vttKey: "subs/legacy-en.vtt",
+      videoVersion: LEGACY_SUBTITLES_VIDEO_VERSION,
+      status: "ready",
+    });
+
+    const playback = await call(
+      router.playback,
+      { lessonId: lesson.id },
+      { context: api.context(session) },
+    );
+    expect(playback.kind).toBe("mp4");
+    expect(playback.subtitles.map((track) => track.language)).toEqual(["en"]);
+  });
+
+  it("uses legacy subtitles when playback falls back to the legacy mp4", async () => {
+    const session = await createSession(api.db);
+    const { lesson } = await createMasterclass({
+      slug: "legacy-fallback-subtitles",
+      priceCents: 0,
+    });
+    const interruptedVideoVersion = crypto.randomUUID();
+    await api.db
+      .update(Lesson)
+      .set({ videoVersion: interruptedVideoVersion })
+      .where(eq(Lesson.id, lesson.id));
+    await api.db.insert(LessonSubtitleTrack).values([
+      {
+        lessonId: lesson.id,
+        language: "en",
+        sourceKey: "subs/fallback-en-source.srt",
+        vttKey: "subs/fallback-en.vtt",
+        videoVersion: LEGACY_SUBTITLES_VIDEO_VERSION,
+        status: "ready",
+      },
+      {
+        lessonId: lesson.id,
+        language: "fr",
+        sourceKey: "subs/fallback-fr-source.srt",
+        vttKey: "subs/fallback-fr.vtt",
+        videoVersion: interruptedVideoVersion,
+        status: "ready",
+      },
+    ]);
+
+    const playback = await call(
+      router.playback,
+      { lessonId: lesson.id },
+      { context: api.context(session) },
+    );
+    expect(playback.kind).toBe("mp4");
+    expect(playback.subtitles.map((track) => track.language)).toEqual(["en"]);
   });
 
   it("creates a free enrollment lazily and keeps completion sticky", async () => {

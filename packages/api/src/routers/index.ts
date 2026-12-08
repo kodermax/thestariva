@@ -19,6 +19,7 @@
  *   admin.lessons.* – lesson CRUD + ordering                   (admin)
  *   admin.uploads.* – multipart video upload to R2             (admin)
  *   admin.audioTracks.* – alternate-language MP3 tracks        (admin)
+ *   admin.subtitleTracks.* – sidecar SRT/WebVTT subtitle tracks (admin)
  */
 
 import { adminRouter } from "./admin";

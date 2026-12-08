@@ -1,7 +1,9 @@
+import { and, asc, eq, LessonSubtitleTrack } from "@thestariva/db";
 import { z } from "zod";
 
 import { getLessonAccess } from "../../lib/masterclass-access";
 import { createMediaToken } from "../../lib/media-token";
+import { LEGACY_SUBTITLES_VIDEO_VERSION } from "../../lib/subtitles";
 import { protectedProcedure } from "../../orpc";
 
 /**
@@ -37,6 +39,38 @@ export const playback = protectedProcedure
       videoVersion: lesson.videoVersion ?? "legacy",
     });
 
+    const subtitleVideoVersion =
+      lesson.hlsKey && lesson.videoVersion
+        ? lesson.videoVersion
+        : lesson.legacyVideoKey
+          ? LEGACY_SUBTITLES_VIDEO_VERSION
+          : null;
+    const subtitleRows = subtitleVideoVersion
+      ? await context.db
+          .select({
+            id: LessonSubtitleTrack.id,
+            language: LessonSubtitleTrack.language,
+          })
+          .from(LessonSubtitleTrack)
+          .where(
+            and(
+              eq(LessonSubtitleTrack.lessonId, lesson.id),
+              eq(LessonSubtitleTrack.videoVersion, subtitleVideoVersion),
+              eq(LessonSubtitleTrack.status, "ready"),
+            ),
+          )
+          .orderBy(
+            asc(LessonSubtitleTrack.sortOrder),
+            asc(LessonSubtitleTrack.createdAt),
+          )
+      : [];
+    const subtitles = subtitleRows.map((track) => ({
+      id: track.id,
+      language: track.language,
+      label: track.language.toUpperCase(),
+      url: `/api/media/lessons/${lesson.id}/subtitles/${track.id}.vtt?token=${token}`,
+    }));
+
     const userLanguage = (context.session.user as { language?: unknown })
       .language;
     const preferredAudioLanguage =
@@ -62,6 +96,7 @@ export const playback = protectedProcedure
         masterclassTitle: masterclass.title,
         durationSec: lesson.durationSec,
         preferredAudioLanguage,
+        subtitles,
       };
     }
 
@@ -75,6 +110,7 @@ export const playback = protectedProcedure
         masterclassSlug: masterclass.slug,
         masterclassTitle: masterclass.title,
         durationSec: lesson.durationSec,
+        subtitles,
       };
     }
 
