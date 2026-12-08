@@ -8,6 +8,7 @@ import {
   authInputClass,
   FieldError,
   FormError,
+  FormSuccess,
   SubmitButton,
 } from "~/components/auth/shared";
 import { type RedeemCodeState, redeemCodeAction } from "~/lib/account-actions";
@@ -28,12 +29,7 @@ export function RedeemCodeForm() {
         <FormError>{t(`errors.${state.reason}`)}</FormError>
       ) : null}
       {state.status === "success" ? (
-        <p
-          className="rounded-[0.55rem] border border-primary/30 bg-primary/8 px-[0.95rem] py-3 text-[0.85rem] leading-normal text-primary"
-          role="status"
-        >
-          {t("success")}
-        </p>
+        <FormSuccess>{t("success")}</FormSuccess>
       ) : null}
       <div className={authFieldClass}>
         <label className={authFieldLabelClass} htmlFor="redeem-code">

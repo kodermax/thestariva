@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { CircleCheck, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
@@ -26,6 +26,22 @@ export function FormError({ children }: { children: ReactNode }) {
       className="rounded-[0.55rem] border border-[color-mix(in_srgb,#b4472f_35%,transparent)] bg-[color-mix(in_srgb,#b4472f_7%,var(--background))] px-[0.95rem] py-3 text-[0.85rem] leading-normal text-[#8c3520]"
       role="alert"
     >
+      {children}
+    </p>
+  );
+}
+
+export function FormSuccess({ children }: { children: ReactNode }) {
+  if (!children) return null;
+  return (
+    <p
+      className="flex items-center gap-2.5 rounded-[0.55rem] border border-[color-mix(in_srgb,var(--primary)_40%,transparent)] bg-[color-mix(in_srgb,var(--primary)_12%,var(--background))] px-[0.95rem] py-3 text-[0.85rem] font-medium leading-normal text-[#3a4630]"
+      role="status"
+    >
+      <CircleCheck
+        className="size-[1.05rem] shrink-0 text-primary"
+        aria-hidden="true"
+      />
       {children}
     </p>
   );
