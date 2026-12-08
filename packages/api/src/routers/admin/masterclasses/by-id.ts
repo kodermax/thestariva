@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { LEGACY_SUBTITLES_VIDEO_VERSION } from "../../../lib/subtitles";
 import { adminProcedure } from "../../../orpc";
 
 /**
@@ -26,11 +27,25 @@ export const byId = adminProcedure
                 asc(tracks.createdAt),
               ],
             },
+            subtitleTracks: {
+              orderBy: (tracks, { asc }) => [
+                asc(tracks.sortOrder),
+                asc(tracks.createdAt),
+              ],
+            },
           },
         },
       },
     });
 
     if (!masterclass) throw errors.NOT_FOUND();
-    return masterclass;
+    return {
+      ...masterclass,
+      lessons: masterclass.lessons.map((lesson) => ({
+        ...lesson,
+        subtitleVideoVersion:
+          lesson.videoVersion ??
+          (lesson.legacyVideoKey ? LEGACY_SUBTITLES_VIDEO_VERSION : null),
+      })),
+    };
   });

@@ -104,6 +104,12 @@ export const Lesson = pgTable("lessons", (t) => ({
     .$onUpdateFn(() => sql`now()`),
 }));
 
+/** Lifecycle of a sidecar subtitle file for one language/video version. */
+export const lessonSubtitleTrackStatus = pgEnum(
+  "lesson_subtitle_track_status",
+  ["uploading", "processing", "ready", "failed"],
+);
+
 /**
  * One uploaded MP3 voice-over track for a lesson. The original Russian track
  * is extracted from the source video and is not represented here.
@@ -137,12 +143,46 @@ export const LessonAudioTrack = pgTable(
   ],
 );
 
+/**
+ * One subtitle file for a lesson language. Files are served as normalized
+ * sidecar WebVTT and do not participate in the HLS media package revision.
+ */
+export const LessonSubtitleTrack = pgTable(
+  "lesson_subtitle_tracks",
+  (t) => ({
+    id: t.uuid().notNull().primaryKey().defaultRandom(),
+    lessonId: t
+      .uuid()
+      .notNull()
+      .references(() => Lesson.id, { onDelete: "cascade" }),
+    language: t.varchar({ length: 32 }).notNull(),
+    sourceKey: t.varchar({ length: 512 }).notNull(),
+    vttKey: t.varchar({ length: 512 }),
+    videoVersion: t.uuid().notNull(),
+    status: lessonSubtitleTrackStatus().notNull().default("uploading"),
+    error: t.text(),
+    sortOrder: t.integer().notNull().default(0),
+    createdAt: t.timestamp().defaultNow().notNull(),
+    updatedAt: t
+      .timestamp({ mode: "date", withTimezone: true })
+      .$onUpdateFn(() => sql`now()`),
+  }),
+  (t) => [
+    uniqueIndex("lesson_subtitle_tracks_lesson_language_version_unique").on(
+      t.lessonId,
+      t.language,
+      t.videoVersion,
+    ),
+  ],
+);
+
 export const lessonRelations = relations(Lesson, ({ one, many }) => ({
   masterclass: one(Masterclass, {
     fields: [Lesson.masterclassId],
     references: [Masterclass.id],
   }),
   audioTracks: many(LessonAudioTrack),
+  subtitleTracks: many(LessonSubtitleTrack),
 }));
 
 export const lessonAudioTrackRelations = relations(
@@ -150,6 +190,16 @@ export const lessonAudioTrackRelations = relations(
   ({ one }) => ({
     lesson: one(Lesson, {
       fields: [LessonAudioTrack.lessonId],
+      references: [Lesson.id],
+    }),
+  }),
+);
+
+export const lessonSubtitleTrackRelations = relations(
+  LessonSubtitleTrack,
+  ({ one }) => ({
+    lesson: one(Lesson, {
+      fields: [LessonSubtitleTrack.lessonId],
       references: [Lesson.id],
     }),
   }),

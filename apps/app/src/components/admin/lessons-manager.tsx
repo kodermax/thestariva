@@ -28,6 +28,10 @@ import {
   AudioTracksManager,
   type LessonAudioTrackItem,
 } from "./audio-tracks-manager";
+import {
+  type LessonSubtitleTrackItem,
+  SubtitleTracksManager,
+} from "./subtitle-tracks-manager";
 import { VideoUpload } from "./video-upload";
 
 export interface LessonItem {
@@ -43,6 +47,8 @@ export interface LessonItem {
   durationSec: number | null;
   fileSizeBytes: number | null;
   audioTracks: LessonAudioTrackItem[];
+  subtitleTracks: LessonSubtitleTrackItem[];
+  subtitleVideoVersion: string | null;
 }
 
 const STATUS_LABELS: Record<LessonItem["videoStatus"], string> = {
@@ -320,6 +326,11 @@ export function LessonsManager({
               lessonId={lesson.id}
               videoStatus={lesson.videoStatus}
               tracks={lesson.audioTracks}
+            />
+            <SubtitleTracksManager
+              lessonId={lesson.id}
+              videoVersion={lesson.subtitleVideoVersion}
+              tracks={lesson.subtitleTracks}
             />
           </CardContent>
         </Card>

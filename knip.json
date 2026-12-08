@@ -9,6 +9,7 @@
       "entry": [".claude/hooks/*.ts", "scripts/*.mjs"]
     },
     "apps/app": {
+      "entry": ["src/**/*.test.ts"],
       "ignoreDependencies": ["@thestariva/db", "@tailwindcss/postcss"]
     },
     "apps/web": {

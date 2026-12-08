@@ -73,6 +73,22 @@ function rememberAudioLanguage(language: string) {
   }
 }
 
+function storedSubtitleLanguage(): string | null {
+  try {
+    return window.localStorage.getItem("preferredSubtitleLanguage");
+  } catch {
+    return null;
+  }
+}
+
+function rememberSubtitleLanguage(language: string) {
+  try {
+    window.localStorage.setItem("preferredSubtitleLanguage", language);
+  } catch {
+    // Private browsing may reject localStorage; subtitle switching still works.
+  }
+}
+
 export function LessonPlayer({
   lessonId,
   initialPositionSec,
@@ -90,6 +106,8 @@ export function LessonPlayer({
   const [selectedAudioTrack, setSelectedAudioTrack] = useState<string | null>(
     null,
   );
+  const [selectedSubtitleLanguage, setSelectedSubtitleLanguage] =
+    useState("off");
   const playback = useQuery({
     ...orpc.masterclass.playback.queryOptions({ input: { lessonId } }),
     // A focus-triggered refetch would mint a fresh token and reload the
@@ -231,17 +249,49 @@ export function LessonPlayer({
     }
   }
 
-  function audioTrackLabel(track: AudioTrackOption): string {
+  function languageLabel(language: string, fallback: string): string {
     try {
       const displayNames = new Intl.DisplayNames([locale], {
         type: "language",
       });
-      const name = displayNames.of(track.language);
+      const name = displayNames.of(language);
       if (name) return name;
     } catch {
-      // Fall back to the HLS NAME below.
+      // Fall back to the server/HLS label below.
     }
-    return track.label;
+    return fallback;
+  }
+
+  function audioTrackLabel(track: AudioTrackOption): string {
+    return languageLabel(track.language, track.label);
+  }
+
+  useEffect(() => {
+    const subtitles = playbackData?.subtitles ?? [];
+    const stored = storedSubtitleLanguage() ?? "off";
+    setSelectedSubtitleLanguage(
+      stored === "off" || subtitles.some((track) => track.language === stored)
+        ? stored
+        : "off",
+    );
+  }, [playbackData]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const subtitles = playbackData?.subtitles ?? [];
+    if (!video) return;
+    for (let index = 0; index < video.textTracks.length; index += 1) {
+      const textTrack = video.textTracks[index];
+      const subtitle = subtitles[index];
+      if (!textTrack || !subtitle) continue;
+      textTrack.mode =
+        subtitle.language === selectedSubtitleLanguage ? "showing" : "disabled";
+    }
+  }, [playbackData, selectedSubtitleLanguage]);
+
+  function selectSubtitleLanguage(language: string) {
+    setSelectedSubtitleLanguage(language);
+    rememberSubtitleLanguage(language);
   }
 
   useEffect(() => {
@@ -298,7 +348,7 @@ export function LessonPlayer({
 
   return (
     <div className="overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl">
-      {/* biome-ignore lint/a11y/useMediaCaption: imported lesson videos do not have caption tracks yet */}
+      {/* biome-ignore lint/a11y/useMediaCaption: caption tracks are loaded dynamically when available */}
       <video
         ref={videoRef}
         controls
@@ -306,7 +356,17 @@ export function LessonPlayer({
         preload="metadata"
         className="aspect-video w-full"
         src={playbackData.kind === "mp4" ? playbackData.url : undefined}
-      />
+      >
+        {(playbackData.subtitles ?? []).map((track) => (
+          <track
+            key={track.id}
+            kind="subtitles"
+            src={track.url}
+            srcLang={track.language}
+            label={track.label}
+          />
+        ))}
+      </video>
       <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-2 text-xs text-white/55">
         <span className="min-w-0 truncate">
           {playbackData.masterclassTitle}
@@ -323,6 +383,23 @@ export function LessonPlayer({
                 {audioTrackOptions.map((track) => (
                   <option key={track.id} value={track.id}>
                     {audioTrackLabel(track)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {(playbackData.subtitles ?? []).length > 0 && (
+            <label className="flex items-center gap-2">
+              <span>{t("subtitles")}</span>
+              <select
+                className="max-w-36 rounded-md border border-white/15 bg-black px-2 py-1 text-white/85"
+                value={selectedSubtitleLanguage}
+                onChange={(event) => selectSubtitleLanguage(event.target.value)}
+              >
+                <option value="off">{t("subtitlesOff")}</option>
+                {(playbackData.subtitles ?? []).map((track) => (
+                  <option key={track.id} value={track.language}>
+                    {languageLabel(track.language, track.label)}
                   </option>
                 ))}
               </select>

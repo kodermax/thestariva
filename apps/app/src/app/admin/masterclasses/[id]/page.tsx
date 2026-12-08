@@ -110,6 +110,14 @@ async function MasterclassEditor({ id }: { id: string }) {
               durationSec: track.durationSec,
               error: track.error,
             })),
+            subtitleTracks: lesson.subtitleTracks.map((track) => ({
+              id: track.id,
+              language: track.language,
+              videoVersion: track.videoVersion,
+              status: track.status,
+              error: track.error,
+            })),
+            subtitleVideoVersion: lesson.subtitleVideoVersion,
           }))}
         />
       </section>

@@ -85,6 +85,13 @@
       "when": 1796663234433,
       "tag": "0011_lesson_audio_tracks",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796739790582,
+      "tag": "0012_lesson_subtitle_tracks",
+      "breakpoints": true
     }
   ]
 }
