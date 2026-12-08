@@ -41,7 +41,7 @@ export interface LessonItem {
   sortOrder: number;
   free: boolean;
   translations: Partial<
-    Record<"fr" | "es", { title?: string; description?: string }>
+    Record<"fr" | "es" | "ru", { title?: string; description?: string }>
   >;
   videoStatus: "none" | "uploading" | "processing" | "ready" | "failed";
   durationSec: number | null;
@@ -102,6 +102,7 @@ export function LessonsManager({
   const [editDescription, setEditDescription] = useState("");
   const [editTitleFr, setEditTitleFr] = useState("");
   const [editTitleEs, setEditTitleEs] = useState("");
+  const [editTitleRu, setEditTitleRu] = useState("");
   const [editFree, setEditFree] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LessonItem | null>(null);
 
@@ -193,6 +194,9 @@ export function LessonsManager({
                   if (editTitleEs.trim()) {
                     translations.es = { title: editTitleEs.trim() };
                   }
+                  if (editTitleRu.trim()) {
+                    translations.ru = { title: editTitleRu.trim() };
+                  }
                   update.mutate({
                     id: lesson.id,
                     title: editTitle,
@@ -208,7 +212,7 @@ export function LessonsManager({
                   placeholder="Название урока (англ.)"
                   required
                 />
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   <Input
                     value={editTitleFr}
                     onChange={(e) => setEditTitleFr(e.target.value)}
@@ -218,6 +222,11 @@ export function LessonsManager({
                     value={editTitleEs}
                     onChange={(e) => setEditTitleEs(e.target.value)}
                     placeholder="Название (исп., необязательно)"
+                  />
+                  <Input
+                    value={editTitleRu}
+                    onChange={(e) => setEditTitleRu(e.target.value)}
+                    placeholder="Название (рус., необязательно)"
                   />
                 </div>
                 <Textarea
@@ -266,6 +275,7 @@ export function LessonsManager({
                         setEditDescription(lesson.description);
                         setEditTitleFr(lesson.translations.fr?.title ?? "");
                         setEditTitleEs(lesson.translations.es?.title ?? "");
+                        setEditTitleRu(lesson.translations.ru?.title ?? "");
                         setEditFree(lesson.free);
                       }}
                     >

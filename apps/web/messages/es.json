@@ -251,7 +251,8 @@
         "languages": {
           "en": "Inglés",
           "fr": "Francés",
-          "es": "Español"
+          "es": "Español",
+          "ru": "Ruso"
         },
         "save": "Guardar cambios",
         "saving": "Guardando…",

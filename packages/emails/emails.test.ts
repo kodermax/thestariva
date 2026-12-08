@@ -43,7 +43,7 @@ describe("localized email templates", () => {
       createElement(OtpSignInEmail, {
         otp: "123456",
         type: "sign-in",
-        locale: "ru",
+        locale: "de",
       }),
     );
 
