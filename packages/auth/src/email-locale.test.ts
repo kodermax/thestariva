@@ -55,8 +55,8 @@ describe("resolveAuthEmailLocale", () => {
   it("falls back to English for unsupported locales", () => {
     expect(
       resolveAuthEmailLocale({
-        userLanguage: "ru",
-        headers: new Headers({ "accept-language": "ru-RU,ru;q=0.9" }),
+        userLanguage: "pt",
+        headers: new Headers({ "accept-language": "pt-BR,pt;q=0.9" }),
       }),
     ).toBe("en");
   });

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Instrument_Sans } from "next/font/google";
+import { Manrope, Playfair_Display } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -41,15 +41,14 @@ export const viewport: Viewport = {
   themeColor: "#f5f1e8",
 };
 
-const studioSans = Instrument_Sans({
-  subsets: ["latin"],
+const studioSans = Manrope({
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-sans",
 });
 
-const studioSerif = Fraunces({
-  subsets: ["latin"],
+const studioSerif = Playfair_Display({
+  subsets: ["latin", "cyrillic"],
   variable: "--font-studio-serif",
-  axes: ["opsz"],
 });
 
 export default async function LocaleLayout({

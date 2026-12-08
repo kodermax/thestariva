@@ -21,7 +21,7 @@ export type AccountSettingsState =
 
 const accountSettingsSchema = z.object({
   name: z.string().trim().min(2).max(30),
-  language: z.enum(["en", "fr", "es"]),
+  language: z.enum(["en", "fr", "es", "ru"]),
 });
 
 export async function updateAccountSettingsAction(

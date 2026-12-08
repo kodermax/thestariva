@@ -1,5 +1,5 @@
 /** Locales used by the public product and transactional emails. */
-export const emailLocales = ["en", "fr", "es"] as const;
+export const emailLocales = ["en", "fr", "es", "ru"] as const;
 
 export type EmailLocale = (typeof emailLocales)[number];
 

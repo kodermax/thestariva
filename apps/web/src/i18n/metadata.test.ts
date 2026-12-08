@@ -12,6 +12,7 @@ describe("localizedPath", () => {
     expect(localizedPath("fr")).toBe("/fr");
     expect(localizedPath("fr", "/privacy")).toBe("/fr/privacy");
     expect(localizedPath("es", "/terms")).toBe("/es/terms");
+    expect(localizedPath("ru", "/privacy")).toBe("/ru/privacy");
   });
 });
 
@@ -21,6 +22,7 @@ describe("languageAlternates", () => {
       en: "/terms",
       fr: "/fr/terms",
       es: "/es/terms",
+      ru: "/ru/terms",
       "x-default": "/terms",
     });
   });
