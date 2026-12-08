@@ -2,6 +2,8 @@ import { verifyMediaToken } from "@thestariva/api";
 import { logger } from "@thestariva/config";
 import { getDownloadUrl, getObjectText } from "@thestariva/storage";
 
+import { rewriteHlsPlaylist } from "~/lib/hls-playlist";
+
 function cleanPath(path: string[] | undefined) {
   if (!path || path.length === 0) return null;
   if (
@@ -16,37 +18,6 @@ function cleanPath(path: string[] | undefined) {
     return null;
   }
   return path.join("/");
-}
-
-function proxiedUri(lessonId: string, uri: string, token: string) {
-  const encoded = uri
-    .split("/")
-    .filter(Boolean)
-    .map(encodeURIComponent)
-    .join("/");
-  return `/api/media/lessons/${lessonId}/hls/${encoded}?token=${encodeURIComponent(token)}`;
-}
-
-/**
- * Rewrites every media URI in an HLS playlist back to this proxy. Segment
- * requests then redirect to short-lived object-storage URLs, so video bytes
- * never have to pass through the Next.js server.
- */
-function rewriteHlsPlaylist(playlist: string, lessonId: string, token: string) {
-  return playlist
-    .split(/\r?\n/)
-    .map((line) => {
-      const trimmed = line.trim();
-      if (!trimmed) return line;
-      if (trimmed.startsWith("#")) {
-        return line.replace(
-          /URI="([^"]+)"/g,
-          (_match, uri: string) => `URI="${proxiedUri(lessonId, uri, token)}"`,
-        );
-      }
-      return proxiedUri(lessonId, trimmed, token);
-    })
-    .join("\n");
 }
 
 async function handleRequest(
@@ -71,12 +42,15 @@ async function handleRequest(
   if (objectPath.endsWith(".m3u8")) {
     try {
       const playlist = await getObjectText(objectKey);
-      return new Response(rewriteHlsPlaylist(playlist, lessonId, token), {
-        headers: {
-          "content-type": "application/vnd.apple.mpegurl; charset=utf-8",
-          "cache-control": "private, no-store",
+      return new Response(
+        rewriteHlsPlaylist(playlist, lessonId, token, objectPath),
+        {
+          headers: {
+            "content-type": "application/vnd.apple.mpegurl; charset=utf-8",
+            "cache-control": "private, no-store",
+          },
         },
-      });
+      );
     } catch (error) {
       logger.error("media.hls_playlist_failed", error, {
         lessonId,

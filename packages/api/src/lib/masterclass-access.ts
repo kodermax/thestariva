@@ -75,6 +75,7 @@ export async function getLessonAccess(
 interface NextLessonCandidate {
   id: string;
   videoStatus: string;
+  videoVersion: string | null;
   hlsKey: string | null;
   legacyVideoKey: string | null;
 }
@@ -100,7 +101,7 @@ export function pickNextLesson<T extends NextLessonCandidate>(
   const candidates = lessons.filter(
     (lesson) =>
       !progressByLesson.get(lesson.id)?.completedAt &&
-      ((lesson.videoStatus === "ready" && Boolean(lesson.hlsKey)) ||
+      (Boolean(lesson.hlsKey && lesson.videoVersion) ||
         Boolean(lesson.legacyVideoKey)),
   );
   let latest: { lesson: T; watchedAt: Date } | null = null;

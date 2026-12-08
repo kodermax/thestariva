@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { call } from "@orpc/server";
-import { ActivationCode, Lesson, Masterclass } from "@thestariva/db";
+import { ActivationCode, eq, Lesson, Masterclass } from "@thestariva/db";
 
 import { createSession, setupTestApi } from "../../../test/helpers";
 import { masterclassRouter as router } from ".";
@@ -238,6 +238,35 @@ describe("masterclass playback and progress", () => {
     expect(playback.kind).toBe("mp4");
     expect(playback.url).toContain(`/api/media/lessons/${lesson.id}/video`);
     expect(playback.url).toContain("token=");
+  });
+
+  it("keeps HLS watchable during audio rebuilds and returns the account language", async () => {
+    const session = await createSession(api.db);
+    (session.user as { language?: string }).language = "es";
+    const { lesson } = await createMasterclass({
+      slug: "audio-rebuild-watch",
+      priceCents: 0,
+    });
+    const videoVersion = crypto.randomUUID();
+    await api.db
+      .update(Lesson)
+      .set({
+        videoStatus: "processing",
+        videoVersion,
+        videoSourceKey: `sources/${videoVersion}.mp4`,
+        hlsKey: `masterclasses/${lesson.masterclassId}/lessons/${lesson.id}/hls/${videoVersion}/master-r3.m3u8`,
+      })
+      .where(eq(Lesson.id, lesson.id));
+
+    const playback = await call(
+      router.playback,
+      { lessonId: lesson.id },
+      { context: api.context(session) },
+    );
+
+    expect(playback.kind).toBe("hls");
+    expect(playback.url).toContain("/hls/master-r3.m3u8?token=");
+    expect(playback.preferredAudioLanguage).toBe("es");
   });
 
   it("creates a free enrollment lazily and keeps completion sticky", async () => {

@@ -19,6 +19,14 @@ export const byId = adminProcedure
             asc(lessons.sortOrder),
             asc(lessons.createdAt),
           ],
+          with: {
+            audioTracks: {
+              orderBy: (tracks, { asc }) => [
+                asc(tracks.sortOrder),
+                asc(tracks.createdAt),
+              ],
+            },
+          },
         },
       },
     });

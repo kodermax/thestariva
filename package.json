@@ -35,7 +35,8 @@
     "lint:ws": "sherif",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "ui-add": "turbo run ui-add"
+    "ui-add": "turbo run ui-add",
+    "video:worker": "bun turbo run build -F @thestariva/storage... && bun run packages/jobs/src/local-transcode-worker.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

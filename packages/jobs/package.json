@@ -14,6 +14,7 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "trigger:dev": "bun x --no-install -p trigger.dev trigger dev start --env-file ../../.env",
     "trigger:deploy": "bun x --no-install -p trigger.dev trigger deploy --env-file ../../.env",
+    "video:worker": "bun --env-file=../../.env run src/local-transcode-worker.ts",
     "format": "biome format .",
     "lint": "biome lint .",
     "check": "biome check .",

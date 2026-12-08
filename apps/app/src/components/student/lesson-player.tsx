@@ -2,9 +2,76 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Skeleton, toast } from "@thestariva/ui";
-import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import type HlsType from "hls.js";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 import { orpc } from "~/orpc/react";
+
+interface AudioTrackOption {
+  id: string;
+  label: string;
+  language: string;
+  isDefault: boolean;
+}
+
+interface NativeAudioTrack {
+  id: string;
+  label: string;
+  language: string;
+  enabled: boolean;
+}
+
+interface NativeAudioTrackList {
+  length: number;
+  item(index: number): NativeAudioTrack | null;
+  getTrackById(id: string): NativeAudioTrack | null;
+  addEventListener?(type: string, listener: () => void): void;
+  removeEventListener?(type: string, listener: () => void): void;
+}
+
+type NativeVideoElement = HTMLVideoElement & {
+  audioTracks?: NativeAudioTrackList;
+};
+
+type AudioControl =
+  | { kind: "hls"; hls: HlsType }
+  | { kind: "native"; video: NativeVideoElement };
+
+function baseLanguage(language: string): string {
+  return language.toLowerCase().split("-")[0] ?? language.toLowerCase();
+}
+
+function choosePreferredTrack(
+  tracks: AudioTrackOption[],
+  preferredLanguage: string,
+): AudioTrackOption | undefined {
+  const preferred = preferredLanguage.toLowerCase();
+  return (
+    tracks.find((track) => track.language.toLowerCase() === preferred) ??
+    tracks.find(
+      (track) => baseLanguage(track.language) === baseLanguage(preferred),
+    ) ??
+    tracks.find((track) => baseLanguage(track.language) === "en") ??
+    tracks.find((track) => track.isDefault) ??
+    tracks[0]
+  );
+}
+
+function storedAudioLanguage(): string | null {
+  try {
+    return window.localStorage.getItem("preferredAudioLanguage");
+  } catch {
+    return null;
+  }
+}
+
+function rememberAudioLanguage(language: string) {
+  try {
+    window.localStorage.setItem("preferredAudioLanguage", language);
+  } catch {
+    // Private browsing may reject localStorage; track switching still works.
+  }
+}
 
 export function LessonPlayer({
   lessonId,
@@ -14,7 +81,15 @@ export function LessonPlayer({
   initialPositionSec: number;
 }) {
   const t = useTranslations("Student.watch");
+  const locale = useLocale();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioControlRef = useRef<AudioControl | null>(null);
+  const [audioTrackOptions, setAudioTrackOptions] = useState<
+    AudioTrackOption[]
+  >([]);
+  const [selectedAudioTrack, setSelectedAudioTrack] = useState<string | null>(
+    null,
+  );
   const playback = useQuery({
     ...orpc.masterclass.playback.queryOptions({ input: { lessonId } }),
     // A focus-triggered refetch would mint a fresh token and reload the
@@ -37,24 +112,99 @@ export function LessonPlayer({
 
   useEffect(() => {
     const video = videoRef.current;
+    setAudioTrackOptions([]);
+    setSelectedAudioTrack(null);
+    audioControlRef.current = null;
     if (!video || !playbackData || playbackData.kind !== "hls") return;
     const source = playbackData.url;
+    const preferredLanguage =
+      storedAudioLanguage() ?? playbackData.preferredAudioLanguage ?? "en";
 
     let cleanup: (() => void) | undefined;
     let cancelled = false;
 
+    const publishTracks = (tracks: AudioTrackOption[]) => {
+      if (tracks.length === 0) return;
+      setAudioTrackOptions(tracks);
+      const preferred = choosePreferredTrack(
+        tracks,
+        storedAudioLanguage() ?? preferredLanguage,
+      );
+      if (!preferred) return;
+      const control = audioControlRef.current;
+      if (control?.kind === "hls") {
+        control.hls.audioTrack = Number(preferred.id);
+      } else if (control?.kind === "native") {
+        const list = control.video.audioTracks;
+        if (list) {
+          for (let index = 0; index < list.length; index += 1) {
+            const track = list.item(index);
+            if (track) track.enabled = String(index) === preferred.id;
+          }
+        }
+      }
+      setSelectedAudioTrack(preferred.id);
+    };
+
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      const nativeVideo = video as NativeVideoElement;
       video.src = source;
-      return;
+      const publishNativeTracks = () => {
+        const list = nativeVideo.audioTracks;
+        if (!list || list.length === 0) return;
+        audioControlRef.current = { kind: "native", video: nativeVideo };
+        const tracks: AudioTrackOption[] = [];
+        for (let index = 0; index < list.length; index += 1) {
+          const track = list.item(index);
+          if (!track) continue;
+          tracks.push({
+            id: String(index),
+            label: track.label || track.language || track.id,
+            language: track.language || track.label || track.id,
+            isDefault: track.enabled,
+          });
+        }
+        publishTracks(tracks);
+      };
+      video.addEventListener("loadedmetadata", publishNativeTracks);
+      video.addEventListener("durationchange", publishNativeTracks);
+      nativeVideo.audioTracks?.addEventListener?.(
+        "addtrack",
+        publishNativeTracks,
+      );
+      cleanup = () => {
+        video.removeEventListener("loadedmetadata", publishNativeTracks);
+        video.removeEventListener("durationchange", publishNativeTracks);
+        nativeVideo.audioTracks?.removeEventListener?.(
+          "addtrack",
+          publishNativeTracks,
+        );
+      };
+      return cleanup;
     }
 
     void import("hls.js").then(({ default: Hls }) => {
       if (cancelled || !videoRef.current) return;
       if (!Hls.isSupported()) return;
       const hls = new Hls({ enableWorker: true });
+      audioControlRef.current = { kind: "hls", hls };
+      const publishHlsTracks = () => {
+        publishTracks(
+          hls.audioTracks.map((track) => ({
+            id: String(track.id),
+            label: track.name,
+            language: track.lang || track.name,
+            isDefault: track.default,
+          })),
+        );
+      };
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, publishHlsTracks);
       hls.loadSource(source);
       hls.attachMedia(videoRef.current);
-      cleanup = () => hls.destroy();
+      cleanup = () => {
+        hls.off(Hls.Events.AUDIO_TRACKS_UPDATED, publishHlsTracks);
+        hls.destroy();
+      };
     });
 
     return () => {
@@ -62,6 +212,37 @@ export function LessonPlayer({
       cleanup?.();
     };
   }, [playbackData]);
+
+  function selectAudioTrack(trackId: string) {
+    setSelectedAudioTrack(trackId);
+    const control = audioControlRef.current;
+    const option = audioTrackOptions.find((track) => track.id === trackId);
+    if (option) rememberAudioLanguage(option.language);
+
+    if (control?.kind === "hls") {
+      control.hls.audioTrack = Number(trackId);
+    } else if (control?.kind === "native") {
+      const list = control.video.audioTracks;
+      if (!list) return;
+      for (let index = 0; index < list.length; index += 1) {
+        const track = list.item(index);
+        if (track) track.enabled = String(index) === trackId;
+      }
+    }
+  }
+
+  function audioTrackLabel(track: AudioTrackOption): string {
+    try {
+      const displayNames = new Intl.DisplayNames([locale], {
+        type: "language",
+      });
+      const name = displayNames.of(track.language);
+      if (name) return name;
+    } catch {
+      // Fall back to the HLS NAME below.
+    }
+    return track.label;
+  }
 
   useEffect(() => {
     const video = videoRef.current;
@@ -127,8 +308,28 @@ export function LessonPlayer({
         src={playbackData.kind === "mp4" ? playbackData.url : undefined}
       />
       <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-2 text-xs text-white/55">
-        <span>{playbackData.masterclassTitle}</span>
-        <span>{t("progressSaved")}</span>
+        <span className="min-w-0 truncate">
+          {playbackData.masterclassTitle}
+        </span>
+        <span className="flex shrink-0 items-center gap-2">
+          {audioTrackOptions.length > 1 && (
+            <label className="flex items-center gap-2">
+              <span>{t("audio")}</span>
+              <select
+                className="max-w-36 rounded-md border border-white/15 bg-black px-2 py-1 text-white/85"
+                value={selectedAudioTrack ?? ""}
+                onChange={(event) => selectAudioTrack(event.target.value)}
+              >
+                {audioTrackOptions.map((track) => (
+                  <option key={track.id} value={track.id}>
+                    {audioTrackLabel(track)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <span className="hidden sm:inline">{t("progressSaved")}</span>
+        </span>
       </div>
     </div>
   );

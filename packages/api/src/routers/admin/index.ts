@@ -1,3 +1,4 @@
+import { adminAudioTracksRouter } from "./audio-tracks";
 import { adminLessonsRouter } from "./lessons";
 import { adminMasterclassesRouter } from "./masterclasses";
 import { adminStatsRouter } from "./stats";
@@ -10,4 +11,5 @@ export const adminRouter = {
   masterclasses: adminMasterclassesRouter,
   lessons: adminLessonsRouter,
   uploads: adminUploadsRouter,
+  audioTracks: adminAudioTracksRouter,
 };

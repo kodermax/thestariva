@@ -37,20 +37,31 @@ export const playback = protectedProcedure
       videoVersion: lesson.videoVersion ?? "legacy",
     });
 
-    if (
-      lesson.videoStatus === "ready" &&
-      lesson.hlsKey &&
-      lesson.videoVersion
-    ) {
+    const userLanguage = (context.session.user as { language?: unknown })
+      .language;
+    const preferredAudioLanguage =
+      typeof userLanguage === "string" && userLanguage.trim()
+        ? userLanguage.trim().toLowerCase()
+        : "en";
+
+    // Keep the last coherent package watchable while alternate audio is being
+    // rebuilt. New video uploads clear hlsKey, so they still correctly show as
+    // processing; audio-only rebuilds keep it and must not interrupt students.
+    if (lesson.hlsKey && lesson.videoVersion) {
+      const hlsPrefix = `masterclasses/${masterclass.id}/lessons/${lesson.id}/hls/${lesson.videoVersion}/`;
+      const hlsMasterPath = lesson.hlsKey.startsWith(hlsPrefix)
+        ? lesson.hlsKey.slice(hlsPrefix.length)
+        : "master.m3u8";
       return {
         kind: "hls" as const,
-        url: `/api/media/lessons/${lesson.id}/hls/master.m3u8?token=${token}`,
+        url: `/api/media/lessons/${lesson.id}/hls/${hlsMasterPath}?token=${token}`,
         lessonId: lesson.id,
         lessonTitle: lesson.title,
         masterclassId: masterclass.id,
         masterclassSlug: masterclass.slug,
         masterclassTitle: masterclass.title,
         durationSec: lesson.durationSec,
+        preferredAudioLanguage,
       };
     }
 
