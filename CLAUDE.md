@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+Always reply to the user in Russian (отвечай всегда на русском).
+
 Bun + Turborepo monorepo: a Next.js 16 app with an end-to-end typed oRPC API,
 Drizzle ORM (Postgres), Better Auth, React Email, and shadcn/ui.
 
