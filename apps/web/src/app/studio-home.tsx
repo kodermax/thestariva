@@ -160,6 +160,7 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
               "/images/hero-macrame.jpg"
             }
             alt=""
+            className="object-contain"
             sizes="(max-width: 760px) 94vw, 48vw"
           />
         )}
@@ -175,11 +176,11 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
           <StudioImage
             src={tutorial?.coverUrl ?? "/images/hero-macrame.jpg"}
             alt={tutorial?.title ?? ""}
-            className={
-              direction === 0
-                ? "motion-safe:animate-[studio-macro_2.6s_var(--studio-ease)_both]"
-                : undefined
-            }
+            className={cn(
+              "object-contain",
+              direction === 0 &&
+                "motion-safe:animate-[studio-macro_2.6s_var(--studio-ease)_both]",
+            )}
             sizes="(max-width: 760px) 94vw, 48vw"
             preload={direction === 0}
           />
