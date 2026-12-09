@@ -1,7 +1,6 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { APP_CONFIG, env } from "@thestariva/config";
 import { cn, Toaster } from "@thestariva/ui";
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -125,7 +124,6 @@ export default async function LocaleLayout({
           </ORPCReactProvider>
           <Toaster />
         </NextIntlClientProvider>
-        <Analytics />
       </body>
     </html>
   );

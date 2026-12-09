@@ -10,7 +10,6 @@ import {
   Skeleton,
   Toaster,
 } from "@thestariva/ui";
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Route, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { redirect } from "next/navigation";
@@ -66,7 +65,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </SidebarProvider>
           <Toaster />
         </ORPCReactProvider>
-        <Analytics />
       </body>
     </html>
   );
