@@ -157,6 +157,9 @@
     "userExists": "Un compte existe déjà avec cet e-mail. Essayez de vous connecter.",
     "genericError": "Une erreur est survenue. Réessayez dans un instant.",
     "otpSendFailed": "Impossible d’envoyer le code. Veuillez réessayer.",
+    "tooManyAttempts": "Trop de tentatives à la suite. Veuillez patienter une minute et réessayer.",
+    "googleAccountNotLinked": "Un compte existe déjà avec cet e-mail. Connectez-vous une fois avec un code de connexion, et Google fonctionnera ensuite.",
+    "googleSignInFailed": "La connexion Google n’a pas abouti. Veuillez réessayer, ou connectez-vous avec un code de connexion.",
     "otp": {
       "title": "Consultez votre boîte mail",
       "subtitle": "Je vous ai envoyé un code à 6 chiffres à l’adresse {email}.",
@@ -168,6 +171,7 @@
       "resending": "Envoi…",
       "resendIn": "Envoyer un nouveau code ({seconds} s)",
       "invalidCode": "Ce code ne semble pas correct. Veuillez réessayer.",
+      "codeNoLongerValid": "Ce code ne peut plus être utilisé. Veuillez en demander un nouveau.",
       "differentEmail": "Utiliser une autre adresse e-mail"
     },
     "forgot": {
@@ -187,6 +191,7 @@
       "invalidLinkTitle": "Ce lien a expiré",
       "invalidLinkBody": "Les liens de réinitialisation sont valables une heure. Demandez-en un nouveau.",
       "requestNewLink": "Demander un nouveau lien",
+      "success": "Votre mot de passe a été mis à jour. Connectez-vous avec le nouveau.",
       "failed": "Impossible de réinitialiser votre mot de passe. Le lien a peut-être expiré — demandez-en un nouveau."
     }
   },
@@ -328,7 +333,7 @@
         "current": "Cet appareil",
         "unknownDevice": "Appareil inconnu",
         "unknownLocation": "Lieu indisponible",
-        "lastActive": "actif le {time}",
+        "signedIn": "connexion le {time}",
         "revoke": "Déconnecter",
         "revoking": "Déconnexion…",
         "revoked": "La session a été déconnectée.",

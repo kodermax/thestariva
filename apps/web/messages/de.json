@@ -157,6 +157,9 @@
     "userExists": "Ein Konto mit dieser E-Mail existiert bereits. Melde dich stattdessen an.",
     "genericError": "Etwas ist schiefgelaufen. Bitte versuche es gleich noch einmal.",
     "otpSendFailed": "Ich konnte den Code nicht senden. Bitte versuche es noch einmal.",
+    "tooManyAttempts": "Zu viele Versuche in Folge. Bitte warte eine Minute und versuche es erneut.",
+    "googleAccountNotLinked": "Ein Konto mit dieser E-Mail existiert bereits. Melde dich einmal mit einem E-Mail-Code an, danach funktioniert auch Google.",
+    "googleSignInFailed": "Die Anmeldung mit Google wurde nicht abgeschlossen. Versuche es noch einmal oder melde dich mit einem E-Mail-Code an.",
     "otp": {
       "title": "Schau in dein Postfach",
       "subtitle": "Ich habe einen 6-stelligen Anmeldecode an {email} geschickt.",
@@ -168,6 +171,7 @@
       "resending": "Wird gesendet…",
       "resendIn": "Neuen Code senden ({seconds} s)",
       "invalidCode": "Dieser Code sieht nicht richtig aus. Bitte versuche es noch einmal.",
+      "codeNoLongerValid": "Dieser Code kann nicht mehr verwendet werden. Bitte fordere einen neuen an.",
       "differentEmail": "Andere E-Mail-Adresse verwenden"
     },
     "forgot": {
@@ -187,6 +191,7 @@
       "invalidLinkTitle": "Dieser Link ist abgelaufen",
       "invalidLinkBody": "Links zum Zurücksetzen des Passworts sind eine Stunde gültig. Bitte fordere einen neuen an.",
       "requestNewLink": "Neuen Link anfordern",
+      "success": "Dein Passwort wurde aktualisiert. Melde dich mit dem neuen Passwort an.",
       "failed": "Ich konnte dein Passwort nicht zurücksetzen. Der Link ist möglicherweise abgelaufen — bitte fordere einen neuen an."
     }
   },
@@ -328,7 +333,7 @@
         "current": "Dieses Gerät",
         "unknownDevice": "Unbekanntes Gerät",
         "unknownLocation": "Standort nicht verfügbar",
-        "lastActive": "zuletzt aktiv {time}",
+        "signedIn": "angemeldet am {time}",
         "revoke": "Abmelden",
         "revoking": "Wird abgemeldet…",
         "revoked": "Die Sitzung wurde abgemeldet.",

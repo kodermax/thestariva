@@ -21,6 +21,7 @@ import {
 } from "~/components/dashboard/settings-shell";
 import { redirect } from "~/i18n/navigation";
 import { routing } from "~/i18n/routing";
+import { formatDateTime } from "~/lib/datetime";
 import { StudioDestination } from "../../../../studio-destination";
 
 type SecuritySettingsPageProps = {
@@ -89,7 +90,13 @@ async function SecuritySettingsContent({ params }: SecuritySettingsPageProps) {
   const session = await getSession();
   const user = session?.user;
   if (!user) {
-    redirect({ href: "/auth/login", locale });
+    redirect({
+      href: {
+        pathname: "/auth/login",
+        query: { next: "/dashboard/settings/security" },
+      },
+      locale,
+    });
     return null;
   }
 
@@ -103,10 +110,12 @@ async function SecuritySettingsContent({ params }: SecuritySettingsPageProps) {
       ),
     )
     .limit(1);
+  // `updatedAt` is not last activity: Better Auth only touches it to extend
+  // the session, days apart. When it started is the fact the row can state.
   const sessionRows = await db
     .select({
       id: authSession.id,
-      updatedAt: authSession.updatedAt,
+      createdAt: authSession.createdAt,
       userAgent: authSession.userAgent,
       city: authSession.city,
       region: authSession.region,
@@ -119,13 +128,9 @@ async function SecuritySettingsContent({ params }: SecuritySettingsPageProps) {
         gt(authSession.expiresAt, new Date()),
       ),
     )
-    .orderBy(desc(authSession.updatedAt))
+    .orderBy(desc(authSession.createdAt))
     .limit(10);
   const t = await getTranslations("Dashboard.settings");
-  const timeFormat = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
   const sessionItems = sessionRows.map((row) => {
     const device = describeUserAgent(row.userAgent);
     const location = [row.city, row.region, row.country]
@@ -137,7 +142,9 @@ async function SecuritySettingsContent({ params }: SecuritySettingsPageProps) {
       device: device.device ?? t("sessions.unknownDevice"),
       mobile: device.mobile,
       location: location || undefined,
-      lastActive: timeFormat.format(row.updatedAt),
+      signedInAt: row.createdAt.toISOString(),
+      // The server cannot know the viewer's clock; the browser restates it.
+      signedInAtLabel: formatDateTime(row.createdAt, locale, "UTC"),
     };
   });
 
