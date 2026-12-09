@@ -2,10 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { authClient } from "~/auth/client";
 import { localizedPath } from "~/i18n/metadata";
 import { Link, useRouter } from "~/i18n/navigation";
+import { isTooManyAttempts } from "~/lib/auth-errors";
 import { safeReturnPath } from "~/lib/return-url";
 import {
   authFieldClass,
@@ -18,6 +19,7 @@ import {
   authTitleClass,
   FieldError,
   FormError,
+  FormSuccess,
   GoogleButton,
   PasswordInput,
   SubmitButton,
@@ -25,12 +27,46 @@ import {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type Notice = { kind: "success" | "error"; text: string };
+
+/**
+ * The OAuth callback and the password-reset form report back through the URL:
+ * `?error=<code>` and `?reset=1`.
+ */
+function noticeFromUrl(
+  searchParams: { get(name: string): string | null },
+  t: (key: string) => string,
+): Notice | undefined {
+  const error = searchParams.get("error");
+  if (searchParams.get("reset") === "1") {
+    return { kind: "success", text: t("reset.success") };
+  }
+  if (error === "account_not_linked") {
+    return { kind: "error", text: t("googleAccountNotLinked") };
+  }
+  if (error) return { kind: "error", text: t("googleSignInFailed") };
+  return undefined;
+}
+
 export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnPath = safeReturnPath(searchParams.get("next"));
+  const [notice, setNotice] = useState<Notice | undefined>(() =>
+    noticeFromUrl(searchParams, t),
+  );
+
+  // The flags are one-off: drop them, or a reload replays the message.
+  const carriesNotice = searchParams.has("error") || searchParams.has("reset");
+  useEffect(() => {
+    if (!carriesNotice) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("error");
+    url.searchParams.delete("reset");
+    window.history.replaceState(null, "", url);
+  }, [carriesNotice]);
 
   const [method, setMethod] = useState<"code" | "password">("code");
   const [email, setEmail] = useState("");
@@ -62,6 +98,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
   async function submitCode(event: React.FormEvent) {
     event.preventDefault();
     setFormError(undefined);
+    setNotice(undefined);
     if (!validateEmail()) return;
     setLoading(true);
     try {
@@ -70,7 +107,9 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         type: "sign-in",
       });
       if (error) {
-        setFormError(t("otpSendFailed"));
+        setFormError(
+          t(isTooManyAttempts(error) ? "tooManyAttempts" : "otpSendFailed"),
+        );
         return;
       }
       localStorage.setItem("studio_otp_email", email.trim());
@@ -88,6 +127,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
   async function submitPassword(event: React.FormEvent) {
     event.preventDefault();
     setFormError(undefined);
+    setNotice(undefined);
     if (!validateEmail() || !validatePassword()) return;
     setLoading(true);
     try {
@@ -101,7 +141,9 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
           setFormError(
             error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
               ? t("userExists")
-              : t("genericError"),
+              : isTooManyAttempts(error)
+                ? t("tooManyAttempts")
+                : t("genericError"),
           );
           return;
         }
@@ -111,7 +153,13 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
           password,
         });
         if (error) {
-          setFormError(t("invalidCredentials"));
+          setFormError(
+            t(
+              isTooManyAttempts(error)
+                ? "tooManyAttempts"
+                : "invalidCredentials",
+            ),
+          );
           return;
         }
       }
@@ -125,11 +173,14 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
 
   async function signInWithGoogle() {
     setFormError(undefined);
+    setNotice(undefined);
     setGoogleLoading(true);
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: localizedPath(locale, returnPath),
+        // Better Auth sends a failed callback to `/?error=<code>` otherwise.
+        errorCallbackURL: `${localizedPath(locale, "/auth/login")}?${new URLSearchParams({ next: returnPath })}`,
       });
       if (error) {
         setFormError(t("genericError"));
@@ -153,6 +204,14 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
       </div>
 
       <GoogleButton loading={googleLoading} onClick={signInWithGoogle} />
+
+      {notice ? (
+        notice.kind === "success" ? (
+          <FormSuccess>{notice.text}</FormSuccess>
+        ) : (
+          <FormError>{notice.text}</FormError>
+        )
+      ) : null}
 
       <div className="flex items-center gap-[0.9rem] text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground before:flex-1 before:border-t before:content-[''] after:flex-1 after:border-t after:content-['']">
         {t("orUseEmail")}

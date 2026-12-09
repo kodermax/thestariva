@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
+import { isSpentCode, isTooManyAttempts } from "~/lib/auth-errors";
 import { safeReturnPath } from "~/lib/return-url";
 import {
   authHeadingClass,
@@ -62,7 +63,12 @@ export function OTPForm() {
         otp: code,
       });
       if (error) {
-        setFormError(t("otp.invalidCode"));
+        // After three wrong guesses the code is spent; only a new one helps.
+        if (isTooManyAttempts(error)) setFormError(t("tooManyAttempts"));
+        else if (isSpentCode(error)) {
+          setFormError(t("otp.codeNoLongerValid"));
+          setCountdown(0);
+        } else setFormError(t("otp.invalidCode"));
         setOtp("");
         return;
       }
@@ -80,10 +86,16 @@ export function OTPForm() {
     setResending(true);
     setFormError(undefined);
     try {
-      await authClient.emailOtp.sendVerificationOtp({
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
         email,
         type: "sign-in",
       });
+      if (error) {
+        setFormError(
+          t(isTooManyAttempts(error) ? "tooManyAttempts" : "otpSendFailed"),
+        );
+        return;
+      }
       setCountdown(60);
     } catch {
       setFormError(t("otpSendFailed"));
