@@ -80,6 +80,7 @@ function TrackPreferences({
   const textTrackList = usePlayer((s) => s.textTrackList);
   const restoredAudio = useRef(false);
   const restoredSubtitles = useRef(false);
+  const lastAudioTrackId = useRef<string | null>(null);
   const lastSubtitleSelection = useRef<string | null>(null);
 
   useEffect(() => {
@@ -93,12 +94,18 @@ function TrackPreferences({
       );
       if (preferred && !preferred.enabled) {
         store.selectAudioTrack(preferred.id);
+        lastAudioTrackId.current = preferred.id;
+      } else {
+        lastAudioTrackId.current =
+          audioTrackList.find((track) => track.enabled)?.id ?? null;
       }
       return;
     }
 
     const enabled = audioTrackList.find((track) => track.enabled);
-    if (enabled?.language) rememberAudioLanguage(enabled.language);
+    if (!enabled || enabled.id === lastAudioTrackId.current) return;
+    lastAudioTrackId.current = enabled.id;
+    if (enabled.language) rememberAudioLanguage(enabled.language);
   }, [store, audioTrackList, preferredAudioLanguage]);
 
   useEffect(() => {
@@ -115,12 +122,12 @@ function TrackPreferences({
       lastSubtitleSelection.current = selection;
 
       const saved = storedSubtitleLanguage();
-      const desired = subtitles.find(
-        (track) =>
-          track.language === saved ||
-          (saved !== null &&
-            baseLanguage(track.language) === baseLanguage(saved)),
-      );
+      const desired = saved
+        ? (subtitles.find((track) => track.language === saved) ??
+          subtitles.find(
+            (track) => baseLanguage(track.language) === baseLanguage(saved),
+          ))
+        : undefined;
       if (saved && (desired || saved === "off")) {
         store.selectSubtitlesTrack(desired?.id ?? null);
       }
