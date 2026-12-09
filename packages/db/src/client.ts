@@ -20,6 +20,14 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 let pool: NeonPool | Pool | undefined;
 
+function silenceConnectionErrors(pool: NeonPool | Pool): void {
+  const ignore = () => {};
+  pool.on("error", ignore);
+  pool.on("connect", (client: { on(event: "error", fn: () => void): void }) =>
+    client.on("error", ignore),
+  );
+}
+
 function createDatabase(): Database {
   const connectionString = process.env.POSTGRES_URL;
   if (!connectionString) {
@@ -33,6 +41,7 @@ function createDatabase(): Database {
   if (driver === "neon-serverless") {
     neonConfig.webSocketConstructor = ws;
     pool = new NeonPool({ connectionString });
+    silenceConnectionErrors(pool);
     return drizzleNeon(pool, {
       schema,
       casing: "snake_case",
@@ -40,6 +49,7 @@ function createDatabase(): Database {
   }
 
   pool = new Pool({ connectionString });
+  silenceConnectionErrors(pool);
   return drizzlePg({ client: pool, schema, casing: "snake_case" });
 }
 
