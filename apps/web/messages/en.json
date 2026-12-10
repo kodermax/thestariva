@@ -278,6 +278,7 @@
         "verifyCurrent": "Verify and continue",
         "verifying": "Verifying…",
         "newCodeSent": "Now we sent a 6-digit code to {email}. Enter it to finish changing your email.",
+        "newCodeHelp": "No code after a few minutes? The address may already belong to another account or contain a typo. Start over and check it: we do not send a code to an address that is taken.",
         "newCode": "Code from new email",
         "confirmChange": "Change email",
         "changing": "Changing email…",
