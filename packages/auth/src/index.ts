@@ -101,6 +101,9 @@ export function initAuth<
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
+      // A reset is usually a reaction to a compromised password: end every
+      // existing session too, otherwise an intruder stays signed in.
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }, request) => {
         if (options.sendEmail) {
           const locale = resolveAuthEmailLocale({

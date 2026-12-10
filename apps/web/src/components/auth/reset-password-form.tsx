@@ -59,7 +59,8 @@ export function ResetPasswordForm() {
         setFormError(t("reset.failed"));
         return;
       }
-      router.push("/auth/login");
+      // The sign-in page confirms the change; this page is left behind.
+      router.push({ pathname: "/auth/login", query: { reset: "1" } });
     } catch {
       setFormError(t("reset.failed"));
     } finally {

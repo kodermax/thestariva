@@ -157,6 +157,9 @@
     "userExists": "Ya existe una cuenta con este email. Prueba a iniciar sesión.",
     "genericError": "Algo salió mal. Inténtalo de nuevo en un momento.",
     "otpSendFailed": "No pude enviar el código. Inténtalo de nuevo.",
+    "tooManyAttempts": "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.",
+    "googleAccountNotLinked": "Ya existe una cuenta con este email. Inicia sesión una vez con un código de acceso y después podrás usar Google.",
+    "googleSignInFailed": "El inicio de sesión con Google no se completó. Inténtalo de nuevo o inicia sesión con un código de acceso.",
     "otp": {
       "title": "Revisa tu bandeja de entrada",
       "subtitle": "Envié un código de acceso de 6 dígitos a {email}.",
@@ -168,6 +171,7 @@
       "resending": "Enviando…",
       "resendIn": "Enviar un código nuevo ({seconds}s)",
       "invalidCode": "Ese código no parece correcto. Inténtalo de nuevo.",
+      "codeNoLongerValid": "Ese código ya no se puede usar. Pide uno nuevo.",
       "differentEmail": "Usar otra dirección de email"
     },
     "forgot": {
@@ -187,6 +191,7 @@
       "invalidLinkTitle": "Este enlace ha caducado",
       "invalidLinkBody": "Los enlaces de restablecimiento son válidos durante una hora. Pide uno nuevo.",
       "requestNewLink": "Pedir un nuevo enlace",
+      "success": "Tu contraseña se ha actualizado. Inicia sesión con la nueva.",
       "failed": "No pude restablecer tu contraseña. Puede que el enlace haya caducado — pide uno nuevo."
     }
   },
@@ -328,7 +333,7 @@
         "current": "Este dispositivo",
         "unknownDevice": "Dispositivo desconocido",
         "unknownLocation": "Ubicación no disponible",
-        "lastActive": "activa el {time}",
+        "signedIn": "sesión iniciada el {time}",
         "revoke": "Cerrar sesión",
         "revoking": "Cerrando sesión…",
         "revoked": "La sesión se cerró.",

@@ -1,11 +1,12 @@
 "use client";
 
 import { Monitor, Smartphone } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState, useSyncExternalStore } from "react";
 import { FormError } from "~/components/auth/shared";
 import { useRouter } from "~/i18n/navigation";
 import { revokeSessionAction } from "~/lib/account-settings-actions";
+import { formatDateTime } from "~/lib/datetime";
 import { SettingsCard } from "./settings-shell";
 
 export type SessionListItem = {
@@ -14,8 +15,22 @@ export type SessionListItem = {
   device: string;
   mobile: boolean;
   location?: string;
-  lastActive: string;
+  /** When the sign-in happened, as an ISO instant. */
+  signedInAt: string;
+  /** The same instant in UTC, for the server render and hydration. */
+  signedInAtLabel: string;
 };
+
+const subscribeToNothing = () => () => {};
+
+/** False on the server and during hydration, true in the interactive browser. */
+function useIsHydrated() {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+}
 
 function SessionRow({
   item,
@@ -25,10 +40,16 @@ function SessionRow({
   onRevoked: () => void;
 }) {
   const t = useTranslations("Dashboard.settings.sessions");
+  const locale = useLocale();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<"current" | "unauthorized" | "generic">();
   const Icon = item.mobile ? Smartphone : Monitor;
+  // The server cannot know the viewer's clock, so it sends UTC; the browser
+  // restates the moment in the viewer's own zone right after hydration.
+  const signedInAt = useIsHydrated()
+    ? formatDateTime(item.signedInAt, locale)
+    : item.signedInAtLabel;
 
   async function revoke() {
     setLoading(true);
@@ -66,7 +87,7 @@ function SessionRow({
             </div>
             <p className="text-[0.8rem] leading-[1.45] text-muted-foreground">
               {item.location ?? t("unknownLocation")} ·{" "}
-              {t("lastActive", { time: item.lastActive })}
+              {t("signedIn", { time: signedInAt })}
             </p>
           </div>
         </div>
