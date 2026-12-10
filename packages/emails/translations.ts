@@ -8,7 +8,9 @@ export type OtpEmailType =
   | "sign-in"
   | "email-verification"
   | "forget-password"
-  | "change-email";
+  | "change-email"
+  /** The code sent to the current address before it is changed. */
+  | "change-email-current";
 
 type OtpCopy = {
   subject: string;
@@ -93,6 +95,15 @@ export const emailCopy = {
         intro: "Use this one-time code to choose a new password.",
         ignore:
           "If you did not request a password reset, you can ignore this email.",
+      },
+      "change-email-current": {
+        subject: "Confirm it is you: email change",
+        preview: "Use this one-time code to confirm your email change",
+        title: "Confirm it is you",
+        intro:
+          "Someone is changing the email address of your account — we sent this code to your current address to make sure it is you. The new address will get a code of its own.",
+        ignore:
+          "If you did not ask to change your email, ignore this email. Your address stays as it is.",
       },
       "change-email": {
         subject: "Confirm your new email address",
@@ -180,6 +191,16 @@ export const emailCopy = {
         ignore:
           "Si vous n’avez pas demandé de réinitialisation, vous pouvez ignorer cet e-mail.",
       },
+      "change-email-current": {
+        subject: "Confirmez qu’il s’agit bien de vous : changement d’e-mail",
+        preview:
+          "Utilisez ce code à usage unique pour confirmer votre changement d’e-mail",
+        title: "Confirmez qu’il s’agit bien de vous",
+        intro:
+          "L’adresse e-mail de votre compte est en cours de modification — nous envoyons ce code à votre adresse actuelle pour vérifier que c’est bien vous. La nouvelle adresse recevra un code distinct.",
+        ignore:
+          "Si vous n’avez pas demandé ce changement, vous pouvez ignorer cet e-mail. Votre adresse restera inchangée.",
+      },
       "change-email": {
         subject: "Confirmation de votre nouvelle adresse e-mail",
         preview:
@@ -265,6 +286,16 @@ export const emailCopy = {
         ignore:
           "Si no solicitaste restablecer la contraseña, puedes ignorar este correo.",
       },
+      "change-email-current": {
+        subject: "Confirma que eres tú: cambio de correo",
+        preview:
+          "Usa este código de un solo uso para confirmar el cambio de correo",
+        title: "Confirma que eres tú",
+        intro:
+          "Se está cambiando la dirección de correo de tu cuenta: enviamos este código a tu dirección actual para comprobar que eres tú. La nueva dirección recibirá un código aparte.",
+        ignore:
+          "Si no pediste este cambio, puedes ignorar este correo. Tu dirección seguirá igual.",
+      },
       "change-email": {
         subject: "Confirma tu nuevo correo electrónico",
         preview:
@@ -346,6 +377,16 @@ export const emailCopy = {
         intro: "Используйте этот одноразовый код, чтобы выбрать новый пароль.",
         ignore:
           "Если вы не запрашивали сброс пароля, просто проигнорируйте письмо.",
+      },
+      "change-email-current": {
+        subject: "Подтвердите, что это вы: смена почты",
+        preview:
+          "Используйте этот одноразовый код, чтобы подтвердить смену почты",
+        title: "Подтвердите, что это вы",
+        intro:
+          "Кто-то меняет адрес почты вашего аккаунта — мы отправили этот код на ваш текущий адрес, чтобы убедиться, что это вы. На новый адрес придёт отдельный код.",
+        ignore:
+          "Если вы не просили сменить почту, просто проигнорируйте это письмо. Адрес останется прежним.",
       },
       "change-email": {
         subject: "Подтвердите новую электронную почту",
@@ -432,6 +473,16 @@ export const emailCopy = {
         intro: "Verwende diesen Einmalcode, um ein neues Passwort zu wählen.",
         ignore:
           "Wenn du kein Zurücksetzen angefordert hast, kannst du diese E-Mail ignorieren.",
+      },
+      "change-email-current": {
+        subject: "Bestätige, dass du es bist: E-Mail-Änderung",
+        preview:
+          "Verwende diesen Einmalcode, um die E-Mail-Änderung zu bestätigen",
+        title: "Bestätige, dass du es bist",
+        intro:
+          "Die E-Mail-Adresse deines Kontos wird gerade geändert – wir haben diesen Code an deine aktuelle Adresse geschickt, um sicherzugehen, dass du es bist. Die neue Adresse bekommt einen eigenen Code.",
+        ignore:
+          "Wenn du diese Änderung nicht veranlasst hast, kannst du diese E-Mail ignorieren. Deine Adresse bleibt unverändert.",
       },
       "change-email": {
         subject: "Bestätige deine neue E-Mail-Adresse",

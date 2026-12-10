@@ -53,7 +53,12 @@ export const auth = initAuth({
     email: string;
     otp?: string;
     url?: string;
-    type: "sign-in" | "email-verification" | "forget-password" | "change-email";
+    type:
+      | "sign-in"
+      | "email-verification"
+      | "forget-password"
+      | "change-email"
+      | "change-email-current";
     locale: EmailLocale;
   }) => {
     if (type === "forget-password") {

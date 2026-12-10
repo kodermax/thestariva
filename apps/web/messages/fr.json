@@ -284,6 +284,7 @@
         "verifyCurrent": "Vérifier et continuer",
         "verifying": "Vérification…",
         "newCodeSent": "Nous avons maintenant envoyé un code à 6 chiffres à {email}. Saisissez-le pour terminer le changement.",
+        "newCodeHelp": "Pas de code après quelques minutes ? L’adresse appartient peut-être déjà à un autre compte ou contient une faute de frappe. Recommencez et vérifiez-la : nous n’envoyons pas de code à une adresse déjà utilisée.",
         "newCode": "Code reçu sur le nouvel e-mail",
         "confirmChange": "Changer l’e-mail",
         "changing": "Changement de l’e-mail…",

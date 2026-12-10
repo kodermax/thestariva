@@ -284,6 +284,7 @@
         "verifyCurrent": "Bestätigen und weiter",
         "verifying": "Wird geprüft…",
         "newCodeSent": "Jetzt haben wir einen 6-stelligen Code an {email} gesendet. Gib ihn ein, um die E-Mail-Änderung abzuschließen.",
+        "newCodeHelp": "Kein Code nach ein paar Minuten? Die Adresse gehört vielleicht schon zu einem anderen Konto oder enthält einen Tippfehler. Beginne von vorn und prüfe sie: an eine vergebene Adresse senden wir keinen Code.",
         "newCode": "Code aus der E-Mail an die neue Adresse",
         "confirmChange": "E-Mail ändern",
         "changing": "E-Mail wird geändert…",

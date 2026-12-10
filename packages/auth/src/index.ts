@@ -3,6 +3,7 @@ import { type Database, db, eq, user as userTable } from "@thestariva/db";
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { getSessionFromCtx } from "better-auth/api";
 import { admin, emailOTP, oAuthProxy } from "better-auth/plugins";
 
 import { recordUserAuthEvent } from "./auth-events";
@@ -22,7 +23,13 @@ export function initAuth<
     email: string;
     otp?: string;
     url?: string;
-    type: "sign-in" | "email-verification" | "forget-password" | "change-email";
+    type:
+      | "sign-in"
+      | "email-verification"
+      | "forget-password"
+      | "change-email"
+      /** The code sent to the current address before it is changed. */
+      | "change-email-current";
     /** Resolved from the account preference, locale cookie or browser language. */
     locale: EmailLocale;
   }) => Promise<void>;
@@ -135,6 +142,13 @@ export function initAuth<
         },
         async sendVerificationOTP(data, ctx) {
           if (options.sendEmail) {
+            // Better Auth labels the code sent to the current address of an
+            // email change "email-verification", the same as for a new
+            // account. Only its reader differs: the signed-in owner.
+            const session =
+              data.type === "email-verification" && ctx
+                ? await getSessionFromCtx(ctx, { disableRefresh: true })
+                : null;
             const accountEmail =
               data.type === "change-email"
                 ? (ctx?.context.session?.user.email ?? data.email)
@@ -146,7 +160,10 @@ export function initAuth<
             await options.sendEmail({
               email: data.email,
               otp: data.otp,
-              type: data.type,
+              type:
+                session?.user.email === data.email
+                  ? "change-email-current"
+                  : data.type,
               locale,
             });
           }
