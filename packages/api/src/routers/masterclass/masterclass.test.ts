@@ -441,3 +441,72 @@ describe("masterclass playback and progress", () => {
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
+
+describe("masterclass.watchHistory", () => {
+  it("rejects anonymous callers", async () => {
+    await expect(
+      call(router.watchHistory, undefined, { context: api.context() }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("returns recently watched lessons with progress, newest first", async () => {
+    const session = await createSession(api.db);
+    const first = await createMasterclass({
+      slug: "history-one",
+      priceCents: 0,
+    });
+    const second = await createMasterclass({
+      slug: "history-two",
+      priceCents: 0,
+    });
+    const context = api.context(session);
+
+    await call(
+      router.updateProgress,
+      { lessonId: first.lesson.id, positionSec: 300, durationSec: 600 },
+      { context },
+    );
+    await call(
+      router.updateProgress,
+      { lessonId: second.lesson.id, positionSec: 610, durationSec: 600 },
+      { context },
+    );
+
+    const history = await call(router.watchHistory, undefined, { context });
+    expect(history).toHaveLength(2);
+    expect(history[0]).toMatchObject({
+      lessonId: second.lesson.id,
+      slug: "history-two",
+      percent: 100,
+      completed: true,
+    });
+    expect(history[1]).toMatchObject({
+      lessonId: first.lesson.id,
+      slug: "history-one",
+      percent: 50,
+      completed: false,
+    });
+  });
+
+  it("omits lessons of non-published masterclasses", async () => {
+    const session = await createSession(api.db);
+    const { masterclass, lesson } = await createMasterclass({
+      slug: "history-draft",
+      priceCents: 0,
+    });
+    const context = api.context(session);
+
+    await call(
+      router.updateProgress,
+      { lessonId: lesson.id, positionSec: 120, durationSec: 600 },
+      { context },
+    );
+    await api.db
+      .update(Masterclass)
+      .set({ status: "draft" })
+      .where(eq(Masterclass.id, masterclass.id));
+
+    const history = await call(router.watchHistory, undefined, { context });
+    expect(history.find((row) => row.lessonId === lesson.id)).toBeUndefined();
+  });
+});

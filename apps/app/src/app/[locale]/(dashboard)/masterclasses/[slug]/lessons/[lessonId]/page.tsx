@@ -111,7 +111,7 @@ async function WatchContent({
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {previousLesson?.canWatch ? (
             <Button
               render={
@@ -145,6 +145,14 @@ async function WatchContent({
           <LessonPlayer
             lessonId={lesson.id}
             initialPositionSec={lesson.positionSec}
+            nextLesson={
+              nextLesson?.canWatch
+                ? {
+                    href: paths.masterclasses.lesson(slug, nextLesson.id),
+                    title: nextLesson.title,
+                  }
+                : null
+            }
           />
           {lesson.description ? (
             <p className="mt-5 max-w-3xl whitespace-pre-line leading-7 text-white/68">

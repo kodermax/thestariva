@@ -4,6 +4,7 @@ import { enrollFree } from "./enroll-free";
 import { playback } from "./playback";
 import { redeemCode } from "./redeem-code";
 import { updateProgress } from "./update-progress";
+import { watchHistory } from "./watch-history";
 
 export const masterclassRouter = {
   catalog,
@@ -12,4 +13,5 @@ export const masterclassRouter = {
   redeemCode,
   playback,
   updateProgress,
+  watchHistory,
 };

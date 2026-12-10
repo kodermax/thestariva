@@ -7,6 +7,16 @@ export function formatDuration(totalSeconds: number | null | undefined) {
   return rest === 0 ? `${hours} ч` : `${hours} ч ${rest} мин`;
 }
 
+export function formatClock(totalSeconds: number | null | undefined) {
+  if (!totalSeconds || totalSeconds <= 0) return "0:00";
+  const seconds = Math.floor(totalSeconds % 60);
+  const minutes = Math.floor(totalSeconds / 60) % 60;
+  const hours = Math.floor(totalSeconds / 3600);
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(seconds).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${minutes}:${ss}`;
+}
+
 export function formatPrice(
   priceCents: number,
   currency: string,
