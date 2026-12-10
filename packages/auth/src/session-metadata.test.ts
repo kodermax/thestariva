@@ -4,6 +4,7 @@ import { createTestDb } from "@thestariva/db/testing";
 
 import { initAuth } from ".";
 import { getSessionMetadata } from "./session-metadata";
+import { signUpWithCode } from "./sign-up-with-code";
 
 describe("getSessionMetadata", () => {
   it("reads and decodes edge geo headers", () => {
@@ -42,17 +43,15 @@ describe("session metadata persistence", () => {
       productionUrl: "http://localhost:3000",
       secret: "test-secret-0123456789-0123456789-abcdef",
       database: testDb.db,
+      sendEmail: async () => {},
     });
   });
   afterAll(() => testDb.close());
 
-  it("stores edge geo fields on the session created at sign-up", async () => {
-    await auth.api.signUpEmail({
-      body: {
-        email: "geo@test.local",
-        password: "test-password-123",
-        name: "Geo",
-      },
+  it("stores edge geo fields on the session created at sign-in", async () => {
+    await signUpWithCode(auth, testDb.db, {
+      email: "geo@test.local",
+      name: "Geo",
       headers: new Headers({
         "x-vercel-ip-city": "%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0",
         "x-vercel-ip-country": "RU",

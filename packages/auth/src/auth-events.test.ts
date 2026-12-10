@@ -4,6 +4,7 @@ import { createTestDb } from "@thestariva/db/testing";
 
 import { initAuth } from ".";
 import { recordUserAuthEvent, resolveLoginMethod } from "./auth-events";
+import { signUpWithCode } from "./sign-up-with-code";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 let hookDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -86,14 +87,12 @@ describe("sign-in audit hook", () => {
       productionUrl: "http://localhost:3000",
       secret: "test-secret-0123456789-0123456789-abcdef",
       database: hookDb.db,
+      sendEmail: async () => {},
     });
 
-    await auth.api.signUpEmail({
-      body: {
-        email: "audit@test.local",
-        password: "test-password-123",
-        name: "Audit",
-      },
+    await signUpWithCode(auth, hookDb.db, {
+      email: "audit@test.local",
+      name: "Audit",
       headers: new Headers({
         "x-forwarded-for": "203.0.113.10",
         "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0",
@@ -106,7 +105,7 @@ describe("sign-in audit hook", () => {
     const rows = await hookDb.db.select().from(UserAuthEvent);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
-      method: "email",
+      method: "email-otp",
       ipAddress: "203.0.113.10",
       userAgent: "Mozilla/5.0 (Windows NT 10.0) Chrome/120.0",
       city: "Paris",

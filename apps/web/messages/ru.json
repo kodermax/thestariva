@@ -139,6 +139,7 @@
     "hidePassword": "Скрыть пароль",
     "passwordHint": "Не меньше 8 символов.",
     "sendCode": "Прислать код для входа",
+    "sendCodeSignUp": "Прислать код для создания аккаунта",
     "signIn": "Войти",
     "createAccount": "Создать аккаунт",
     "forgotPassword": "Забыли пароль?",

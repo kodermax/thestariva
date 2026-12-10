@@ -139,6 +139,7 @@
     "hidePassword": "Ocultar contraseña",
     "passwordHint": "Mínimo 8 caracteres.",
     "sendCode": "Enviarme un código de acceso",
+    "sendCodeSignUp": "Enviarme un código para crear mi cuenta",
     "signIn": "Iniciar sesión",
     "createAccount": "Crear cuenta",
     "forgotPassword": "¿Olvidaste tu contraseña?",

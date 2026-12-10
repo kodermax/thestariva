@@ -101,6 +101,11 @@ export function initAuth<
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
+      // Password sign-up would create an unverified account for any address
+      // (see requireEmailVerification above): whoever types it first owns it,
+      // and blocks the real owner from signing in with Google. New accounts
+      // come from a sign-in code or Google; the password is set later.
+      disableSignUp: true,
       sendResetPassword: async ({ user, url }, request) => {
         if (options.sendEmail) {
           const locale = resolveAuthEmailLocale({

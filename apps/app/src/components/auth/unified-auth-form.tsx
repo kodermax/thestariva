@@ -78,39 +78,20 @@ export function UnifiedAuthForm({
   const onPasswordSubmit = async (data: EmailPasswordData) => {
     setLoading(true);
     try {
-      if (mode === "signup") {
-        const { error } = await authClient.signUp.email({
-          email: data.email,
-          password: data.password,
-          name: data.email.split("@")[0] ?? tc("userFallback"),
-        });
-        if (error) {
-          if (error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
-            toast.error(t("userExists"));
-          } else {
-            toast.error(error.message || t("signUpFailed"));
-          }
-          return;
-        }
-        toast.success(t("accountCreated"));
-      } else {
-        const { error } = await authClient.signIn.email({
-          email: data.email,
-          password: data.password,
-        });
-        if (error) {
-          toast.error(error.message || t("invalidCredentials"));
-          return;
-        }
-        toast.success(t("signedIn"));
+      const { error } = await authClient.signIn.email({
+        email: data.email,
+        password: data.password,
+      });
+      if (error) {
+        toast.error(error.message || t("invalidCredentials"));
+        return;
       }
+      toast.success(t("signedIn"));
       // Hard navigation: the client router cache holds the login redirect
       // prefetched while anonymous, so router.push never reaches the server.
       window.location.assign(returnPath);
     } catch (_error) {
-      toast.error(
-        mode === "signup" ? t("signUpFailed") : t("invalidCredentials"),
-      );
+      toast.error(t("invalidCredentials"));
     } finally {
       setLoading(false);
     }
@@ -143,6 +124,10 @@ export function UnifiedAuthForm({
   const handleGoogleSignIn = () => {
     authClient.signIn.social({ provider: "google", callbackURL: returnPath });
   };
+
+  // Password sign-up is closed on the server: a new account starts with a
+  // code (or Google), and the password is added later in settings.
+  const canUsePassword = mode === "signin";
 
   return (
     <Card {...props}>
@@ -198,59 +183,66 @@ export function UnifiedAuthForm({
             </div>
           </div>
 
-          <Tabs defaultValue="password" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="password">{t("passwordTab")}</TabsTrigger>
+          <Tabs
+            defaultValue={canUsePassword ? "password" : "otp"}
+            className="w-full"
+          >
+            <TabsList
+              className={
+                canUsePassword
+                  ? "grid w-full grid-cols-2"
+                  : "grid w-full grid-cols-1"
+              }
+            >
+              {canUsePassword && (
+                <TabsTrigger value="password">{t("passwordTab")}</TabsTrigger>
+              )}
               <TabsTrigger value="otp">{t("otpTab")}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="password" className="space-y-4">
-              <Form {...passwordForm}>
-                <form
-                  onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
-                  className="space-y-4"
-                >
-                  <FormField
-                    control={passwordForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{tc("email")}</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="m@example.com"
-                            autoComplete="email"
-                            spellCheck={false}
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={passwordForm.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("passwordTab")}</FormLabel>
-                        <FormControl>
-                          <PasswordInput
-                            placeholder="••••••••"
-                            autoComplete={
-                              mode === "signup"
-                                ? "new-password"
-                                : "current-password"
-                            }
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  {mode === "signin" && (
+            {canUsePassword && (
+              <TabsContent value="password" className="space-y-4">
+                <Form {...passwordForm}>
+                  <form
+                    onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
+                    className="space-y-4"
+                  >
+                    <FormField
+                      control={passwordForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{tc("email")}</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="email"
+                              placeholder="m@example.com"
+                              autoComplete="email"
+                              spellCheck={false}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={passwordForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("passwordTab")}</FormLabel>
+                          <FormControl>
+                            <PasswordInput
+                              placeholder="••••••••"
+                              autoComplete="current-password"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <div className="text-right">
                       <Link
                         href={paths.auth.forgotPassword}
@@ -259,19 +251,13 @@ export function UnifiedAuthForm({
                         {t("forgotPassword")}
                       </Link>
                     </div>
-                  )}
-                  <Button type="submit" className="w-full" disabled={loading}>
-                    {loading
-                      ? mode === "signup"
-                        ? t("creatingAccount")
-                        : t("signingIn")
-                      : mode === "signup"
-                        ? t("createAccount")
-                        : t("signIn")}
-                  </Button>
-                </form>
-              </Form>
-            </TabsContent>
+                    <Button type="submit" className="w-full" disabled={loading}>
+                      {loading ? t("signingIn") : t("signIn")}
+                    </Button>
+                  </form>
+                </Form>
+              </TabsContent>
+            )}
 
             <TabsContent value="otp" className="space-y-4">
               <Form {...otpForm}>
@@ -299,7 +285,11 @@ export function UnifiedAuthForm({
                     )}
                   />
                   <Button type="submit" className="w-full" disabled={loading}>
-                    {loading ? t("sendingCode") : t("sendCode")}
+                    {loading
+                      ? t("sendingCode")
+                      : mode === "signup"
+                        ? t("sendCodeSignUp")
+                        : t("sendCode")}
                   </Button>
                 </form>
               </Form>
