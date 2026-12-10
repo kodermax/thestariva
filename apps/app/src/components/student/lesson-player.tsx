@@ -315,6 +315,8 @@ function LessonMedia({
 
 const AUTOPLAY_COUNTDOWN_SEC = 8;
 
+export type PlaybackMode = "auto" | "resume" | "replay";
+
 /**
  * End-of-lesson overlay: offers the next lesson with a short countdown and
  * auto-navigates unless the student stays or replays. Rendered above the
@@ -331,10 +333,12 @@ function Endscreen({
   const router = useRouter();
   const [cancelled, setCancelled] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(AUTOPLAY_COUNTDOWN_SEC);
+  const navigatedRef = useRef(false);
 
   useEffect(() => {
-    if (!nextLesson || cancelled) return;
+    if (!nextLesson || cancelled || navigatedRef.current) return;
     if (secondsLeft <= 0) {
+      navigatedRef.current = true;
       router.push(nextLesson.href as never);
       return;
     }
@@ -346,7 +350,10 @@ function Endscreen({
   }, [nextLesson, cancelled, secondsLeft, router]);
 
   return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center bg-studio-ink/82 p-4 backdrop-blur-sm">
+    <div
+      data-interactive="true"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-studio-ink/82 p-4 backdrop-blur-sm"
+    >
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
         <p className="font-display text-2xl text-white sm:text-3xl">
           {t("endTitle")}
@@ -368,7 +375,10 @@ function Endscreen({
             ) : null}
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Button
-                onClick={() => router.push(nextLesson.href as never)}
+                onClick={() => {
+                  navigatedRef.current = true;
+                  router.push(nextLesson.href as never);
+                }}
                 className="bg-studio-thread text-white hover:bg-studio-thread/90"
               >
                 <ListVideo data-icon="inline-start" />
@@ -411,11 +421,17 @@ function Endscreen({
 export function LessonPlayer({
   lessonId,
   initialPositionSec,
+  playbackMode = "auto",
   nextLesson = null,
 }: {
   lessonId: string;
   initialPositionSec: number;
-  nextLesson?: { href: string; title: string } | null;
+  playbackMode?: PlaybackMode;
+  nextLesson?: {
+    id: string;
+    href: string;
+    title: string;
+  } | null;
 }) {
   const t = useTranslations("Student.watch");
   const locale = useLocale();
@@ -431,6 +447,20 @@ export function LessonPlayer({
   const mutateProgressRef = useRef(progress.mutate);
   const playbackData = playback.data;
   const [ended, setEnded] = useState(false);
+  const nextLessonPlayback = useQuery({
+    ...orpc.masterclass.playback.queryOptions({
+      input: { lessonId: nextLesson?.id ?? "" },
+    }),
+    enabled: ended && nextLesson !== null,
+    refetchOnWindowFocus: false,
+    staleTime: 0,
+  });
+  const endscreenNextLesson =
+    nextLesson &&
+    nextLessonPlayback.isSuccess &&
+    !nextLessonPlayback.isRefetching
+      ? { href: nextLesson.href, title: nextLesson.title }
+      : null;
 
   useEffect(() => {
     mutateProgressRef.current = progress.mutate;
@@ -453,7 +483,7 @@ export function LessonPlayer({
     const video = videoRef.current;
     if (!video || !playbackData) return;
 
-    const report = (completed = false) => {
+    const report = (completed?: boolean) => {
       const positionSec = Math.floor(video.currentTime);
       if (positionSec <= 0 && !completed) return;
       mutateProgressRef.current({
@@ -464,13 +494,14 @@ export function LessonPlayer({
       });
     };
     const restore = () => {
-      if (
+      const shouldRestore =
         initialPositionSec > 5 &&
         Number.isFinite(video.duration) &&
-        initialPositionSec < video.duration - 10
-      ) {
-        video.currentTime = initialPositionSec;
-      }
+        initialPositionSec < video.duration &&
+        (playbackMode === "resume" ||
+          (playbackMode === "auto" &&
+            initialPositionSec < video.duration - 10));
+      if (shouldRestore) video.currentTime = initialPositionSec;
     };
     const ended = () => report(true);
     const paused = () => report();
@@ -487,7 +518,7 @@ export function LessonPlayer({
       video.removeEventListener("ended", ended);
       report();
     };
-  }, [lessonId, playbackData, initialPositionSec]);
+  }, [lessonId, playbackData, initialPositionSec, playbackMode]);
 
   if (playback.isPending) {
     return <Skeleton className="aspect-video w-full rounded-3xl bg-white/10" />;
@@ -518,6 +549,9 @@ export function LessonPlayer({
         <VideoPlayer>
           <VideoSkin className="aspect-video w-full">
             <LessonMedia playbackData={playbackData} videoRef={videoRef} />
+            {ended ? (
+              <Endscreen nextLesson={endscreenNextLesson} onReplay={replay} />
+            ) : null}
           </VideoSkin>
           <TrackPreferences
             key={playbackData.url}
@@ -530,7 +564,6 @@ export function LessonPlayer({
           <PlaybackPreferences key={`rate-${playbackData.url}`} />
         </VideoPlayer>
       </I18nProvider>
-      {ended ? <Endscreen nextLesson={nextLesson} onReplay={replay} /> : null}
     </div>
   );
 }

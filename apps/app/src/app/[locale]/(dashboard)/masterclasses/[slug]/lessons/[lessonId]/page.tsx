@@ -10,7 +10,10 @@ import { Suspense } from "react";
 import { SiteHeader } from "~/components/layout";
 import { formatDuration } from "~/components/student/format";
 import { LessonList } from "~/components/student/lesson-list";
-import { LessonPlayer } from "~/components/student/lesson-player";
+import {
+  LessonPlayer,
+  type PlaybackMode,
+} from "~/components/student/lesson-player";
 import { Link } from "~/i18n/navigation";
 import { buildMetadata } from "~/lib/seo";
 import { api } from "~/orpc/server";
@@ -30,10 +33,19 @@ export async function generateMetadata({
   });
 }
 
+type SearchParams = Promise<{ playback?: string | string[] }>;
+
+function parsePlaybackMode(value: string | string[] | undefined): PlaybackMode {
+  const mode = Array.isArray(value) ? value[0] : value;
+  return mode === "resume" || mode === "replay" ? mode : "auto";
+}
+
 export default function LessonWatchPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; lessonId: string }>;
+  searchParams: SearchParams;
 }) {
   const t = useTranslations("Student.watch");
   return (
@@ -41,7 +53,7 @@ export default function LessonWatchPage({
       <SiteHeader title={t("backToClass")} />
       <div className="min-h-full bg-studio-ink text-white">
         <Suspense fallback={<WatchSkeleton />}>
-          <WatchContent params={params} />
+          <WatchContent params={params} searchParams={searchParams} />
         </Suspense>
       </div>
     </>
@@ -59,10 +71,15 @@ function WatchSkeleton() {
 
 async function WatchContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; lessonId: string }>;
+  searchParams: SearchParams;
 }) {
-  const { slug, lessonId } = await params;
+  const [{ slug, lessonId }, { playback }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   const t = await getTranslations("Student.watch");
   const detailT = await getTranslations("Student.detail");
   const masterclass = await api.masterclass.bySlug({ slug }).catch((error) => {
@@ -145,9 +162,11 @@ async function WatchContent({
           <LessonPlayer
             lessonId={lesson.id}
             initialPositionSec={lesson.positionSec}
+            playbackMode={parsePlaybackMode(playback)}
             nextLesson={
-              nextLesson?.canWatch
+              nextLesson
                 ? {
+                    id: nextLesson.id,
                     href: paths.masterclasses.lesson(slug, nextLesson.id),
                     title: nextLesson.title,
                   }

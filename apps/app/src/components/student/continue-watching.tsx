@@ -4,14 +4,17 @@ import { cn } from "@thestariva/ui";
 import { CheckCircle2, PlayCircle } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { formatClock, formatDuration } from "~/components/student/format";
 import { Link } from "~/i18n/navigation";
-import { formatClock, formatDuration } from "./format";
 
 type HistoryItem = RouterOutputs["masterclass"]["watchHistory"][number];
 
 function ContinueCard({ item }: { item: HistoryItem }) {
   const t = useTranslations("Student.continueWatching");
-  const href = paths.masterclasses.lesson(item.slug, item.lessonId);
+  const href = {
+    pathname: paths.masterclasses.lesson(item.slug, item.lessonId),
+    query: { playback: item.completed ? "replay" : "resume" },
+  };
 
   return (
     <Link
