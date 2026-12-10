@@ -30,3 +30,24 @@ export const changePasswordFormSchema = z
   });
 
 export type ChangePasswordFormValues = z.infer<typeof changePasswordFormSchema>;
+
+export const setPasswordFormSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .min(
+        PASSWORD_MIN_LENGTH,
+        `Пароль должен содержать не менее ${PASSWORD_MIN_LENGTH} символов`,
+      )
+      .max(
+        PASSWORD_MAX_LENGTH,
+        `Пароль не должен быть длиннее ${PASSWORD_MAX_LENGTH} символов`,
+      ),
+    confirmPassword: z.string().min(1, "Подтвердите новый пароль"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Пароли не совпадают",
+    path: ["confirmPassword"],
+  });
+
+export type SetPasswordFormValues = z.infer<typeof setPasswordFormSchema>;

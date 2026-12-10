@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { accountFormSchema, createAccountFormSchema } from "./account";
 import { loginFormSchema } from "./login";
 import { otpFormSchema } from "./otp";
-import { changePasswordFormSchema } from "./password";
+import { changePasswordFormSchema, setPasswordFormSchema } from "./password";
 import { profileFormSchema } from "./profile";
 
 describe("profileFormSchema", () => {
@@ -151,5 +151,24 @@ describe("changePasswordFormSchema", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.path).toEqual(["newPassword"]);
+  });
+});
+
+describe("setPasswordFormSchema", () => {
+  test("accepts a valid first password", () => {
+    const result = setPasswordFormSchema.safeParse({
+      newPassword: "new-password-1",
+      confirmPassword: "new-password-1",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  test("rejects mismatched confirmation", () => {
+    const result = setPasswordFormSchema.safeParse({
+      newPassword: "new-password-1",
+      confirmPassword: "different-password",
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["confirmPassword"]);
   });
 });
