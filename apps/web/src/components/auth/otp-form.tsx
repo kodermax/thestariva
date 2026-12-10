@@ -53,8 +53,10 @@ export function OTPForm() {
     return () => clearTimeout(timer);
   }, [countdown]);
 
+  // Checking and resending never overlap: a late answer from one must not
+  // overwrite what the other just set, such as a fresh resend countdown.
   async function verify(code: string) {
-    if (!email || loading) return;
+    if (!email || loading || resending) return;
     setFormError(undefined);
     setLoading(true);
     try {
@@ -82,7 +84,7 @@ export function OTPForm() {
   }
 
   async function resend() {
-    if (!email || countdown > 0 || resending) return;
+    if (!email || countdown > 0 || resending || loading) return;
     setResending(true);
     setFormError(undefined);
     try {
@@ -155,7 +157,7 @@ export function OTPForm() {
         <button
           type="button"
           onClick={resend}
-          disabled={countdown > 0 || resending}
+          disabled={countdown > 0 || resending || loading}
         >
           {resending
             ? t("otp.resending")
