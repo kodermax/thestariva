@@ -4,6 +4,7 @@ import { createTestDb } from "@thestariva/db/testing";
 
 import { initAuth } from ".";
 import { resolveAuthEmailLocale } from "./email-locale";
+import { signUpWithCode } from "./sign-up-with-code";
 
 describe("resolveAuthEmailLocale", () => {
   it("prefers the saved account language", () => {
@@ -92,13 +93,12 @@ describe("auth email locale resolution", () => {
       },
     });
 
-    await auth.api.signUpEmail({
-      body: {
-        email: "ada@test.local",
-        password: "test-password-123",
-        name: "Ada",
-      },
+    await signUpWithCode(auth, testDb.db, {
+      email: "ada@test.local",
+      name: "Ada",
     });
+    // Only the mail sent by the test itself is of interest below.
+    sent.length = 0;
     await testDb.db.execute(
       sql`update users set language = 'fr' where email = 'ada@test.local'`,
     );
@@ -124,13 +124,11 @@ describe("auth email locale resolution", () => {
       },
     });
 
-    await auth.api.signUpEmail({
-      body: {
-        email: "reset@test.local",
-        password: "test-password-123",
-        name: "Reset",
-      },
+    await signUpWithCode(auth, testDb.db, {
+      email: "reset@test.local",
+      name: "Reset",
     });
+    sent.length = 0;
     await testDb.db.execute(
       sql`update users set language = 'fr' where email = 'reset@test.local'`,
     );
@@ -147,20 +145,18 @@ describe("auth email locale resolution", () => {
     expect(sent[0]).toMatchObject({ locale: "fr", type: "forget-password" });
   });
 
-  it("stores the localized signup context as the initial account language", async () => {
+  it("stores the localized sign-up context as the initial account language", async () => {
     const auth = initAuth({
       baseUrl: "http://localhost:3000",
       productionUrl: "http://localhost:3000",
       secret: "test-secret-0123456789-0123456789-abcdef",
       database: testDb.db,
+      sendEmail: async () => {},
     });
 
-    await auth.api.signUpEmail({
-      body: {
-        email: "signup-locale@test.local",
-        password: "test-password-123",
-        name: "Signup",
-      },
+    await signUpWithCode(auth, testDb.db, {
+      email: "signup-locale@test.local",
+      name: "Signup",
       headers: new Headers({
         cookie: "NEXT_LOCALE=fr",
         "accept-language": "es-ES,es;q=0.9",

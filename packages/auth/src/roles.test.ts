@@ -4,10 +4,10 @@ import { createTestDb } from "@thestariva/db/testing";
 
 import { initAuth } from ".";
 import { hasAdminRole, isAdmin } from "./roles";
+import { signUpWithCode } from "./sign-up-with-code";
 
 // ADMIN_EMAILS is pinned by test/setup.ts (and packages/api/test/setup.ts).
 const ADMIN_EMAIL = "admin@test.local";
-const PASSWORD = "test-password-123";
 
 describe("hasAdminRole / isAdmin", () => {
   it("reads comma-separated Better Auth roles", () => {
@@ -34,6 +34,8 @@ describe("ADMIN_EMAILS bootstrap hooks", () => {
       productionUrl: "http://localhost:3000",
       secret: "test-secret-0123456789-0123456789-abcdef",
       database: testDb.db,
+      // Password sign-up is closed: every test account is created with a code.
+      sendEmail: async () => {},
     });
   });
   afterAll(() => testDb.close());
@@ -47,12 +49,11 @@ describe("ADMIN_EMAILS bootstrap hooks", () => {
   }
 
   it("gives new users the default role and listed emails the admin role", async () => {
-    await auth.api.signUpEmail({
-      body: { email: "regular@test.local", password: PASSWORD, name: "R" },
+    await signUpWithCode(auth, testDb.db, {
+      email: "regular@test.local",
+      name: "R",
     });
-    await auth.api.signUpEmail({
-      body: { email: ADMIN_EMAIL, password: PASSWORD, name: "A" },
-    });
+    await signUpWithCode(auth, testDb.db, { email: ADMIN_EMAIL, name: "A" });
 
     expect(await roleOf("regular@test.local")).toBe("user");
     expect(await roleOf(ADMIN_EMAIL)).toBe("admin");
@@ -64,9 +65,7 @@ describe("ADMIN_EMAILS bootstrap hooks", () => {
       .set({ role: "user" })
       .where(eq(user.email, ADMIN_EMAIL));
 
-    await auth.api.signInEmail({
-      body: { email: ADMIN_EMAIL, password: PASSWORD },
-    });
+    await signUpWithCode(auth, testDb.db, { email: ADMIN_EMAIL, name: "A" });
 
     expect(await roleOf(ADMIN_EMAIL)).toBe("admin");
   });

@@ -3,9 +3,17 @@ import { eq, session, user } from "@thestariva/db";
 import { createTestDb } from "@thestariva/db/testing";
 
 import { initAuth } from ".";
+import { signUpWithCode } from "./sign-up-with-code";
 
 const PASSWORD = "test-password-123";
 const NEW_PASSWORD = "new-password-456";
+
+function cookieHeader(headers: Headers) {
+  return headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(";")[0])
+    .join("; ");
+}
 
 describe("password reset", () => {
   let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -28,8 +36,15 @@ describe("password reset", () => {
     });
     const email = "reset@test.local";
 
-    await auth.api.signUpEmail({
-      body: { email, password: PASSWORD, name: "Reset" },
+    // Password sign-up is closed: the account starts with a code and the
+    // password is added from the signed-in session, as in settings.
+    const signUp = await signUpWithCode(auth, testDb.db, {
+      email,
+      name: "Reset",
+    });
+    await auth.api.setPassword({
+      body: { newPassword: PASSWORD },
+      headers: new Headers({ cookie: cookieHeader(signUp.headers) }),
     });
     await auth.api.signInEmail({ body: { email, password: PASSWORD } });
     const [owner] = await testDb.db

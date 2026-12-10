@@ -69,6 +69,10 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
   }, [carriesNotice]);
 
   const [method, setMethod] = useState<"code" | "password">("code");
+  // Password sign-up is closed on the server: a new account starts with a
+  // code (or Google), and the password is added later in settings.
+  const canUsePassword = mode === "signin";
+  const showCodeForm = method === "code" || !canUsePassword;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -102,6 +106,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
     if (!validateEmail()) return;
     setLoading(true);
     try {
+      // The same code both proves a new address and signs in.
       const { error } = await authClient.emailOtp.sendVerificationOtp({
         email: email.trim(),
         type: "sign-in",
@@ -131,37 +136,17 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
     if (!validateEmail() || !validatePassword()) return;
     setLoading(true);
     try {
-      if (mode === "signup") {
-        const { error } = await authClient.signUp.email({
-          email: email.trim(),
-          password,
-          name: email.trim().split("@")[0] ?? "maker",
-        });
-        if (error) {
-          setFormError(
-            error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
-              ? t("userExists")
-              : isTooManyAttempts(error)
-                ? t("tooManyAttempts")
-                : t("genericError"),
-          );
-          return;
-        }
-      } else {
-        const { error } = await authClient.signIn.email({
-          email: email.trim(),
-          password,
-        });
-        if (error) {
-          setFormError(
-            t(
-              isTooManyAttempts(error)
-                ? "tooManyAttempts"
-                : "invalidCredentials",
-            ),
-          );
-          return;
-        }
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        setFormError(
+          t(
+            isTooManyAttempts(error) ? "tooManyAttempts" : "invalidCredentials",
+          ),
+        );
+        return;
       }
       router.push(returnPath);
     } catch {
@@ -217,27 +202,29 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         {t("orUseEmail")}
       </div>
 
-      <fieldset className="grid grid-cols-2 gap-[0.18rem] rounded-full border border-border bg-muted p-1">
-        <legend className="sr-only">{t("orUseEmail")}</legend>
-        <button
-          type="button"
-          className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
-          aria-pressed={method === "code"}
-          onClick={() => setMethod("code")}
-        >
-          {t("methodCode")}
-        </button>
-        <button
-          type="button"
-          className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
-          aria-pressed={method === "password"}
-          onClick={() => setMethod("password")}
-        >
-          {t("methodPassword")}
-        </button>
-      </fieldset>
+      {canUsePassword && (
+        <fieldset className="grid grid-cols-2 gap-[0.18rem] rounded-full border border-border bg-muted p-1">
+          <legend className="sr-only">{t("orUseEmail")}</legend>
+          <button
+            type="button"
+            className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+            aria-pressed={method === "code"}
+            onClick={() => setMethod("code")}
+          >
+            {t("methodCode")}
+          </button>
+          <button
+            type="button"
+            className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+            aria-pressed={method === "password"}
+            onClick={() => setMethod("password")}
+          >
+            {t("methodPassword")}
+          </button>
+        </fieldset>
+      )}
 
-      {method === "code" ? (
+      {showCodeForm ? (
         <form className="grid gap-4" onSubmit={submitCode} noValidate>
           {formError && <FormError>{formError}</FormError>}
           <div className={authFieldClass}>
@@ -259,7 +246,11 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
             <FieldError>{emailError}</FieldError>
           </div>
           <SubmitButton loading={loading}>
-            {loading ? t("sending") : t("sendCode")}
+            {loading
+              ? t("sending")
+              : mode === "signup"
+                ? t("sendCodeSignUp")
+                : t("sendCode")}
           </SubmitButton>
         </form>
       ) : (
@@ -289,40 +280,24 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
           <div className={authFieldClass}>
             <label className={authFieldLabelClass} htmlFor="auth-password">
               {t("password")}
-              {mode === "signin" && (
-                <Link
-                  className="text-[0.75rem] font-medium text-muted-foreground hover:text-primary hover:underline hover:underline-offset-[0.3em]"
-                  href="/auth/forgot-password"
-                >
-                  {t("forgotPassword")}
-                </Link>
-              )}
+              <Link
+                className="text-[0.75rem] font-medium text-muted-foreground hover:text-primary hover:underline hover:underline-offset-[0.3em]"
+                href="/auth/forgot-password"
+              >
+                {t("forgotPassword")}
+              </Link>
             </label>
             <PasswordInput
               id="auth-password"
               value={password}
               onChange={setPassword}
-              autoComplete={
-                mode === "signup" ? "new-password" : "current-password"
-              }
+              autoComplete="current-password"
               invalid={!!passwordError}
             />
-            {passwordError ? (
-              <FieldError>{passwordError}</FieldError>
-            ) : mode === "signup" ? (
-              <p className="text-xs text-muted-foreground">
-                {t("passwordHint")}
-              </p>
-            ) : null}
+            <FieldError>{passwordError}</FieldError>
           </div>
           <SubmitButton loading={loading}>
-            {loading
-              ? mode === "signup"
-                ? t("creatingAccount")
-                : t("signingIn")
-              : mode === "signup"
-                ? t("createAccount")
-                : t("signIn")}
+            {loading ? t("signingIn") : t("signIn")}
           </SubmitButton>
         </form>
       )}

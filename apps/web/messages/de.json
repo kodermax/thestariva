@@ -139,6 +139,7 @@
     "hidePassword": "Passwort ausblenden",
     "passwordHint": "Mindestens 8 Zeichen.",
     "sendCode": "Anmeldecode per E-Mail senden",
+    "sendCodeSignUp": "Code zum Erstellen meines Kontos senden",
     "signIn": "Anmelden",
     "createAccount": "Konto erstellen",
     "forgotPassword": "Passwort vergessen?",

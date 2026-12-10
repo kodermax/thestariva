@@ -73,6 +73,9 @@ export function OTPForm({ ...props }: React.ComponentProps<typeof Card>) {
         const { error } = await authClient.signIn.emailOtp({
           email,
           otp: data.otp,
+          // The code creates the account when the address is new; the name is
+          // only read at creation, an existing account keeps its own.
+          name: email.split("@")[0] ?? email,
         });
         if (error) {
           toast.error(error.message || t("otp.invalidCode"));

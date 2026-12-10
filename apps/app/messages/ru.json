@@ -61,6 +61,7 @@
     "createAccount": "Создать аккаунт",
     "signInDescription": "Выберите удобный способ входа",
     "signUpDescription": "Выберите удобный способ регистрации",
+    "sendCodeSignUp": "Прислать код для создания аккаунта",
     "emailPasswordSignInDescription": "Введите почту и пароль, чтобы войти",
     "emailPasswordSignUpDescription": "Введите почту и пароль, чтобы создать аккаунт",
     "continueWithGoogle": "Продолжить с Google",

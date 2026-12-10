@@ -3,8 +3,7 @@ import { eq, user } from "@thestariva/db";
 import { createTestDb } from "@thestariva/db/testing";
 
 import { initAuth } from ".";
-
-const PASSWORD = "test-password-123";
+import { signUpWithCode } from "./sign-up-with-code";
 
 function cookieHeader(headers: Headers) {
   return headers
@@ -33,13 +32,9 @@ describe("account settings auth flows", () => {
       },
     });
 
-    const signUp = await auth.api.signUpEmail({
-      body: {
-        email: "settings@test.local",
-        password: PASSWORD,
-        name: "Before",
-      },
-      returnHeaders: true,
+    const signUp = await signUpWithCode(auth, testDb.db, {
+      email: "settings@test.local",
+      name: "Before",
     });
     const headers = new Headers({ cookie: cookieHeader(signUp.headers) });
 
