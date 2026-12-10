@@ -66,6 +66,28 @@ describe("localized email templates", () => {
     expect(html).toContain(emailCopy.es.welcome.button);
   });
 
+  it("does not tell an account owner to finish setting up an account", async () => {
+    const html = await render(
+      createElement(OtpSignInEmail, {
+        otp: "123456",
+        type: "change-email-current",
+        locale: "en",
+      }),
+    );
+
+    const copy = emailCopy.en.otp["change-email-current"];
+    expect(html).toContain(copy.title);
+    expect(html).toContain(copy.intro);
+    expect(html).not.toContain("finish setting up your account");
+    expect(
+      getEmailSubject("otp-sign-in", {
+        otp: "123456",
+        type: "change-email-current",
+        locale: "en",
+      }),
+    ).toBe(copy.subject);
+  });
+
   it("derives localized subjects from template props", () => {
     expect(
       getEmailSubject("otp-sign-in", {

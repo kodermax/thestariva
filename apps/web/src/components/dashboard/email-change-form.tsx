@@ -281,6 +281,11 @@ export function EmailChangeForm({ currentEmail }: { currentEmail: string }) {
             >
               {t("newCodeSent", { email: newEmail })}
             </p>
+            {/* Better Auth answers "ok" for a taken address too, on purpose:
+                it must not reveal who has an account. So no mail arrives. */}
+            <p className="text-[0.82rem] leading-[1.55] text-muted-foreground">
+              {t("newCodeHelp")}
+            </p>
             <CodeInput
               id="new-email-code"
               label={t("newCode")}

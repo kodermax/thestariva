@@ -50,13 +50,21 @@ describe("account settings auth flows", () => {
       .where(eq(user.email, "settings@test.local"));
     expect(updated).toMatchObject({ name: "After", language: "fr" });
 
+    // The first step of the form, as the browser sends it: signed in.
     await auth.api.sendVerificationOTP({
       body: { email: "settings@test.local", type: "email-verification" },
+      headers,
     });
     const currentOtp = sent.find(
-      (item) => item.type === "email-verification",
+      (item) => item.type === "change-email-current",
     )?.otp;
     expect(currentOtp).toMatch(/^\d{6}$/);
+    // The owner is asked to confirm the change, not to "finish setting up".
+    expect(sent.at(-1)).toMatchObject({
+      email: "settings@test.local",
+      type: "change-email-current",
+      locale: "fr",
+    });
 
     await expect(
       auth.api.requestEmailChangeEmailOTP({
