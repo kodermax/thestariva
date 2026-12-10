@@ -29,7 +29,9 @@ async function fillPasswordForm(page: Page, email: string) {
 async function signInWithCode(page: Page, email: string) {
   const panel = page.getByRole("tabpanel", { name: "Код из письма" });
   await panel.getByLabel("Электронная почта").fill(email);
-  await panel.getByRole("button", { name: /Отправить код/ }).click();
+  // "Отправить код" when signing in, "Прислать код для создания аккаунт"
+  // when signing up.
+  await panel.getByRole("button", { name: /код/i }).click();
 
   await expect(page).toHaveURL(/\/auth\/otp/);
   const stored = await db.query.verification.findFirst({
