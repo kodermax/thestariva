@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
+import { isSpentCode, isTooManyAttempts } from "~/lib/auth-errors";
 import { safeReturnPath } from "~/lib/return-url";
 import {
   authHeadingClass,
@@ -52,8 +53,10 @@ export function OTPForm() {
     return () => clearTimeout(timer);
   }, [countdown]);
 
+  // Checking and resending never overlap: a late answer from one must not
+  // overwrite what the other just set, such as a fresh resend countdown.
   async function verify(code: string) {
-    if (!email || loading) return;
+    if (!email || loading || resending) return;
     setFormError(undefined);
     setLoading(true);
     try {
@@ -65,7 +68,12 @@ export function OTPForm() {
         name: email.split("@")[0] ?? "maker",
       });
       if (error) {
-        setFormError(t("otp.invalidCode"));
+        // After three wrong guesses the code is spent; only a new one helps.
+        if (isTooManyAttempts(error)) setFormError(t("tooManyAttempts"));
+        else if (isSpentCode(error)) {
+          setFormError(t("otp.codeNoLongerValid"));
+          setCountdown(0);
+        } else setFormError(t("otp.invalidCode"));
         setOtp("");
         return;
       }
@@ -79,14 +87,20 @@ export function OTPForm() {
   }
 
   async function resend() {
-    if (!email || countdown > 0 || resending) return;
+    if (!email || countdown > 0 || resending || loading) return;
     setResending(true);
     setFormError(undefined);
     try {
-      await authClient.emailOtp.sendVerificationOtp({
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
         email,
         type: "sign-in",
       });
+      if (error) {
+        setFormError(
+          t(isTooManyAttempts(error) ? "tooManyAttempts" : "otpSendFailed"),
+        );
+        return;
+      }
       setCountdown(60);
     } catch {
       setFormError(t("otpSendFailed"));
@@ -146,7 +160,7 @@ export function OTPForm() {
         <button
           type="button"
           onClick={resend}
-          disabled={countdown > 0 || resending}
+          disabled={countdown > 0 || resending || loading}
         >
           {resending
             ? t("otp.resending")

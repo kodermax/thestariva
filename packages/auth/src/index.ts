@@ -106,6 +106,9 @@ export function initAuth<
       // and blocks the real owner from signing in with Google. New accounts
       // come from a sign-in code or Google; the password is set later.
       disableSignUp: true,
+      // A reset is usually a reaction to a compromised password: end every
+      // existing session too, otherwise an intruder stays signed in.
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }, request) => {
         if (options.sendEmail) {
           const locale = resolveAuthEmailLocale({

@@ -1,8 +1,17 @@
+// Same rules Better Auth applies to its callback URLs: a browser reads a tab
+// as nothing and turns `/<tab>/host` into `//host`, and some routers decode
+// `%2f` before matching.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: the point is to reject them, same as Better Auth
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/;
+const ENCODED_SEPARATOR = /%2f|%5c/i;
+
 export function safeReturnPath(value: string | null | undefined) {
   if (
     !value?.startsWith("/") ||
     value.startsWith("//") ||
-    value.includes("\\")
+    value.includes("\\") ||
+    CONTROL_CHARACTER.test(value) ||
+    ENCODED_SEPARATOR.test(value.split(/[?#]/, 1)[0] ?? "")
   ) {
     return "/dashboard";
   }

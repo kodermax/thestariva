@@ -50,7 +50,10 @@ async function AccountSettingsContent({ params }: SettingsPageProps) {
   const session = await getSession();
   const user = session?.user;
   if (!user) {
-    redirect({ href: "/auth/login", locale });
+    redirect({
+      href: { pathname: "/auth/login", query: { next: "/dashboard/settings" } },
+      locale,
+    });
     return null;
   }
 
