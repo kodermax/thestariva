@@ -1,13 +1,15 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Skeleton, toast } from "@thestariva/ui";
+import { Button, Skeleton, toast } from "@thestariva/ui";
 import type { MediaAudioTrack } from "@videojs/react";
 import { I18nProvider } from "@videojs/react/i18n";
 import { HlsJsVideo } from "@videojs/react/media/hlsjs-video";
 import { usePlayer, Video, VideoPlayer, VideoSkin } from "@videojs/react/video";
+import { ListVideo, RotateCcw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "~/i18n/navigation";
 import { orpc } from "~/orpc/react";
 
 import "@videojs/react/video/skin.css";
@@ -142,6 +144,122 @@ function TrackPreferences({
   return null;
 }
 
+function storedPlaybackRate(): number | null {
+  try {
+    const raw = window.localStorage.getItem("preferredPlaybackRate");
+    const rate = raw ? Number(raw) : Number.NaN;
+    return rate > 0 && rate <= 4 ? rate : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberPlaybackRate(rate: number) {
+  try {
+    window.localStorage.setItem("preferredPlaybackRate", String(rate));
+  } catch {
+    // Private browsing may reject localStorage; the rate still applies.
+  }
+}
+
+function storedVolume(): { volume: number; muted: boolean } | null {
+  try {
+    const raw = window.localStorage.getItem("preferredVolume");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { volume?: unknown; muted?: unknown };
+    if (typeof parsed.volume !== "number") return null;
+    return {
+      volume: Math.min(1, Math.max(0, parsed.volume)),
+      muted: parsed.muted === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function rememberVolume(volume: number, muted: boolean) {
+  try {
+    window.localStorage.setItem(
+      "preferredVolume",
+      JSON.stringify({ volume, muted }),
+    );
+  } catch {
+    // Private browsing may reject localStorage; the volume still applies.
+  }
+}
+
+/**
+ * Restores the preferred playback rate and volume once per source, then
+ * saves later user selections — same restore-then-save pattern as
+ * TrackPreferences, so the restore never overrides a manual change.
+ * Volume writes are rejected by iOS Safari; the store simply clamps them.
+ */
+function PlaybackPreferences() {
+  const store = usePlayer();
+  const playbackRate = usePlayer((s) => s.playbackRate);
+  const rateAvailability = usePlayer((s) => s.playbackRateAvailability);
+  const volume = usePlayer((s) => s.volume);
+  const volumeAvailability = usePlayer((s) => s.volumeAvailability);
+  const muted = usePlayer((s) => s.muted);
+  const mutedAvailability = usePlayer((s) => s.mutedAvailability);
+  const restored = useRef(false);
+  const lastSaved = useRef<{
+    rate: number | null;
+    volume: number | null;
+    muted: boolean | null;
+  }>({ rate: null, volume: null, muted: null });
+
+  useEffect(() => {
+    if (playbackRate == null || volume == null || muted == null) return;
+    // Rate/volume actions are no-ops until the media attaches, which is
+    // signalled by the availability flags leaving their initial state.
+    const rateReady = rateAvailability === "available";
+    const volumeReady =
+      volumeAvailability === "available" || mutedAvailability === "available";
+    if (!rateReady && !volumeReady) return;
+
+    if (!restored.current) {
+      restored.current = true;
+      const savedRate = storedPlaybackRate();
+      if (rateReady && savedRate && savedRate !== playbackRate) {
+        store.setPlaybackRate(savedRate);
+      }
+      const savedVolume = storedVolume();
+      if (volumeReady && savedVolume) {
+        if (savedVolume.volume !== volume) store.setVolume(savedVolume.volume);
+        if (savedVolume.muted !== muted) store.setMuted(savedVolume.muted);
+      }
+      lastSaved.current = {
+        rate: savedRate ?? playbackRate,
+        volume: savedVolume?.volume ?? volume,
+        muted: savedVolume?.muted ?? muted,
+      };
+      return;
+    }
+
+    const last = lastSaved.current;
+    if (playbackRate !== last.rate) {
+      last.rate = playbackRate;
+      rememberPlaybackRate(playbackRate);
+    }
+    if (volume !== last.volume || muted !== last.muted) {
+      last.volume = volume;
+      last.muted = muted;
+      rememberVolume(volume, muted);
+    }
+  }, [
+    store,
+    playbackRate,
+    rateAvailability,
+    volume,
+    volumeAvailability,
+    muted,
+    mutedAvailability,
+  ]);
+
+  return null;
+}
+
 type PlaybackData = NonNullable<ReturnType<typeof usePlaybackData>["data"]>;
 
 function usePlaybackData(lessonId: string) {
@@ -195,12 +313,109 @@ function LessonMedia({
   );
 }
 
+const AUTOPLAY_COUNTDOWN_SEC = 8;
+
+/**
+ * End-of-lesson overlay: offers the next lesson with a short countdown and
+ * auto-navigates unless the student stays or replays. Rendered above the
+ * player, so it must not cover the video before `ended` fires.
+ */
+function Endscreen({
+  nextLesson,
+  onReplay,
+}: {
+  nextLesson: { href: string; title: string } | null;
+  onReplay: () => void;
+}) {
+  const t = useTranslations("Student.watch");
+  const router = useRouter();
+  const [cancelled, setCancelled] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(AUTOPLAY_COUNTDOWN_SEC);
+
+  useEffect(() => {
+    if (!nextLesson || cancelled) return;
+    if (secondsLeft <= 0) {
+      router.push(nextLesson.href as never);
+      return;
+    }
+    const timeout = window.setTimeout(
+      () => setSecondsLeft((seconds) => seconds - 1),
+      1000,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [nextLesson, cancelled, secondsLeft, router]);
+
+  return (
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-studio-ink/82 p-4 backdrop-blur-sm">
+      <div className="flex max-w-md flex-col items-center gap-4 text-center">
+        <p className="font-display text-2xl text-white sm:text-3xl">
+          {t("endTitle")}
+        </p>
+        {nextLesson ? (
+          <>
+            <div className="space-y-1">
+              <p className="text-xs tracking-wide text-studio-gold uppercase">
+                {t("nextLessonLabel")}
+              </p>
+              <p className="line-clamp-2 font-medium text-white/90">
+                {nextLesson.title}
+              </p>
+            </div>
+            {!cancelled ? (
+              <p className="text-sm text-white/60" aria-live="polite">
+                {t("upNextIn", { seconds: secondsLeft })}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button
+                onClick={() => router.push(nextLesson.href as never)}
+                className="bg-studio-thread text-white hover:bg-studio-thread/90"
+              >
+                <ListVideo data-icon="inline-start" />
+                {t("playNextNow")}
+              </Button>
+              <Button
+                onClick={onReplay}
+                variant="outline"
+                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              >
+                <RotateCcw data-icon="inline-start" />
+                {t("replay")}
+              </Button>
+            </div>
+            {!cancelled ? (
+              <button
+                type="button"
+                onClick={() => setCancelled(true)}
+                className="text-sm text-white/55 underline-offset-4 hover:text-white hover:underline"
+              >
+                {t("cancelAutoplay")}
+              </button>
+            ) : null}
+          </>
+        ) : (
+          <Button
+            onClick={onReplay}
+            variant="outline"
+            className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+          >
+            <RotateCcw data-icon="inline-start" />
+            {t("replay")}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function LessonPlayer({
   lessonId,
   initialPositionSec,
+  nextLesson = null,
 }: {
   lessonId: string;
   initialPositionSec: number;
+  nextLesson?: { href: string; title: string } | null;
 }) {
   const t = useTranslations("Student.watch");
   const locale = useLocale();
@@ -215,10 +430,24 @@ export function LessonPlayer({
   });
   const mutateProgressRef = useRef(progress.mutate);
   const playbackData = playback.data;
+  const [ended, setEnded] = useState(false);
 
   useEffect(() => {
     mutateProgressRef.current = progress.mutate;
   }, [progress.mutate]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !playbackData) return;
+    const onEnded = () => setEnded(true);
+    const onPlay = () => setEnded(false);
+    video.addEventListener("ended", onEnded);
+    video.addEventListener("play", onPlay);
+    return () => {
+      video.removeEventListener("ended", onEnded);
+      video.removeEventListener("play", onPlay);
+    };
+  }, [playbackData]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -272,8 +501,19 @@ export function LessonPlayer({
     );
   }
 
+  const replay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    void video.play().catch(() => {
+      // Autoplay policies can reject play(); the overlay closes on "play"
+      // and the student can press the regular play button instead.
+    });
+    setEnded(false);
+  };
+
   return (
-    <div className="overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl">
+    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl">
       <I18nProvider locale={locale}>
         <VideoPlayer>
           <VideoSkin className="aspect-video w-full">
@@ -287,8 +527,10 @@ export function LessonPlayer({
                 : "en"
             }
           />
+          <PlaybackPreferences key={`rate-${playbackData.url}`} />
         </VideoPlayer>
       </I18nProvider>
+      {ended ? <Endscreen nextLesson={nextLesson} onReplay={replay} /> : null}
     </div>
   );
 }

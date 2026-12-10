@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SiteHeader } from "~/components/layout";
 import { ActivationCodeForm } from "~/components/student/activation-code-form";
+import { ContinueWatching } from "~/components/student/continue-watching";
 import {
   formatDuration,
   formatMasterclassesCount,
@@ -63,9 +64,10 @@ function StudioSkeleton() {
 
 async function StudioContent() {
   const t = await getTranslations("Student.dashboard");
-  const [user, catalog] = await Promise.all([
+  const [user, catalog, history] = await Promise.all([
     api.user.me(),
     api.masterclass.catalog(),
+    api.masterclass.watchHistory(),
   ]);
 
   const owned = catalog.filter((item) => item.enrolled);
@@ -215,6 +217,8 @@ async function StudioContent() {
           )}
         </div>
       </section>
+
+      <ContinueWatching items={history} />
 
       <section className="space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
