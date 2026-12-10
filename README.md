@@ -316,7 +316,7 @@ This project is optimized for **zero-config deployment** on Vercel.
 
 1. Push your code to GitHub
 2. Import project on [Vercel](https://vercel.com/new)
-3. Select `apps/app` as root directory
+3. Select `apps/admin` as root directory
 4. Add environment variables (see below)
 5. Deploy! 🎉
 
@@ -361,7 +361,7 @@ EMAIL_FROM="Acme <no-reply@example.com>"
 
 This starter can be deployed to any platform that supports Next.js:
 
-- **Netlify** — Add `apps/app` as base directory
+- **Netlify** — Add `apps/admin` as base directory
 - **Railway** — Auto-detects Next.js configuration
 - **Fly.io** — Use provided Dockerfile
 - **Self-hosted** — Run `bun build` and serve the output

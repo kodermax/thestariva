@@ -13,7 +13,7 @@
       "!**/.next",
       "!**/packages/ui/**/*",
       "!**/tooling/**/*",
-      "!**/apps/app/**/*.css",
+      "!**/apps/admin/**/*.css",
       "!**/apps/web/**/*.css",
       "!**/.claude/**/*.md",
       "!**/.agents/**/*.md",

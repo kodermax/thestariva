@@ -1,5 +1,5 @@
 {
-  "name": "@thestariva/app",
+  "name": "@thestariva/admin",
   "private": true,
   "type": "module",
   "scripts": {

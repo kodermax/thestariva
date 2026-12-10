@@ -39,7 +39,7 @@ export interface MasterclassTranslation {
 
 /**
  * Per-locale translations keyed by locale code. Keep the keys in sync with
- * the non-default locales of `apps/app/src/i18n/routing.ts`.
+ * the non-default locales of `apps/admin/src/i18n/routing.ts`.
  */
 export type MasterclassTranslations = Partial<
   Record<"fr" | "es" | "ru" | "de", MasterclassTranslation>

@@ -28,7 +28,7 @@ Run from the repo root. **Use `bun run <script>` for `build` and `test`**: bare
 package scripts.
 
 ```bash
-bun dev                  # Next.js app on :3000 (turbo watch, @thestariva/app + deps)
+bun dev                  # Next.js app on :3000 (turbo watch, @thestariva/admin + deps)
 bun jobs:dev             # Trigger.dev dev server; needs CLI login
 bun jobs:deploy          # deploy Trigger.dev tasks to production
 bun video:worker         # poll processing lessons and build video/audio HLS locally
@@ -40,7 +40,7 @@ bun test                 # Bun's test runner over all *.test.ts (fast)
 bun test packages/api    # single package / file
 bun lint:ws              # sherif: workspace package.json consistency
 bun lint:deps            # knip: unused files / deps, unlisted deps
-bun e2e                  # Playwright (apps/app/e2e); needs Postgres + db:migrate
+bun e2e                  # Playwright (apps/admin/e2e); needs Postgres + db:migrate
 ```
 
 Scope turbo to one workspace with `-F`: `bun turbo typecheck -F @thestariva/api`.
@@ -70,7 +70,7 @@ CI fails if `src/schema` has changes with no committed migration.
 ## Layout
 
 ```
-apps/app            Next.js 16 App Router (RSC). Serves the API itself.
+apps/admin          Next.js 16 App Router (RSC). Admin panel. Serves the API itself.
   src/app/api/orpc  oRPC HTTP handler    src/app/api/auth  Better Auth handler
   src/orpc/server.ts  RSC caller `api` (server-only)
   src/orpc/react.tsx  browser client + `orpc` TanStack Query utils
@@ -99,7 +99,7 @@ and run `tsc` by hand, build them first.
   `packages/ui` and `tooling` are excluded from Biome — don't reformat them.
 - Files kebab-case; components PascalCase; functions camelCase.
 - Internal imports use workspace names (`@thestariva/db`, `@thestariva/ui`); inside
-  `apps/app` use the `~/` alias for `src/`.
+  `apps/admin` use the `~/` alias for `src/`.
 - Server Components by default; add `"use client"` only when needed.
 - Next config: **Cache Components** (PPR), `typedRoutes`, `reactCompiler`.
   Request-time reads (`getSession()`, `api.*` from `~/orpc/server`,
@@ -115,12 +115,12 @@ and run `tsc` by hand, build them first.
   prerendered components.
   Don't hand-write `useMemo`/`useCallback` for performance.
 - Env vars: add to the Zod schema in `packages/config/src/env.ts` (or
-  `apps/app/src/env.ts` for app-only / `NEXT_PUBLIC_*`), to `runtimeEnv`, to
+  `apps/admin/src/env.ts` for app-only / `NEXT_PUBLIC_*`), to `runtimeEnv`, to
   `.env.example`, and to `globalEnv` in `turbo.json` if it affects builds.
   Never read `process.env` directly in new code.
 - Log with `logger` from `@thestariva/config`, not `console.log`. Lines inside a
   request carry `trace_id` / `span_id` from the active OpenTelemetry span.
-  Tracing is wired in `apps/app/src/instrumentation.ts` (`@vercel/otel` +
+  Tracing is wired in `apps/admin/src/instrumentation.ts` (`@vercel/otel` +
   `ORPCInstrumentation` from `@orpc/opentelemetry`, the v2 beta of
   `@orpc/otel`): every oRPC call gets spans under Next's request span. Set
   `OTEL_EXPORTER_OTLP_ENDPOINT` to ship them; Vercel collects them itself.
@@ -193,13 +193,13 @@ and run `tsc` by hand, build them first.
 - oRPC is pinned to `2.0.0-beta.*` (npm `beta` tag; plain installs get v1).
   v2 docs: https://orpc.dev. `RPCLink` takes `origin` + path-only `url`, and
   `RPCHandler` rejects GET by default. v1 clients can't talk to a v2 server.
-- `README.md` mentions `apps/app-server` and `apps/docs`; they are not in this
+- `README.md` mentions `apps/admin-server` and `apps/docs`; they are not in this
   repo. `CONTRIBUTING.md` still says tRPC in places — the API is oRPC.
 - Windows dev machine is common here: prefer cross-platform scripts (Bun/TS)
   over bash-only one-liners in package scripts and hooks.
 - Bun uses the **isolated** linker (`bunfig.toml`): a package can only import
   what its own `package.json` declares. "Cannot find module" after adding an
   import means a missing dependency, not a broken install. PostCSS plugins
-  resolve from `apps/app`, so `@tailwindcss/postcss` is declared there too.
+  resolve from `apps/admin`, so `@tailwindcss/postcss` is declared there too.
 - Test files (`*.test.ts`) are excluded from package `tsconfig`s, so
   `bun typecheck` does not cover them.

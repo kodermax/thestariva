@@ -12,8 +12,8 @@
         "typescript": "7.0.2",
       },
     },
-    "apps/app": {
-      "name": "@thestariva/app",
+    "apps/admin": {
+      "name": "@thestariva/admin",
       "dependencies": {
         "@hookform/resolvers": "^7.0.12",
         "@next/third-parties": "16.5.0",
@@ -1160,9 +1160,9 @@
 
     "@tanstack/virtual-core": ["@tanstack/virtual-core@3.19.17", "", {}, "sha512-oPqgWxdEaEVPdksi76yQ0IuLWA/mPv/ThES3pbTVicrnHOhDAYJMWOrigfPwgTZO0LrebMM/TEW8/VqZWpNCrw=="],
 
-    "@thestariva/api": ["@thestariva/api@workspace:packages/api"],
+    "@thestariva/admin": ["@thestariva/admin@workspace:apps/admin"],
 
-    "@thestariva/app": ["@thestariva/app@workspace:apps/app"],
+    "@thestariva/api": ["@thestariva/api@workspace:packages/api"],
 
     "@thestariva/auth": ["@thestariva/auth@workspace:packages/auth"],
 

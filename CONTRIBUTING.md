@@ -134,7 +134,7 @@ bun-turbo-starter/
 
 ### Key Packages
 
-- **apps/app** — main Next.js application
+- **apps/admin** — main Next.js application
 - **packages/api** — tRPC API endpoints
 - **packages/db** — database schemas and migrations
 - **packages/ui** — reusable UI components

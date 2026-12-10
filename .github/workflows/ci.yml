@@ -119,18 +119,18 @@ jobs:
         run: bun db:migrate
 
       - name: Build app
-        run: bun turbo run build -F @thestariva/app
+        run: bun turbo run build -F @thestariva/admin
 
       - name: Install Playwright browser
-        working-directory: apps/app
+        working-directory: apps/admin
         run: bunx playwright install --with-deps chromium
 
       - name: E2E tests
-        run: bun turbo run e2e -F @thestariva/app
+        run: bun turbo run e2e -F @thestariva/admin
 
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
-          path: apps/app/playwright-report
+          path: apps/admin/playwright-report
           retention-days: 7

@@ -8,7 +8,7 @@
     ".": {
       "entry": [".claude/hooks/*.ts", "scripts/*.mjs"]
     },
-    "apps/app": {
+    "apps/admin": {
       "entry": ["src/**/*.test.ts"],
       "ignoreDependencies": ["@thestariva/db", "@tailwindcss/postcss"]
     },
