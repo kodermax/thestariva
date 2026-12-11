@@ -222,14 +222,20 @@ export function VideoUpload({
         }}
       />
       {phase.state === "idle" ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          Загрузить видео
-        </Button>
+        <div className="space-y-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Загрузить видео
+          </Button>
+          <p className="text-muted-foreground text-xs">
+            Видео должно быть без звука — озвучка добавляется ниже отдельными
+            MP3 для каждого языка.
+          </p>
+        </div>
       ) : (
         <div className="space-y-1">
           <div className="flex items-center gap-2">

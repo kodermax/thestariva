@@ -76,7 +76,7 @@ describe("admin.audioTracks", () => {
     expect(dirtyLesson.hlsKey).toContain(videoVersion);
   });
 
-  it("rejects Russian as an alternate track and duplicate languages", async () => {
+  it("accepts Russian as a regular track and rejects duplicate languages", async () => {
     const context = api.context(await createSession(api.db, { role: "admin" }));
     const mc = await call(
       masterclasses.create,
@@ -89,30 +89,19 @@ describe("admin.audioTracks", () => {
       { context },
     );
 
-    await expect(
-      call(
-        audioTracks.start,
-        {
-          lessonId: lesson.id,
-          language: "ru",
-          contentType: "audio/mpeg",
-          fileSizeBytes: 1024,
-        },
-        { context },
-      ),
-    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-    await expect(
-      call(
-        audioTracks.start,
-        {
-          lessonId: lesson.id,
-          language: "ru-RU",
-          contentType: "audio/mpeg",
-          fileSizeBytes: 1024,
-        },
-        { context },
-      ),
-    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    // Videos are uploaded without sound, so Russian is a regular uploaded
+    // track now — no longer rejected as the embedded original.
+    const russian = await call(
+      audioTracks.start,
+      {
+        lessonId: lesson.id,
+        language: "RU",
+        contentType: "audio/mpeg",
+        fileSizeBytes: 1024,
+      },
+      { context },
+    );
+    expect(russian.track.language).toBe("ru");
 
     await call(
       audioTracks.start,

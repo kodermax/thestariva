@@ -13,7 +13,16 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { env, logger } from "@thestariva/config";
-import { and, db, eq, Lesson, LessonAudioTrack, ne } from "@thestariva/db";
+import {
+  and,
+  db,
+  eq,
+  Lesson,
+  LessonAudioTrack,
+  ne,
+  sql,
+  withAdvisoryLock,
+} from "@thestariva/db";
 import {
   deleteObject,
   downloadObjectToFile,
@@ -566,6 +575,21 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+interface MediaRevisionContext {
+  lessonId: string;
+  videoVersion: string;
+  mediaRevision: number;
+}
+
+function lessonRevisionMatches(context: MediaRevisionContext) {
+  return sql`exists (
+    select 1 from ${Lesson}
+    where ${Lesson.id} = ${context.lessonId}
+      and ${Lesson.videoVersion} = ${context.videoVersion}
+      and ${Lesson.mediaRevision} = ${context.mediaRevision}
+  )`;
+}
+
 /**
  * ffmpeg failures are almost useless without the encoder's stderr tail, so
  * persist enough of it for an admin to distinguish a broken source, a missing
@@ -583,7 +607,9 @@ function errorDetails(error: unknown, maxLength = 4000): string {
   if (!stderrText || message.includes(stderrText)) {
     return message.slice(-maxLength);
   }
-  return `${message}\n${stderrText}`.slice(-maxLength);
+  const stderrBudget = maxLength - message.length - 1;
+  if (stderrBudget <= 0) return message.slice(0, maxLength);
+  return `${message}\n${stderrText.slice(-stderrBudget)}`;
 }
 
 function isDurationCompatible(
@@ -617,12 +643,18 @@ async function loadExternalAudioTracks(lessonId: string) {
 async function markTrackFailed(
   trackId: string,
   error: unknown,
-  context: { lessonId: string; videoVersion: string },
+  context: MediaRevisionContext,
 ) {
   await db
     .update(LessonAudioTrack)
-    .set({ status: "failed", error: errorMessage(error).slice(0, 1000) })
-    .where(eq(LessonAudioTrack.id, trackId))
+    .set({ status: "failed", error: errorDetails(error, 1000) })
+    .where(
+      and(
+        eq(LessonAudioTrack.id, trackId),
+        eq(LessonAudioTrack.lessonId, context.lessonId),
+        lessonRevisionMatches(context),
+      ),
+    )
     .catch((updateError) =>
       logger.error("jobs.audio_track_failure_update_failed", updateError, {
         ...context,
@@ -644,7 +676,7 @@ async function packageExternalAudioTrack(
     outputDir: string;
     workDir: string;
     videoDurationSec: number | null;
-    context: { lessonId: string; videoVersion: string };
+    context: MediaRevisionContext;
     log: (msg: string, extra?: Record<string, unknown>) => void;
   },
 ): Promise<MasterAudioTrack | null> {
@@ -663,10 +695,25 @@ async function packageExternalAudioTrack(
       return masterTrack;
     }
 
-    await db
+    const [processing] = await db
       .update(LessonAudioTrack)
       .set({ status: "processing", error: null })
-      .where(eq(LessonAudioTrack.id, track.id));
+      .where(
+        and(
+          eq(LessonAudioTrack.id, track.id),
+          eq(LessonAudioTrack.lessonId, context.lessonId),
+          lessonRevisionMatches(context),
+        ),
+      )
+      .returning({ id: LessonAudioTrack.id });
+    if (!processing) {
+      log("audio track packaging skipped for a superseded revision", {
+        ...context,
+        trackId: track.id,
+        language,
+      });
+      return null;
+    }
 
     const inputPath = path.join(workDir, `audio-source-${track.id}.mp3`);
     await downloadObjectToFile(track.sourceKey, inputPath);
@@ -682,7 +729,7 @@ async function packageExternalAudioTrack(
       inputPath,
       path.join(outputDir, "audio", track.id),
     );
-    await db
+    const [ready] = await db
       .update(LessonAudioTrack)
       .set({
         status: "ready",
@@ -691,7 +738,22 @@ async function packageExternalAudioTrack(
           ? { durationSec: audioInfo.durationSec }
           : {}),
       })
-      .where(eq(LessonAudioTrack.id, track.id));
+      .where(
+        and(
+          eq(LessonAudioTrack.id, track.id),
+          eq(LessonAudioTrack.lessonId, context.lessonId),
+          lessonRevisionMatches(context),
+        ),
+      )
+      .returning({ id: LessonAudioTrack.id });
+    if (!ready) {
+      log("audio track completion skipped for a superseded revision", {
+        ...context,
+        trackId: track.id,
+        language,
+      });
+      return null;
+    }
     log("audio track packaged", {
       ...context,
       trackId: track.id,
@@ -745,15 +807,10 @@ async function packageOriginalAudio(options: {
   };
 }
 
-/**
- * The actual pipeline, separated from the Trigger.dev wrapper so the inline
- * fallback (`@thestariva/jobs` without a secret key) can run the same code.
- */
-export async function transcodeLessonVideo(
+async function transcodeLessonVideoAttempt(
   lessonId: string,
   videoVersion: string,
-  log: (msg: string, extra?: Record<string, unknown>) => void = (msg, extra) =>
-    logger.info("jobs.transcode", { message: msg, ...extra }),
+  log: (msg: string, extra?: Record<string, unknown>) => void,
   expectedMediaRevision?: number,
 ): Promise<void> {
   const lesson = await db.query.Lesson.findFirst({
@@ -834,11 +891,12 @@ export async function transcodeLessonVideo(
     if (failedLesson) {
       await db
         .update(LessonAudioTrack)
-        .set({ status: "failed", error: errorMessage(error).slice(0, 1000) })
+        .set({ status: "failed", error: errorDetails(error, 1000) })
         .where(
           and(
             eq(LessonAudioTrack.lessonId, lessonId),
             eq(LessonAudioTrack.status, "processing"),
+            lessonRevisionMatches({ lessonId, videoVersion, mediaRevision }),
           ),
         )
         .catch((updateError) =>
@@ -913,30 +971,39 @@ export async function transcodeLessonVideo(
       throw new Error("Video master playlist metadata is unavailable");
     }
 
-    // The original track is Russian. It is extracted once and then reused by
-    // all later audio-only rebuilds. For objects missing that rendition we can
-    // still extract it because the source video is now retained.
-    if (!sourceDownloaded) {
-      const originalExists = await objectExists(
-        `${keyPrefix}/audio/${SOURCE_AUDIO_TRACK_ID}/index.m3u8`,
-      );
-      if (!originalExists) {
-        await downloadSource();
-        sourceInfo = await probe(sourcePath);
+    // Videos are uploaded without sound, so Russian arrives as a regular
+    // uploaded MP3 like every other language. Extracting the audio embedded
+    // in the video only remains for legacy videos that still carry it — and
+    // is skipped once an uploaded Russian track exists, so the master
+    // playlist never offers Russian twice.
+    const externalTracks = await loadExternalAudioTracks(lessonId);
+    const hasUploadedRussianTrack = externalTracks.some(
+      (track) => baseLanguage(track.language) === SOURCE_AUDIO_LANGUAGE,
+    );
+
+    let originalAudio: MasterAudioTrack | null = null;
+    if (!hasUploadedRussianTrack) {
+      if (!sourceDownloaded) {
+        const originalExists = await objectExists(
+          `${keyPrefix}/audio/${SOURCE_AUDIO_TRACK_ID}/index.m3u8`,
+        );
+        if (!originalExists) {
+          await downloadSource();
+          sourceInfo = await probe(sourcePath);
+        }
       }
+
+      originalAudio = await packageOriginalAudio({
+        keyPrefix,
+        outputDir: hlsDir,
+        sourcePath: sourceDownloaded ? sourcePath : null,
+        hasAudio: sourceInfo?.hasAudio ?? null,
+        log,
+        context: { lessonId, videoVersion },
+      });
     }
 
-    const originalAudio = await packageOriginalAudio({
-      keyPrefix,
-      outputDir: hlsDir,
-      sourcePath: sourceDownloaded ? sourcePath : null,
-      hasAudio: sourceInfo?.hasAudio ?? null,
-      log,
-      context: { lessonId, videoVersion },
-    });
-
     const videoDurationSec = sourceInfo?.durationSec ?? lesson.durationSec;
-    const externalTracks = await loadExternalAudioTracks(lessonId);
     const packagedExternalTracks: MasterAudioTrack[] = [];
     for (const track of externalTracks) {
       const packaged = await packageExternalAudioTrack(track, {
@@ -944,7 +1011,7 @@ export async function transcodeLessonVideo(
         outputDir: hlsDir,
         workDir,
         videoDurationSec,
-        context: { lessonId, videoVersion },
+        context: { lessonId, videoVersion, mediaRevision },
         log,
       });
       if (packaged) packagedExternalTracks.push(packaged);
@@ -1021,4 +1088,28 @@ export async function transcodeLessonVideo(
   } finally {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
+}
+
+/**
+ * The actual pipeline, separated from the Trigger.dev wrapper so the inline
+ * fallback (`@thestariva/jobs` without a secret key) can run the same code.
+ * Attempts for the same uploaded video are serialized with a session-level
+ * advisory lock: retries and newer media revisions may overlap in time, and
+ * their cleanup must never delete objects another attempt is uploading.
+ */
+export async function transcodeLessonVideo(
+  lessonId: string,
+  videoVersion: string,
+  log: (msg: string, extra?: Record<string, unknown>) => void = (msg, extra) =>
+    logger.info("jobs.transcode", { message: msg, ...extra }),
+  expectedMediaRevision?: number,
+): Promise<void> {
+  await withAdvisoryLock(`transcode-video:${lessonId}:${videoVersion}`, () =>
+    transcodeLessonVideoAttempt(
+      lessonId,
+      videoVersion,
+      log,
+      expectedMediaRevision,
+    ),
+  );
 }

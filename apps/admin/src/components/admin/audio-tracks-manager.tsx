@@ -16,6 +16,7 @@ export interface LessonAudioTrackItem {
 }
 
 const LANGUAGE_OPTIONS = [
+  { value: "ru", label: "Русский" },
   { value: "en", label: "Английский" },
   { value: "fr", label: "Французский" },
   { value: "es", label: "Испанский" },
@@ -49,9 +50,11 @@ function languageLabel(language: string) {
 }
 
 /**
- * Alternative voice-over tracks of one lesson. MP3s go straight to R2 with a
- * single presigned PUT; the media worker then encodes only the new audio and
- * rewrites the HLS master playlist without touching video segments.
+ * Voice-over tracks of one lesson. Lesson videos are uploaded without sound,
+ * so every language — Russian included — is a separate MP3 here. MP3s go
+ * straight to R2 with a single presigned PUT; the media worker then encodes
+ * only the new audio and rewrites the HLS master playlist without touching
+ * video segments.
  */
 export function AudioTracksManager({
   lessonId,
@@ -65,7 +68,7 @@ export function AudioTracksManager({
   const queryClient = useQueryClient();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState("ru");
   const [uploading, setUploading] = useState(false);
 
   const start = useMutation(orpc.admin.audioTracks.start.mutationOptions());
@@ -164,8 +167,9 @@ export function AudioTracksManager({
         <div>
           <p className="font-medium text-sm">Языки озвучки</p>
           <p className="text-muted-foreground text-xs">
-            Русский — оригинальная дорожка видео. Без выбора языка зрители
-            слышат английскую, если она загружена.
+            Видео загружается без звука — озвучка каждого языка добавляется
+            здесь отдельным MP3. Без выбора языка зрители слышат английскую,
+            если она загружена.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -208,10 +212,11 @@ export function AudioTracksManager({
       </div>
 
       <div className="space-y-1">
-        <div className="flex items-center gap-2 text-sm">
-          <span>Русский</span>
-          <Badge variant="outline">оригинал</Badge>
-        </div>
+        {tracks.length === 0 && (
+          <p className="text-muted-foreground text-xs">
+            Дорожек пока нет — без них урок будет беззвучным.
+          </p>
+        )}
         {tracks.map((track) => (
           <div key={track.id} className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-sm">
