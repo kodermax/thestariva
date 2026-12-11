@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { selectDbDriver } from "./driver";
+import { selectDbDriver, unpooledNeonConnectionString } from "./driver";
 
 describe("selectDbDriver", () => {
   test("defaults to node-postgres for a local connection string", () => {
@@ -46,5 +46,25 @@ describe("selectDbDriver", () => {
 
   test("falls back to node when no connection string is given", () => {
     expect(selectDbDriver(undefined, undefined)).toBe("node");
+  });
+});
+
+describe("unpooledNeonConnectionString", () => {
+  test("removes the Neon pooler segment for session-level features", () => {
+    expect(
+      unpooledNeonConnectionString(
+        "postgres://user:pass@ep-cool-123-pooler.c-8.us-east-2.aws.neon.tech/db?sslmode=require",
+      ),
+    ).toBe(
+      "postgres://user:pass@ep-cool-123.c-8.us-east-2.aws.neon.tech/db?sslmode=require",
+    );
+  });
+
+  test("leaves direct Neon and non-Neon connection strings unchanged", () => {
+    const directNeon =
+      "postgres://user:pass@ep-cool-123.c-8.us-east-2.aws.neon.tech/db";
+    const local = "postgres://postgres:password@localhost:5432/acme";
+    expect(unpooledNeonConnectionString(directNeon)).toBe(directNeon);
+    expect(unpooledNeonConnectionString(local)).toBe(local);
   });
 });

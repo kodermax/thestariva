@@ -28,3 +28,14 @@ export function selectDbDriver(
   }
   return "node";
 }
+
+export function unpooledNeonConnectionString(connectionString: string): string {
+  try {
+    const url = new URL(connectionString);
+    if (!/\.neon\.tech$/i.test(url.hostname)) return connectionString;
+    url.hostname = url.hostname.replace("-pooler.", ".");
+    return url.toString();
+  } catch {
+    return connectionString;
+  }
+}

@@ -214,7 +214,8 @@ export function AudioTracksManager({
       <div className="space-y-1">
         {tracks.length === 0 && (
           <p className="text-muted-foreground text-xs">
-            Дорожек пока нет — без них урок будет беззвучным.
+            Дорожек пока нет — если в самом видео тоже нет звука, урок будет
+            беззвучным.
           </p>
         )}
         {tracks.map((track) => (

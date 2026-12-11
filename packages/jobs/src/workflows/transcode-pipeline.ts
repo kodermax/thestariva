@@ -616,7 +616,7 @@ function isDurationCompatible(
   videoDurationSec: number | null,
   audioDurationSec: number | null,
 ): boolean {
-  if (!videoDurationSec || !audioDurationSec) return true;
+  if (videoDurationSec === null || audioDurationSec === null) return false;
   const toleranceSec = Math.max(3, videoDurationSec * 0.02);
   return Math.abs(videoDurationSec - audioDurationSec) <= toleranceSec;
 }
@@ -917,6 +917,14 @@ async function transcodeLessonVideoAttempt(
     log("source downloaded", { bytes: sourceStat.size });
   };
 
+  const probeSource = async (): Promise<ProbeResult> => {
+    await downloadSource();
+    if (sourceInfo) return sourceInfo;
+    const info = await probe(sourcePath);
+    log("probed", { ...info });
+    return info;
+  };
+
   try {
     await mkdir(hlsDir, { recursive: true });
 
@@ -947,10 +955,7 @@ async function transcodeLessonVideoAttempt(
     }
 
     if (fullVideoRebuild) {
-      await downloadSource();
-      sourceInfo = await probe(sourcePath);
-      log("probed", { ...sourceInfo });
-
+      sourceInfo = await probeSource();
       const renditions = pickRenditions(sourceInfo.height);
       log("video ffmpeg started", {
         renditions: renditions.map((r) => r.height),
@@ -974,36 +979,14 @@ async function transcodeLessonVideoAttempt(
     // Videos are uploaded without sound, so Russian arrives as a regular
     // uploaded MP3 like every other language. Extracting the audio embedded
     // in the video only remains for legacy videos that still carry it — and
-    // is skipped once an uploaded Russian track exists, so the master
-    // playlist never offers Russian twice.
+    // is skipped once an uploaded Russian track is packaged successfully, so
+    // the master playlist never offers Russian twice.
     const externalTracks = await loadExternalAudioTracks(lessonId);
-    const hasUploadedRussianTrack = externalTracks.some(
-      (track) => baseLanguage(track.language) === SOURCE_AUDIO_LANGUAGE,
-    );
-
-    let originalAudio: MasterAudioTrack | null = null;
-    if (!hasUploadedRussianTrack) {
-      if (!sourceDownloaded) {
-        const originalExists = await objectExists(
-          `${keyPrefix}/audio/${SOURCE_AUDIO_TRACK_ID}/index.m3u8`,
-        );
-        if (!originalExists) {
-          await downloadSource();
-          sourceInfo = await probe(sourcePath);
-        }
-      }
-
-      originalAudio = await packageOriginalAudio({
-        keyPrefix,
-        outputDir: hlsDir,
-        sourcePath: sourceDownloaded ? sourcePath : null,
-        hasAudio: sourceInfo?.hasAudio ?? null,
-        log,
-        context: { lessonId, videoVersion },
-      });
+    if (lesson.durationSec === null && !sourceInfo) {
+      sourceInfo = await probeSource();
     }
-
     const videoDurationSec = sourceInfo?.durationSec ?? lesson.durationSec;
+
     const packagedExternalTracks: MasterAudioTrack[] = [];
     for (const track of externalTracks) {
       const packaged = await packageExternalAudioTrack(track, {
@@ -1015,6 +998,30 @@ async function transcodeLessonVideoAttempt(
         log,
       });
       if (packaged) packagedExternalTracks.push(packaged);
+    }
+
+    const hasPackagedRussianTrack = packagedExternalTracks.some(
+      (track) => baseLanguage(track.language) === SOURCE_AUDIO_LANGUAGE,
+    );
+    let originalAudio: MasterAudioTrack | null = null;
+    if (!hasPackagedRussianTrack) {
+      if (!sourceDownloaded) {
+        const originalExists = await objectExists(
+          `${keyPrefix}/audio/${SOURCE_AUDIO_TRACK_ID}/index.m3u8`,
+        );
+        if (!originalExists) {
+          sourceInfo = await probeSource();
+        }
+      }
+
+      originalAudio = await packageOriginalAudio({
+        keyPrefix,
+        outputDir: hlsDir,
+        sourcePath: sourceDownloaded ? sourcePath : null,
+        hasAudio: sourceInfo?.hasAudio ?? null,
+        log,
+        context: { lessonId, videoVersion },
+      });
     }
 
     const audioTracks = [
@@ -1104,12 +1111,15 @@ export async function transcodeLessonVideo(
     logger.info("jobs.transcode", { message: msg, ...extra }),
   expectedMediaRevision?: number,
 ): Promise<void> {
-  await withAdvisoryLock(`transcode-video:${lessonId}:${videoVersion}`, () =>
-    transcodeLessonVideoAttempt(
-      lessonId,
-      videoVersion,
-      log,
-      expectedMediaRevision,
-    ),
+  await withAdvisoryLock(
+    `transcode-video:${lessonId}:${videoVersion}`,
+    () =>
+      transcodeLessonVideoAttempt(
+        lessonId,
+        videoVersion,
+        log,
+        expectedMediaRevision,
+      ),
+    env.POSTGRES_URL_NON_POOLING,
   );
 }

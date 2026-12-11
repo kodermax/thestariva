@@ -8,7 +8,7 @@ import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { Client as PgClient, Pool } from "pg";
 import ws from "ws";
-import { selectDbDriver } from "./driver";
+import { selectDbDriver, unpooledNeonConnectionString } from "./driver";
 import * as schema from "./schema";
 
 /**
@@ -61,21 +61,35 @@ function createDatabase(): Database {
 
 export const db: Database = createDatabase();
 
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 type AdvisoryLockClient = {
   connect: () => Promise<unknown>;
-  query: (text: string, values?: unknown[]) => Promise<unknown>;
+  query: (
+    text: string,
+    values?: unknown[],
+  ) => Promise<{ rows?: Array<Record<string, unknown>> }>;
   end: () => Promise<void>;
 };
 
-function createAdvisoryLockClient(): AdvisoryLockClient {
-  const connectionString = databaseConnectionString;
+function createAdvisoryLockClient(
+  directConnectionString?: string,
+): AdvisoryLockClient {
+  const connectionString = directConnectionString ?? databaseConnectionString;
   if (!connectionString) {
     throw new Error("POSTGRES_URL environment variable is not set");
   }
-  if (selectDbDriver(connectionString) === "neon-serverless") {
-    return new NeonClient({ connectionString }) as AdvisoryLockClient;
+  const lockConnectionString = unpooledNeonConnectionString(connectionString);
+  if (selectDbDriver(lockConnectionString) === "neon-serverless") {
+    return new NeonClient({
+      connectionString: lockConnectionString,
+    }) as AdvisoryLockClient;
   }
-  return new PgClient({ connectionString });
+  return new PgClient({
+    connectionString: lockConnectionString,
+  }) as AdvisoryLockClient;
 }
 
 /**
@@ -86,22 +100,48 @@ function createAdvisoryLockClient(): AdvisoryLockClient {
 export async function withAdvisoryLock<T>(
   key: string,
   work: () => Promise<T>,
+  directConnectionString?: string,
 ): Promise<T> {
-  const client = createAdvisoryLockClient();
+  const client = createAdvisoryLockClient(directConnectionString);
   await client.connect();
   try {
     await client.query("select pg_advisory_lock(hashtextextended($1, 0))", [
       key,
     ]);
+
+    let workResult: { ok: true; value: T } | { ok: false; error: unknown };
     try {
-      return await work();
-    } finally {
-      // Closing the dedicated session below is the actual lock-release
-      // guarantee; this explicit unlock is best-effort.
-      await client
-        .query("select pg_advisory_unlock(hashtextextended($1, 0))", [key])
-        .catch(() => {});
+      workResult = { ok: true, value: await work() };
+    } catch (error) {
+      workResult = { ok: false, error };
     }
+
+    let unlockError: unknown;
+    try {
+      const result = await client.query(
+        "select pg_advisory_unlock(hashtextextended($1, 0))",
+        [key],
+      );
+      if (result.rows?.[0]?.pg_advisory_unlock !== true) {
+        throw new Error(
+          `pg_advisory_unlock returned false for advisory lock "${key}"`,
+        );
+      }
+    } catch (error) {
+      unlockError = error;
+    }
+
+    if (!workResult.ok) {
+      if (unlockError) {
+        throw new AggregateError(
+          [workResult.error, unlockError],
+          `${errorText(workResult.error)}; additionally failed to release advisory lock "${key}": ${errorText(unlockError)}`,
+        );
+      }
+      throw workResult.error;
+    }
+    if (unlockError) throw unlockError;
+    return workResult.value;
   } finally {
     await client.end().catch(() => {});
   }

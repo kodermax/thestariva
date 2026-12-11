@@ -13,6 +13,7 @@ export const env = createEnv({
 
     // Database
     POSTGRES_URL: z.url().optional(),
+    POSTGRES_URL_NON_POOLING: z.url().optional(),
 
     // App
     APP_URL: z.url().default("http://localhost:3000"),
@@ -96,6 +97,7 @@ export const env = createEnv({
     VERCEL_URL: process.env.VERCEL_URL,
     VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
     POSTGRES_URL: process.env.POSTGRES_URL,
+    POSTGRES_URL_NON_POOLING: process.env.POSTGRES_URL_NON_POOLING,
     APP_URL: process.env.APP_URL,
     TRUSTED_PROXY_CLIENT_IP_HEADER: process.env.TRUSTED_PROXY_CLIENT_IP_HEADER,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
