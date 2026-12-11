@@ -1,13 +1,12 @@
 import { ArrowRight, Clock3, Play } from "lucide-react";
 import type { Metadata, Route } from "next";
-import { redirect as externalRedirect, notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { RedeemCodeForm } from "~/components/dashboard/redeem-code-form";
 import { SignOutButton } from "~/components/dashboard/sign-out-button";
-import { env } from "~/env";
 import { Link, redirect } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
 import { getAccountDashboardData } from "~/lib/account.server";
@@ -87,15 +86,15 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
     locale as Locale,
   );
   const firstName = user.name?.trim().split(/\s+/)[0];
-  const appOrigin = env.APP_URL.replace(/\/+$/, "");
 
   if (
     startSlug &&
     [...owned, ...free].some((masterclass) => masterclass.slug === startSlug)
   ) {
-    externalRedirect(
-      `${appOrigin}/masterclasses/${encodeURIComponent(startSlug)}` as Route,
-    );
+    redirect({
+      href: `/dashboard/masterclasses/${encodeURIComponent(startSlug)}` as Route,
+      locale,
+    });
   }
 
   return (
@@ -162,7 +161,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
                   key={masterclass.slug}
                   masterclass={masterclass}
                   actionLabel={t("openTutorial")}
-                  href={`${appOrigin}/masterclasses/${encodeURIComponent(masterclass.slug)}`}
+                  href={`/dashboard/masterclasses/${encodeURIComponent(masterclass.slug)}`}
                   locale={locale}
                 />
               ))}
@@ -211,7 +210,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
                 key={masterclass.slug}
                 masterclass={masterclass}
                 actionLabel={t("startFree")}
-                href={`${appOrigin}/masterclasses/${encodeURIComponent(masterclass.slug)}`}
+                href={`/dashboard/masterclasses/${encodeURIComponent(masterclass.slug)}`}
                 locale={locale}
               />
             ))}
@@ -235,8 +234,8 @@ function MasterclassCard({
 }) {
   return (
     <article className="grid overflow-hidden border border-border bg-background">
-      <a
-        href={href}
+      <Link
+        href={href as Route}
         className="group grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 p-4"
       >
         <StudioProductImage
@@ -266,7 +265,7 @@ function MasterclassCard({
             {actionLabel} <ArrowRight aria-hidden="true" />
           </span>
         </div>
-      </a>
+      </Link>
     </article>
   );
 }

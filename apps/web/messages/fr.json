@@ -369,5 +369,29 @@
     "notFoundTitle": "Ce fil ne mène nulle part",
     "notFoundDescription": "La page que vous cherchez s’est effilochée — elle a peut-être été déplacée, ou peut-être n’a-t-elle jamais existé.",
     "backHome": "Retour à l’accueil"
+  },
+  "Watch": {
+    "metadataTitle": "Regarder le cours",
+    "backToClass": "Retour au cours",
+    "backToDashboard": "Mon studio",
+    "upNext": "Programme",
+    "completed": "Terminé",
+    "videoUnavailable": "Cette vidéo n'est pas encore disponible.",
+    "videoProcessing": "La vidéo est encore en préparation. Revenez dans un instant.",
+    "progressSaveFailed": "Impossible d'enregistrer votre position — la progression peut être perdue.",
+    "endTitle": "Leçon terminée",
+    "upNextIn": "La prochaine leçon commence dans {seconds} s",
+    "playNextNow": "Passer à la suivante",
+    "cancelAutoplay": "Rester ici",
+    "replay": "Revoir",
+    "nextLessonLabel": "Leçon suivante",
+    "lesson": "Leçon {number}",
+    "freePreview": "aperçu gratuit",
+    "locked": "verrouillé",
+    "processing": "vidéo en préparation",
+    "lessonsProgress": "{completed} leçons sur {total} terminées",
+    "continue": "Continuer",
+    "start": "Commencer",
+    "curriculum": "Leçons"
   }
 }

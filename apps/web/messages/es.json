@@ -369,5 +369,29 @@
     "notFoundTitle": "Este hilo no lleva a ninguna parte",
     "notFoundDescription": "La página que buscas se ha deshecho — puede que se haya movido o que nunca haya existido.",
     "backHome": "Volver al inicio"
+  },
+  "Watch": {
+    "metadataTitle": "Ver la clase magistral",
+    "backToClass": "Volver a la clase",
+    "backToDashboard": "Mi estudio",
+    "upNext": "Programa",
+    "completed": "Completada",
+    "videoUnavailable": "Este vídeo aún no está disponible.",
+    "videoProcessing": "El vídeo aún se está preparando. Vuelve en un momento.",
+    "progressSaveFailed": "No se pudo guardar tu posición — el progreso puede perderse.",
+    "endTitle": "Lección completada",
+    "upNextIn": "La siguiente lección empieza en {seconds} s",
+    "playNextNow": "Ver la siguiente",
+    "cancelAutoplay": "Quedarse aquí",
+    "replay": "Ver de nuevo",
+    "nextLessonLabel": "Siguiente lección",
+    "lesson": "Lección {number}",
+    "freePreview": "vista previa gratis",
+    "locked": "bloqueado",
+    "processing": "vídeo en preparación",
+    "lessonsProgress": "{completed} de {total} lecciones completadas",
+    "continue": "Continuar",
+    "start": "Empezar",
+    "curriculum": "Lecciones"
   }
 }

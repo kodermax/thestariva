@@ -369,5 +369,29 @@
     "notFoundTitle": "This thread leads nowhere",
     "notFoundDescription": "The page you are looking for has unravelled — it may have been moved, or perhaps it never existed.",
     "backHome": "Back to homepage"
+  },
+  "Watch": {
+    "metadataTitle": "Watch masterclass",
+    "backToClass": "Back to the masterclass",
+    "backToDashboard": "My studio",
+    "upNext": "Curriculum",
+    "completed": "Completed",
+    "videoUnavailable": "This video is not available yet.",
+    "videoProcessing": "The video is still being prepared. Please check back in a little while.",
+    "progressSaveFailed": "Could not save your watching position — progress may be lost.",
+    "endTitle": "Lesson complete",
+    "upNextIn": "Next lesson starts in {seconds} s",
+    "playNextNow": "Play next now",
+    "cancelAutoplay": "Stay here",
+    "replay": "Watch again",
+    "nextLessonLabel": "Next lesson",
+    "lesson": "Lesson {number}",
+    "freePreview": "free preview",
+    "locked": "locked",
+    "processing": "video processing",
+    "lessonsProgress": "{completed} of {total} lessons completed",
+    "continue": "Continue",
+    "start": "Start",
+    "curriculum": "Lessons"
   }
 }
