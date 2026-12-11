@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { call } from "@orpc/server";
+import { eq, Lesson } from "@thestariva/db";
 
 import { createSession, setupTestApi } from "../../../../test/helpers";
 import { adminMasterclassesRouter as masterclasses } from "../masterclasses";
@@ -129,6 +130,42 @@ describe("admin.lessons", () => {
 
     const detailed = await call(masterclasses.byId, { id: mc.id }, { context });
     expect(detailed.lessons).toEqual([]);
+  });
+
+  it("requeues HLS packaging of a failed lesson video", async () => {
+    const context = api.context(await createSession(api.db, { role: "admin" }));
+
+    const mc = await call(
+      masterclasses.create,
+      { slug: "retry-hls-mc", title: "Retry HLS" },
+      { context },
+    );
+    const lesson = await call(
+      lessons.create,
+      { masterclassId: mc.id, title: "Урок" },
+      { context },
+    );
+    const videoVersion = crypto.randomUUID();
+    await api.db
+      .update(Lesson)
+      .set({
+        videoStatus: "failed",
+        videoError: "ffmpeg failed",
+        videoSourceKey: `test/${videoVersion}`,
+        videoVersion,
+        mediaRevision: 3,
+      })
+      .where(eq(Lesson.id, lesson.id));
+
+    const retried = await call(
+      lessons.retryTranscode,
+      { lessonId: lesson.id },
+      { context },
+    );
+
+    expect(retried?.videoStatus).toBe("processing");
+    expect(retried?.videoError).toBeNull();
+    expect(retried?.mediaRevision).toBe(4);
   });
 
   it("cascades when the masterclass is deleted", async () => {

@@ -95,21 +95,22 @@ async function DashboardContent() {
 }
 
 function MetricsStrip({ overview }: { overview: Overview }) {
-  const mediaReady =
-    overview.lessons.ready +
-    overview.media.audioTracks.ready +
-    overview.media.subtitleTracks.ready;
-  const mediaInWork =
-    overview.lessons.processing +
-    overview.lessons.uploading +
+  const hlsInWork = overview.lessons.processing + overview.lessons.uploading;
+  const auxMediaReady =
+    overview.media.audioTracks.ready + overview.media.subtitleTracks.ready;
+  const auxMediaInWork =
     overview.media.audioTracks.processing +
     overview.media.audioTracks.uploading +
     overview.media.subtitleTracks.processing +
     overview.media.subtitleTracks.uploading;
-  const mediaProblems =
-    overview.lessons.failed +
-    overview.media.audioTracks.failed +
-    overview.media.subtitleTracks.failed;
+  const auxMediaProblems =
+    overview.media.audioTracks.failed + overview.media.subtitleTracks.failed;
+  const pipelineModeLabel =
+    overview.mediaPipeline.mode === "local"
+      ? "локальный worker"
+      : overview.mediaPipeline.mode === "trigger"
+        ? "Trigger.dev"
+        : "внутри приложения";
 
   const metrics = [
     {
@@ -123,10 +124,16 @@ function MetricsStrip({ overview }: { overview: Overview }) {
       detail: `${formatNumber(overview.masterclasses.drafts)} в черновиках`,
     },
     {
-      label: "Медиа готово",
-      value: formatNumber(mediaReady),
-      detail: `в работе: ${formatNumber(mediaInWork)} · ошибки: ${formatNumber(mediaProblems)}`,
-      tone: mediaProblems > 0 ? "problem" : undefined,
+      label: "HLS готово",
+      value: formatNumber(overview.lessons.ready),
+      detail: `в работе: ${formatNumber(hlsInWork)} · ошибки: ${formatNumber(overview.lessons.failed)} · режим: ${pipelineModeLabel}`,
+      tone: overview.lessons.failed > 0 ? "problem" : undefined,
+    },
+    {
+      label: "Аудио и субтитры",
+      value: formatNumber(auxMediaReady),
+      detail: `в работе: ${formatNumber(auxMediaInWork)} · ошибки: ${formatNumber(auxMediaProblems)}`,
+      tone: auxMediaProblems > 0 ? "problem" : undefined,
     },
     {
       label: "Доступы",
@@ -146,7 +153,7 @@ function MetricsStrip({ overview }: { overview: Overview }) {
       aria-label="Ключевые показатели"
       className="overflow-hidden rounded-[1.5rem] border border-studio-line bg-studio-line shadow-[0_16px_50px_rgba(23,35,31,0.05)]"
     >
-      <dl className="grid gap-px sm:grid-cols-2 xl:grid-cols-5">
+      <dl className="grid gap-px sm:grid-cols-2 xl:grid-cols-6">
         {metrics.map((metric) => (
           <div key={metric.label} className="bg-studio-cotton p-5">
             <dt className="text-sm text-muted-foreground">{metric.label}</dt>
@@ -170,8 +177,8 @@ function MetricsStrip({ overview }: { overview: Overview }) {
 }
 
 const attentionKindLabels: Record<AttentionItem["kind"], string> = {
-  "lesson-video-failed": "Видео",
-  "lesson-video-stuck": "Видео",
+  "lesson-video-failed": "HLS",
+  "lesson-video-stuck": "HLS",
   "lesson-upload-stale": "Загрузка",
   "audio-track-failed": "Аудио",
   "subtitle-track-failed": "Субтитры",

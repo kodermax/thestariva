@@ -43,6 +43,7 @@ export async function queueMediaPackageRebuild(
     .set({
       mediaRevision: sql`${Lesson.mediaRevision} + 1`,
       videoStatus: "processing",
+      videoError: null,
     })
     .where(
       and(

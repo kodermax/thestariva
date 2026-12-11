@@ -92,6 +92,13 @@
       "when": 1796739790582,
       "tag": "0012_lesson_subtitle_tracks",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796974923439,
+      "tag": "0013_lesson_video_error",
+      "breakpoints": true
     }
   ]
 }

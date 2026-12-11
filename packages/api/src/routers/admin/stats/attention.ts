@@ -38,6 +38,13 @@ export interface AttentionItem {
 
 const lessonMediaAge = sql`coalesce(${Lesson.updatedAt}, ${Lesson.createdAt})`;
 
+function formatVideoError(error: string | null): string {
+  if (!error) return "";
+  const firstLine = error.split("\n", 1)[0]?.trim();
+  if (!firstLine) return "";
+  return ` Причина: ${firstLine.slice(0, 180)}`;
+}
+
 /**
  * Concrete objects that need an administrator's intervention: failed media,
  * stale uploads/processing, unfinished activation emails and broken published
@@ -52,6 +59,7 @@ export const attention = adminProcedure.handler(async ({ context }) => {
     lessonTitle: Lesson.title,
     masterclassId: Masterclass.id,
     masterclassTitle: Masterclass.title,
+    videoError: Lesson.videoError,
     updatedAt: Lesson.updatedAt,
     createdAt: Lesson.createdAt,
   };
@@ -217,7 +225,8 @@ export const attention = adminProcedure.handler(async ({ context }) => {
       failedVideos,
       "lesson-video-failed",
       "error",
-      (row) => `Ошибка обработки видео в «${row.masterclassTitle}».`,
+      (row) =>
+        `Ошибка обработки видео в «${row.masterclassTitle}».${formatVideoError(row.videoError)}`,
     ),
     ...lessonItems(
       stuckVideos,

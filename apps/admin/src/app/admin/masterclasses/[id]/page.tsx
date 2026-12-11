@@ -101,6 +101,7 @@ async function MasterclassEditor({ id }: { id: string }) {
             free: lesson.free,
             translations: lesson.translations,
             videoStatus: lesson.videoStatus,
+            videoError: lesson.videoError,
             durationSec: lesson.durationSec,
             fileSizeBytes: lesson.fileSizeBytes,
             audioTracks: lesson.audioTracks.map((track) => ({

@@ -44,6 +44,7 @@ export interface LessonItem {
     Record<"fr" | "es" | "ru" | "de", { title?: string; description?: string }>
   >;
   videoStatus: "none" | "uploading" | "processing" | "ready" | "failed";
+  videoError: string | null;
   durationSec: number | null;
   fileSizeBytes: number | null;
   audioTracks: LessonAudioTrackItem[];
@@ -52,11 +53,11 @@ export interface LessonItem {
 }
 
 const STATUS_LABELS: Record<LessonItem["videoStatus"], string> = {
-  none: "нет видео",
-  uploading: "загружается",
-  processing: "обрабатывается",
-  ready: "готово",
-  failed: "ошибка",
+  none: "HLS не создан",
+  uploading: "видео загружается",
+  processing: "HLS обрабатывается",
+  ready: "HLS готов",
+  failed: "HLS: ошибка",
 };
 
 const STATUS_VARIANTS: Record<
@@ -135,6 +136,15 @@ export function LessonsManager({
     ...orpc.admin.lessons.delete.mutationOptions(),
     onSuccess: async () => {
       setDeleteTarget(null);
+      await invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const retryTranscode = useMutation({
+    ...orpc.admin.lessons.retryTranscode.mutationOptions(),
+    onSuccess: async () => {
+      toast.success("Обработка HLS поставлена в очередь заново");
       await invalidate();
     },
     onError: (e) => toast.error(e.message),
@@ -308,6 +318,16 @@ export function LessonsManager({
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
+                  {lesson.videoStatus === "failed" && lesson.videoError ? (
+                    <details className="mt-2 max-w-3xl rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                      <summary className="cursor-pointer font-medium">
+                        Причина ошибки HLS
+                      </summary>
+                      <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-sans">
+                        {lesson.videoError}
+                      </pre>
+                    </details>
+                  ) : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <Button
@@ -343,9 +363,31 @@ export function LessonsManager({
                 </div>
               </div>
             )}
-            {lesson.videoStatus !== "uploading" && (
-              <VideoUpload lessonId={lesson.id} />
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {lesson.videoStatus !== "uploading" && (
+                <VideoUpload lessonId={lesson.id} />
+              )}
+              {(lesson.videoStatus === "failed" ||
+                lesson.videoStatus === "processing") && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={retryTranscode.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Перезапустить обработку HLS? Текущая попытка будет отменена.",
+                      )
+                    ) {
+                      retryTranscode.mutate({ lessonId: lesson.id });
+                    }
+                  }}
+                >
+                  Перезапустить HLS
+                </Button>
+              )}
+            </div>
             <AudioTracksManager
               lessonId={lesson.id}
               videoStatus={lesson.videoStatus}

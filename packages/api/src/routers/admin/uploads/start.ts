@@ -78,6 +78,7 @@ export const start = adminProcedure
             videoVersion,
             mediaRevision: lesson.mediaRevision + 1,
             fileSizeBytes: input.fileSizeBytes,
+            videoError: null,
             // A new upload invalidates the previous transcode.
             hlsKey: null,
           })

@@ -74,6 +74,8 @@ export const Lesson = pgTable("lessons", (t) => ({
   /** Free preview lessons can be watched without buying the masterclass. */
   free: t.boolean().notNull().default(false),
   videoStatus: lessonVideoStatus().notNull().default("none"),
+  /** Last HLS packaging failure, cleared when a new attempt starts. */
+  videoError: t.text(),
   /**
    * Key of an mp4 still hosted on the legacy CDN, pending migration into
    * object storage and the HLS pipeline above.
@@ -219,6 +221,7 @@ export const CreateLessonSchema = createInsertSchema(Lesson, {
 }).omit({
   id: true,
   videoStatus: true,
+  videoError: true,
   videoSourceKey: true,
   videoUploadId: true,
   videoVersion: true,

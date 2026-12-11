@@ -60,6 +60,7 @@ export const complete = adminProcedure
         .update(Lesson)
         .set({
           videoStatus: "processing",
+          videoError: null,
           ...(input.durationSec ? { durationSec: input.durationSec } : {}),
         })
         .where(
@@ -94,7 +95,10 @@ export const complete = adminProcedure
       });
       await context.db
         .update(Lesson)
-        .set({ videoStatus: "failed" })
+        .set({
+          videoStatus: "failed",
+          videoError: error instanceof Error ? error.message : String(error),
+        })
         .where(
           and(
             eq(Lesson.id, lessonId),
