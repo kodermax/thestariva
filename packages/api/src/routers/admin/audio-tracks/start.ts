@@ -26,16 +26,17 @@ const languageSchema = z
   .transform(normalizeAudioLanguage);
 
 /**
- * Start a direct-to-R2 upload of one alternative-language MP3. MP3s are small
- * compared with lesson videos, so a single presigned PUT is enough — no
- * multipart session is needed.
+ * Start a direct-to-R2 upload of one voice-over MP3. Lesson videos carry no
+ * sound, so every language — Russian included — arrives as a separate MP3.
+ * MP3s are small compared with lesson videos, so a single presigned PUT is
+ * enough — no multipart session is needed.
  *
  * @example client.admin.audioTracks.start({ lessonId, language: "en", contentType: "audio/mpeg", fileSizeBytes })
  */
 export const start = adminProcedure
   .errors({
     NOT_FOUND: { message: "Урок не найден" },
-    BAD_REQUEST: { message: "Нужен MP3-файл и язык, отличный от русского" },
+    BAD_REQUEST: { message: "Нужен MP3-файл" },
     CONFLICT: { message: "Дорожка с таким языком уже добавлена" },
   })
   .input(
@@ -50,7 +51,6 @@ export const start = adminProcedure
     if (!MP3_CONTENT_TYPES.includes(input.contentType as never)) {
       throw errors.BAD_REQUEST();
     }
-    if (input.language.split("-")[0] === "ru") throw errors.BAD_REQUEST();
 
     const [lesson] = await context.db
       .select({

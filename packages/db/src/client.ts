@@ -55,6 +55,61 @@ function createDatabase(): Database {
 
 export const db: Database = createDatabase();
 
+type AdvisoryLockClient = {
+  query: (text: string, values?: unknown[]) => Promise<unknown>;
+  release: (error?: Error) => void;
+};
+
+/**
+ * Runs `work` while holding a PostgreSQL session-level advisory lock on one
+ * dedicated pooled connection. Unlike a transaction-level lock this does not
+ * keep a transaction open while a long-running media job is in progress.
+ */
+export async function withAdvisoryLock<T>(
+  key: string,
+  work: () => Promise<T>,
+): Promise<T> {
+  if (!pool) throw new Error("Database pool is not initialized");
+  const lockPool = pool as unknown as {
+    connect: () => Promise<AdvisoryLockClient>;
+  };
+  const client = await lockPool.connect();
+
+  try {
+    await client.query("select pg_advisory_lock(hashtextextended($1, 0))", [
+      key,
+    ]);
+  } catch (error) {
+    client.release(error instanceof Error ? error : new Error(String(error)));
+    throw error;
+  }
+
+  // No finally here on purpose: throwing from a finally would swallow the
+  // work error, so the outcome is aggregated first and rethrown afterwards.
+  let workResult: { ok: true; value: T } | { ok: false; error: unknown };
+  try {
+    workResult = { ok: true, value: await work() };
+  } catch (error) {
+    workResult = { ok: false, error };
+  }
+
+  let unlockError: unknown;
+  try {
+    await client.query("select pg_advisory_unlock(hashtextextended($1, 0))", [
+      key,
+    ]);
+  } catch (error) {
+    unlockError = error;
+  }
+  // A broken connection is destroyed rather than returned to the pool; ending
+  // the session also releases the lock server-side if the unlock did not run.
+  client.release(unlockError instanceof Error ? unlockError : undefined);
+
+  if (!workResult.ok) throw workResult.error;
+  if (unlockError) throw unlockError;
+  return workResult.value;
+}
+
 /** Close the singleton pool; scripts call this so the process can exit. */
 export async function closeDb(): Promise<void> {
   await pool?.end();
