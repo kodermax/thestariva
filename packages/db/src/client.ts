@@ -1,8 +1,12 @@
-import { Pool as NeonPool, neonConfig } from "@neondatabase/serverless";
+import {
+  Client as NeonClient,
+  Pool as NeonPool,
+  neonConfig,
+} from "@neondatabase/serverless";
 import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { Pool } from "pg";
+import { Client as PgClient, Pool } from "pg";
 import ws from "ws";
 import { selectDbDriver } from "./driver";
 import * as schema from "./schema";
@@ -19,6 +23,7 @@ import * as schema from "./schema";
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 let pool: NeonPool | Pool | undefined;
+let databaseConnectionString: string | undefined;
 
 function silenceConnectionErrors(pool: NeonPool | Pool): void {
   const ignore = () => {};
@@ -30,6 +35,7 @@ function silenceConnectionErrors(pool: NeonPool | Pool): void {
 
 function createDatabase(): Database {
   const connectionString = process.env.POSTGRES_URL;
+  databaseConnectionString = connectionString;
   if (!connectionString) {
     throw new Error(
       "POSTGRES_URL environment variable is not set. Please configure it in your environment.",
@@ -56,58 +62,49 @@ function createDatabase(): Database {
 export const db: Database = createDatabase();
 
 type AdvisoryLockClient = {
+  connect: () => Promise<unknown>;
   query: (text: string, values?: unknown[]) => Promise<unknown>;
-  release: (error?: Error) => void;
+  end: () => Promise<void>;
 };
+
+function createAdvisoryLockClient(): AdvisoryLockClient {
+  const connectionString = databaseConnectionString;
+  if (!connectionString) {
+    throw new Error("POSTGRES_URL environment variable is not set");
+  }
+  if (selectDbDriver(connectionString) === "neon-serverless") {
+    return new NeonClient({ connectionString }) as AdvisoryLockClient;
+  }
+  return new PgClient({ connectionString });
+}
 
 /**
  * Runs `work` while holding a PostgreSQL session-level advisory lock on one
- * dedicated pooled connection. Unlike a transaction-level lock this does not
- * keep a transaction open while a long-running media job is in progress.
+ * dedicated connection. The lock client is outside the shared pool, so a
+ * long-running media job cannot exhaust the pool and deadlock its own queries.
  */
 export async function withAdvisoryLock<T>(
   key: string,
   work: () => Promise<T>,
 ): Promise<T> {
-  if (!pool) throw new Error("Database pool is not initialized");
-  const lockPool = pool as unknown as {
-    connect: () => Promise<AdvisoryLockClient>;
-  };
-  const client = await lockPool.connect();
-
+  const client = createAdvisoryLockClient();
+  await client.connect();
   try {
     await client.query("select pg_advisory_lock(hashtextextended($1, 0))", [
       key,
     ]);
-  } catch (error) {
-    client.release(error instanceof Error ? error : new Error(String(error)));
-    throw error;
+    try {
+      return await work();
+    } finally {
+      // Closing the dedicated session below is the actual lock-release
+      // guarantee; this explicit unlock is best-effort.
+      await client
+        .query("select pg_advisory_unlock(hashtextextended($1, 0))", [key])
+        .catch(() => {});
+    }
+  } finally {
+    await client.end().catch(() => {});
   }
-
-  // No finally here on purpose: throwing from a finally would swallow the
-  // work error, so the outcome is aggregated first and rethrown afterwards.
-  let workResult: { ok: true; value: T } | { ok: false; error: unknown };
-  try {
-    workResult = { ok: true, value: await work() };
-  } catch (error) {
-    workResult = { ok: false, error };
-  }
-
-  let unlockError: unknown;
-  try {
-    await client.query("select pg_advisory_unlock(hashtextextended($1, 0))", [
-      key,
-    ]);
-  } catch (error) {
-    unlockError = error;
-  }
-  // A broken connection is destroyed rather than returned to the pool; ending
-  // the session also releases the lock server-side if the unlock did not run.
-  client.release(unlockError instanceof Error ? unlockError : undefined);
-
-  if (!workResult.ok) throw workResult.error;
-  if (unlockError) throw unlockError;
-  return workResult.value;
 }
 
 /** Close the singleton pool; scripts call this so the process can exit. */

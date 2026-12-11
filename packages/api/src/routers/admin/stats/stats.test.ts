@@ -48,6 +48,12 @@ describe("admin.stats", () => {
         masterclassId: published.id,
         title: "Failed lesson",
         videoStatus: "failed",
+        videoError: [
+          "ffmpeg exited with code 1",
+          "ffmpeg version 7.1-static",
+          "Error opening output file /tmp/hls/v0.m3u8: Invalid argument",
+          "Conversion failed!",
+        ].join("\n"),
       })
       .returning();
     if (!failedLesson) throw new Error("lesson insert failed");
@@ -105,6 +111,13 @@ describe("admin.stats", () => {
     expect(kinds).toContain("masterclass-no-ready-lessons");
     expect(kinds).toContain("masterclass-missing-cover");
     expect(kinds).toContain("masterclass-missing-boosty-url");
+    const failedVideo = attention.items.find(
+      (item) => item.kind === "lesson-video-failed",
+    );
+    expect(failedVideo?.description).toContain(
+      "Error opening output file /tmp/hls/v0.m3u8: Invalid argument",
+    );
+    expect(failedVideo?.description).not.toContain("ffmpeg exited with code 1");
 
     const activity = await call(router.activity, undefined, { context });
     expect(activity.content.recentMasterclasses[0]?.title).toBe(

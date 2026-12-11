@@ -607,7 +607,9 @@ function errorDetails(error: unknown, maxLength = 4000): string {
   if (!stderrText || message.includes(stderrText)) {
     return message.slice(-maxLength);
   }
-  return `${message}\n${stderrText}`.slice(-maxLength);
+  const stderrBudget = maxLength - message.length - 1;
+  if (stderrBudget <= 0) return message.slice(0, maxLength);
+  return `${message}\n${stderrText.slice(-stderrBudget)}`;
 }
 
 function isDurationCompatible(

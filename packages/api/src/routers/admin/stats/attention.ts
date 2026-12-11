@@ -38,11 +38,35 @@ export interface AttentionItem {
 
 const lessonMediaAge = sql`coalesce(${Lesson.updatedAt}, ${Lesson.createdAt})`;
 
+const ffmpegDiagnosticLine =
+  /error|failed|invalid|could not|no such|denied|unsupported|not found|unable/i;
+const genericFfmpegFailure = /^conversion failed!?\.?$/i;
+
+function multilineFfmpegDiagnostic(error: string): string {
+  const lines = error
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const stderrLines = lines[0]?.startsWith("ffmpeg exited with")
+    ? lines.slice(1)
+    : lines;
+  const errorLines = stderrLines.filter(
+    (line) =>
+      ffmpegDiagnosticLine.test(line) && !genericFfmpegFailure.test(line),
+  );
+  return (errorLines.length > 0 ? errorLines : stderrLines)
+    .slice(-2)
+    .join("; ");
+}
+
 function formatVideoError(error: string | null): string {
   if (!error) return "";
   const firstLine = error.split("\n", 1)[0]?.trim();
   if (!firstLine) return "";
-  return ` Причина: ${firstLine.slice(0, 180)}`;
+  const detail = error.includes("\n")
+    ? multilineFfmpegDiagnostic(error) || firstLine
+    : firstLine;
+  return ` Причина: ${detail.slice(0, 180)}`;
 }
 
 /**
