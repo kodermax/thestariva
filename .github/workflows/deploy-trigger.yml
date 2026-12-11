@@ -55,9 +55,14 @@ jobs:
       - name: Deploy Trigger.dev tasks
         env:
           TRIGGER_SECRET_KEY: ${{ secrets.TRIGGER_SECRET_KEY }}
+          TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
         run: |
           if [ -z "$TRIGGER_SECRET_KEY" ]; then
             echo "::error::Configure the TRIGGER_SECRET_KEY secret in the production environment."
+            exit 1
+          fi
+          if [ -z "$TRIGGER_ACCESS_TOKEN" ]; then
+            echo "::error::Configure the TRIGGER_ACCESS_TOKEN secret (Personal Access Token from https://cloud.trigger.dev/account/tokens) in the production environment."
             exit 1
           fi
           bun jobs:deploy
