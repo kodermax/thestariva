@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  IconDashboard,
   IconDotsVertical,
   IconInnerShadowTop,
   IconLogout,
@@ -37,6 +38,11 @@ import type { ComponentProps } from "react";
 import { authClient } from "~/auth/client";
 
 const adminItems = [
+  {
+    title: "Обзор",
+    url: paths.admin.root,
+    icon: IconDashboard,
+  },
   {
     title: "Пользователи",
     url: paths.admin.users,

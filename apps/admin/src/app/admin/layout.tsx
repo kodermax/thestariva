@@ -11,7 +11,7 @@ import {
   Toaster,
 } from "@thestariva/ui";
 import type { Metadata, Route, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";
@@ -34,12 +34,16 @@ export const viewport: Viewport = {
 };
 
 const geistSans = Geist({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-sans",
 });
 const geistMono = Geist_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-geist-mono",
+});
+const display = Playfair_Display({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-playfair-display",
 });
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -50,6 +54,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           "bg-background text-foreground min-h-screen font-sans antialiased",
           geistSans.variable,
           geistMono.variable,
+          display.variable,
         )}
       >
         {(env.VERCEL_ENV ?? env.NODE_ENV) === "production" ? (

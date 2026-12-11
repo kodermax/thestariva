@@ -181,7 +181,11 @@ export function LessonsManager({
   return (
     <div className="space-y-3">
       {lessons.map((lesson, index) => (
-        <Card key={lesson.id}>
+        <Card
+          key={lesson.id}
+          id={`lesson-${lesson.id}`}
+          className="scroll-mt-20"
+        >
           <CardContent className="space-y-3 p-4">
             {editingId === lesson.id ? (
               <form
