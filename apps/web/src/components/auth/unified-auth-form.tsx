@@ -7,7 +7,7 @@ import { authClient } from "~/auth/client";
 import { localizedPath } from "~/i18n/metadata";
 import { Link, useRouter } from "~/i18n/navigation";
 import { isTooManyAttempts } from "~/lib/auth-errors";
-import { safeReturnPath } from "~/lib/return-url";
+import { safeReturnPath, withRedeemFragment } from "~/lib/return-url";
 import {
   authFieldClass,
   authFieldLabelClass,
@@ -148,7 +148,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         );
         return;
       }
-      router.push(returnPath);
+      router.push(withRedeemFragment(returnPath));
     } catch {
       setFormError(t("genericError"));
     } finally {
@@ -163,7 +163,7 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: localizedPath(locale, returnPath),
+        callbackURL: localizedPath(locale, withRedeemFragment(returnPath)),
         // Better Auth sends a failed callback to `/?error=<code>` otherwise.
         errorCallbackURL: `${localizedPath(locale, "/auth/login")}?${new URLSearchParams({ next: returnPath })}`,
       });

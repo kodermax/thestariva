@@ -23,7 +23,8 @@
     "accountMenu": "Account menu",
     "settings": "Account settings",
     "signOut": "Sign out",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "signOutFailed": "We couldn't sign you out. Please try again."
   },
   "Home": {
     "skipToContent": "Skip to content",
@@ -417,9 +418,15 @@
     "releaseNotice": "This masterclass will be available from {date}. You can already see what is inside.",
     "processingNotice": "The videos are still being prepared. Please check back a little later.",
     "lockedTitle": "This masterclass is locked",
-    "lockedDescription": "Enter the access code you received after purchase to unlock all video lessons, the printable PDF pattern and the support chat.",
+    "lockedDescription": "Enter the access code you received after purchase to unlock all video lessons.",
+    "lockedDescriptionFiles": "Enter the access code you received after purchase to unlock all video lessons and the downloadable class files.",
+    "lockedDescriptionChat": "Enter the access code you received after purchase to unlock all video lessons and the support chat.",
+    "lockedDescriptionFilesAndChat": "Enter the access code you received after purchase to unlock all video lessons, the downloadable class files and the support chat.",
     "previewTitle": "You are watching a free preview",
-    "previewDescription": "Enter your access code to unlock all lessons, the printable PDF pattern and the support chat.",
+    "previewDescription": "Enter your access code to unlock all lessons.",
+    "previewDescriptionFiles": "Enter your access code to unlock all lessons and the downloadable class files.",
+    "previewDescriptionChat": "Enter your access code to unlock all lessons and the support chat.",
+    "previewDescriptionFilesAndChat": "Enter your access code to unlock all lessons, the downloadable class files and the support chat.",
     "about": "About this masterclass",
     "learnTitle": "What you will learn",
     "materialsTitle": "Materials you will need",

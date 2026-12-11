@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { z } from "zod";
 import { getSession } from "~/auth/server";
 import { LessonList, lessonHref } from "~/components/dashboard/lesson-list";
 import {
@@ -16,6 +17,8 @@ import { type Locale, routing } from "~/i18n/routing";
 import { formatDuration } from "~/lib/masterclasses";
 import { getPlayback, getWatchMasterclass } from "~/lib/watch.server";
 import { StudioDestination } from "../../../../../../studio-destination";
+
+const lessonIdSchema = z.uuid();
 
 type WatchPageProps = {
   params: Promise<{ locale: string; slug: string; lessonId: string }>;
@@ -33,9 +36,10 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "Watch" });
   // The tab title should name the lesson, not a generic "watch" label.
   // Lesson titles are public catalog data — no access check needed here.
-  const lessonRow = /^[0-9a-f-]{36}$/i.test(lessonId)
+  const lessonIdResult = lessonIdSchema.safeParse(lessonId);
+  const lessonRow = lessonIdResult.success
     ? await db.query.Lesson.findFirst({
-        where: (lesson, { eq }) => eq(lesson.id, lessonId),
+        where: (lesson, { eq }) => eq(lesson.id, lessonIdResult.data),
         columns: { title: true, translations: true },
       })
     : undefined;

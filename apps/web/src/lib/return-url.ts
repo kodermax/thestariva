@@ -17,3 +17,12 @@ export function safeReturnPath(value: string | null | undefined) {
   }
   return value;
 }
+
+export function withRedeemFragment(returnPath: string) {
+  if (returnPath.includes("#")) return returnPath;
+  const url = new URL(returnPath, "https://thestariva.invalid");
+  if (url.pathname !== "/dashboard" || url.searchParams.get("redeem") !== "1") {
+    return returnPath;
+  }
+  return `${returnPath}#redeem`;
+}

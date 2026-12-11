@@ -3,7 +3,7 @@ import type { LessonTranslations, MasterclassTranslations } from "../schema";
 /**
  * Content for the masterclass import, translated from the legacy Russian
  * catalog (`workshops_202612051120.json`). English is the default locale and
- * lives in the base columns; French and Spanish go into `translations`.
+ * lives in the base columns; other languages go into `translations`.
  *
  * Prices are in USD cents, converted from the legacy RUB prices
  * (690 RUB -> $9, 990 RUB -> $12) — adjust them in the admin as needed.
@@ -70,18 +70,26 @@ const TREE_WYL = {
     "Tejido de la copa por niveles y formación de la silueta",
     "Cómo decorar y colocar el árbol en la pared",
   ],
+  ru: [
+    "Подбор шнура и расчёт метража под нужный размер ёлки",
+    "Базовые узлы макраме: квадратный, репсовый, двойной плоский",
+    "Плетение кроны ярусами и формирование силуэта",
+    "Как украсить и оформить ёлку на стене",
+  ],
 };
 
 const TREE_BRIEF_HOW_TO = {
   en: "You can weave the tree on a horizontal surface, such as a table, or vertically, with the base fixed to the wall.",
   fr: "Vous pouvez tresser le sapin sur une surface horizontale, par exemple une table, ou verticalement, en fixant la base au mur.",
   es: "Puedes tejer el árbol sobre una superficie horizontal, como una mesa, o en vertical, fijando la base a la pared.",
+  ru: "Плести ёлку можно на горизонтальной поверхности, например на столе, или вертикально, закрепив основу на стене.",
 };
 
 const TREE_BRIEF_OUTRO = {
   en: "You can weave the tree not only for yourself but also as a gift — surprise friends, family and colleagues with an unusual piece of Christmas décor.\nHappy crafting!",
   fr: "Vous pouvez tresser le sapin non seulement pour vous, mais aussi en cadeau — surprenez vos amis, vos proches et vos collègues avec une décoration de Noël originale.\nBonnes créations !",
   es: "Puedes tejer el árbol no solo para ti, sino también como regalo — sorprende a amigos, familiares y compañeros con una decoración navideña original.\n¡Feliz creación!",
+  ru: "Ёлку можно сплести не только для себя, но и в подарок — удивите друзей, близких и коллег необычным новогодним декором.\nПриятного творчества!",
 };
 
 export const masterclassesToImport: ImportMasterclass[] = [
@@ -157,6 +165,24 @@ export const masterclassesToImport: ImportMasterclass[] = [
           "Un peine para flecos",
         ],
       },
+      ru: {
+        title: "Пояс макраме «Сердце»",
+        subtitle: "Бесплатный мастер-класс: плетёный пояс с узором-сердцем",
+        description:
+          "Бесплатный мастер-класс для знакомства с макраме: сплетите пояс с узором-сердцем за один видеоурок. Хорошее начало, чтобы попробовать технику, прежде чем браться за курс побольше.",
+        whatYouLearn: [
+          "Базовые узлы макраме для пояса",
+          "Плетение узора-сердца",
+          "Равномерное натяжение нити",
+          "Финишная обработка концов и завязки",
+        ],
+        materials: [
+          "Хлопковый шнур 3 мм — 15 м",
+          "Кольцо или пряжка для пояса",
+          "Ножницы",
+          "Расчёска для бахромы",
+        ],
+      },
     },
     lessons: [
       {
@@ -169,6 +195,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Tressage de la ceinture « Cœur »" },
           es: { title: "Tejido del cinturón «Corazón»" },
+          ru: { title: "Плетение пояса «Сердце»" },
         },
       },
     ],
@@ -242,6 +269,22 @@ export const masterclassesToImport: ImportMasterclass[] = [
         briefHowTo: TREE_BRIEF_HOW_TO.es,
         briefOutro: TREE_BRIEF_OUTRO.es,
       },
+      ru: {
+        title: "Ёлка макраме 50 × 110 см",
+        subtitle: "Видеоуроки макраме: плетём ёлку на стену шаг за шагом",
+        description:
+          "Ольга шаг за шагом покажет, как сплести ёлку 50 × 110 см — от выбора шнура до готового панно на стене.",
+        whatYouLearn: TREE_WYL.ru,
+        materials: [
+          "Хлопковый шнур — 100 м, толщина 5 мм",
+          "Деревянная палочка (круглый погонаж) для основы — длина 45–50 см, диаметр 20 мм",
+          "Деревянная звезда — 6–7 см",
+          "Деревянные бусины с широким отверстием — диаметр 14–16 мм",
+          "Ножницы, сантиметровая лента, малярный скотч",
+        ],
+        briefHowTo: TREE_BRIEF_HOW_TO.ru,
+        briefOutro: TREE_BRIEF_OUTRO.ru,
+      },
     },
     lessons: [
       {
@@ -253,6 +296,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 1" },
           es: { title: "Parte 1" },
+          ru: { title: "1-я часть" },
         },
       },
       {
@@ -264,6 +308,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 2" },
           es: { title: "Parte 2" },
+          ru: { title: "2-я часть" },
         },
       },
       {
@@ -275,6 +320,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 3" },
           es: { title: "Parte 3" },
+          ru: { title: "3-я часть" },
         },
       },
     ],
@@ -350,6 +396,23 @@ export const masterclassesToImport: ImportMasterclass[] = [
         briefHowTo: TREE_BRIEF_HOW_TO.es,
         briefOutro: TREE_BRIEF_OUTRO.es,
       },
+      ru: {
+        title: "Большая ёлка макраме 75 × 150 см",
+        subtitle: "Видеоуроки: плетём большую ёлку на стену шаг за шагом",
+        description:
+          "Продолжение мастер-класса по ёлке макраме: плетём большую ёлку 75 × 150 см — для гостиной или праздничной фотозоны.",
+        whatYouLearn: TREE_WYL.ru,
+        materials: [
+          "Хлопковый шнур для макраме — толщина, цвет и метраж в PDF-брифе к мастер-классу",
+          "Деревянная палочка или ровная ветка для подвеса — размер в PDF-брифе",
+          "Острые ножницы",
+          "Сантиметровая лента или длинная линейка",
+          "Крючок или вешалка, чтобы подвесить основу на время плетения",
+          "По желанию: небольшие игрушки и гирлянда, чтобы украсить ёлку",
+        ],
+        briefHowTo: TREE_BRIEF_HOW_TO.ru,
+        briefOutro: TREE_BRIEF_OUTRO.ru,
+      },
     },
     lessons: [
       {
@@ -362,6 +425,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 1" },
           es: { title: "Parte 1" },
+          ru: { title: "1-я часть" },
         },
       },
       {
@@ -374,6 +438,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 2" },
           es: { title: "Parte 2" },
+          ru: { title: "2-я часть" },
         },
       },
       {
@@ -386,6 +451,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 3" },
           es: { title: "Parte 3" },
+          ru: { title: "3-я часть" },
         },
       },
       {
@@ -398,6 +464,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 4" },
           es: { title: "Parte 4" },
+          ru: { title: "4-я часть" },
         },
       },
       {
@@ -410,6 +477,7 @@ export const masterclassesToImport: ImportMasterclass[] = [
         translations: {
           fr: { title: "Partie 5" },
           es: { title: "Parte 5" },
+          ru: { title: "5-я часть" },
         },
       },
     ],

@@ -159,7 +159,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                 <StudioProductImage
                   src={tutorial.coverUrl}
                   alt={tutorial.title}
-                  className="aspect-4/5 rounded-[0.25rem]"
+                  className="aspect-4/5 rounded-studio-xs"
                   imageClassName="motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease)"
                   sizes="(max-width: 760px) 94vw, (max-width: 1360px) 42vw, 560px"
                   preload
@@ -372,7 +372,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                 <StudioProductImage
                   src={detailImage}
                   alt={tutorial.title}
-                  className="aspect-4/5 rounded-[0.25rem] min-[761px]:w-[86%] min-[761px]:justify-self-center"
+                  className="aspect-4/5 rounded-studio-xs min-[761px]:w-[86%] min-[761px]:justify-self-center"
                   sizes="(max-width: 760px) 94vw, 480px"
                 />
               ) : null}

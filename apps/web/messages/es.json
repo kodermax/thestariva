@@ -23,7 +23,8 @@
     "accountMenu": "Menú de la cuenta",
     "settings": "Configuración de la cuenta",
     "signOut": "Cerrar sesión",
-    "signingOut": "Cerrando sesión…"
+    "signingOut": "Cerrando sesión…",
+    "signOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
   },
   "Home": {
     "skipToContent": "Saltar al contenido",
@@ -417,9 +418,15 @@
     "releaseNotice": "Este curso estará disponible a partir del {date}. Ya puedes ver lo que incluye.",
     "processingNotice": "Los vídeos aún se están preparando. Vuelve un poco más tarde.",
     "lockedTitle": "Este curso está bloqueado",
-    "lockedDescription": "Introduce el código de acceso que recibiste tras la compra para desbloquear todas las lecciones en vídeo, el patrón PDF imprimible y el chat de soporte.",
+    "lockedDescription": "Introduce el código de acceso que recibiste tras la compra para desbloquear todas las lecciones en vídeo.",
+    "lockedDescriptionFiles": "Introduce el código de acceso que recibiste tras la compra para desbloquear todas las lecciones en vídeo y los archivos descargables del curso.",
+    "lockedDescriptionChat": "Introduce el código de acceso que recibiste tras la compra para desbloquear todas las lecciones en vídeo y el chat de soporte.",
+    "lockedDescriptionFilesAndChat": "Introduce el código de acceso que recibiste tras la compra para desbloquear todas las lecciones en vídeo, los archivos descargables del curso y el chat de soporte.",
     "previewTitle": "Estás viendo una vista previa gratuita",
-    "previewDescription": "Introduce tu código de acceso para desbloquear todas las lecciones, el patrón PDF imprimible y el chat de soporte.",
+    "previewDescription": "Introduce tu código de acceso para desbloquear todas las lecciones.",
+    "previewDescriptionFiles": "Introduce tu código de acceso para desbloquear todas las lecciones y los archivos descargables del curso.",
+    "previewDescriptionChat": "Introduce tu código de acceso para desbloquear todas las lecciones y el chat de soporte.",
+    "previewDescriptionFilesAndChat": "Introduce tu código de acceso para desbloquear todas las lecciones, los archivos descargables del curso y el chat de soporte.",
     "about": "Sobre este curso",
     "learnTitle": "Lo que aprenderás",
     "materialsTitle": "Materiales que necesitarás",

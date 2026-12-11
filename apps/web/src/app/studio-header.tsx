@@ -86,38 +86,60 @@ function HeaderSignOut({
   const t = useTranslations("Header");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
 
   async function signOut() {
     setLoading(true);
+    setError(false);
     try {
-      await authClient.signOut();
+      const { error: signOutError } = await authClient.signOut();
+      if (signOutError) {
+        setError(true);
+        return;
+      }
       onNavigate?.();
       router.push("/");
       router.refresh();
+    } catch {
+      setError(true);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={signOut}
-      disabled={loading}
-    >
-      <LogOut aria-hidden="true" className="size-[0.95rem]" />
-      {loading ? t("signingOut") : t("signOut")}
-    </button>
+    <>
+      <button
+        type="button"
+        className={className}
+        onClick={signOut}
+        disabled={loading}
+      >
+        <LogOut aria-hidden="true" className="size-[0.95rem]" />
+        {loading ? t("signingOut") : t("signOut")}
+      </button>
+      {error ? (
+        <p
+          role="alert"
+          className="col-span-2 px-4 pb-2 text-[0.78rem] leading-[1.4] text-[#b4472f]"
+        >
+          {t("signOutFailed")}
+        </p>
+      ) : null}
+    </>
   );
 }
 
 function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("Header");
   const menu = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
 
   function closeMenu() {
-    if (menu.current?.open) menu.current.open = false;
+    if (menu.current?.open) {
+      menu.current.open = false;
+      summary.current?.focus({ preventScroll: true });
+    }
   }
 
   const itemClass =
@@ -140,6 +162,7 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
       }}
     >
       <summary
+        ref={summary}
         aria-label={t("accountMenu")}
         className="studio-button studio-button-sm studio-dark cursor-pointer list-none [&::-webkit-details-marker]:hidden"
       >
@@ -213,7 +236,7 @@ function StudioAccountLinks({
         aria-hidden="true"
         className={cn(
           "block h-[2.45rem] animate-pulse rounded-full",
-          mobile ? "col-span-2 w-full bg-white/10" : "w-[7.5rem] bg-muted",
+          mobile ? "col-span-2 w-full bg-white/10" : "w-30 bg-muted",
         )}
       />
     );

@@ -6,7 +6,7 @@ import { masterclassesToImport } from "./import-masterclasses.data";
 
 /**
  * `bun db:import-masterclasses`: upserts the legacy masterclass catalog
- * (translated to en/fr/es, see `import-masterclasses.data.ts`) into the
+ * (translated to en/fr/es/ru, see `import-masterclasses.data.ts`) into the
  * database pointed at by POSTGRES_URL.
  *
  * Idempotent: masterclasses are matched by slug, lessons by

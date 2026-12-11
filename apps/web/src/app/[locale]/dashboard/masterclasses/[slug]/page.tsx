@@ -121,6 +121,22 @@ async function DetailContent({ params }: DetailPageProps) {
     masterclass.hasFullAccess &&
     totalLessons > 0 &&
     watchableCount === 0;
+  const accessDescriptionSuffix = masterclass.hasMaterialFiles
+    ? masterclass.hasSupportChat
+      ? "FilesAndChat"
+      : "Files"
+    : masterclass.hasSupportChat
+      ? "Chat"
+      : "";
+  const whatYouLearn = [...new Set(masterclass.whatYouLearn)];
+  const materials = [...new Set(masterclass.materials)];
+  const briefFiles = masterclass.brief
+    ? [
+        ...new Map(
+          masterclass.brief.files.map((file) => [file.url, file]),
+        ).values(),
+      ]
+    : [];
 
   return (
     <div className="grid max-w-5xl gap-[clamp(2rem,4vw,3.5rem)]">
@@ -135,7 +151,7 @@ async function DetailContent({ params }: DetailPageProps) {
         <StudioProductImage
           src={masterclass.coverUrl}
           alt={masterclass.title}
-          className="aspect-4/5 rounded-[0.25rem] max-md:max-w-72"
+          className="aspect-4/5 rounded-lg max-md:max-w-72"
           sizes="(max-width: 768px) 288px, 320px"
         />
         <div className="grid content-start gap-5">
@@ -217,7 +233,7 @@ async function DetailContent({ params }: DetailPageProps) {
               {t("lockedTitle")}
             </h2>
             <p className="max-w-2xl text-[0.9rem] leading-[1.6] text-muted-foreground">
-              {t("lockedDescription")}
+              {t(`lockedDescription${accessDescriptionSuffix}`)}
             </p>
           </div>
           <div className="max-w-md">
@@ -233,7 +249,7 @@ async function DetailContent({ params }: DetailPageProps) {
               {t("previewTitle")}
             </h2>
             <p className="max-w-2xl text-[0.88rem] leading-[1.6] text-muted-foreground">
-              {t("previewDescription")}
+              {t(`previewDescription${accessDescriptionSuffix}`)}
             </p>
           </div>
           <div className="max-w-md">
@@ -251,16 +267,15 @@ async function DetailContent({ params }: DetailPageProps) {
         </section>
       ) : null}
 
-      {masterclass.whatYouLearn.length > 0 ||
-      masterclass.materials.length > 0 ? (
+      {whatYouLearn.length > 0 || materials.length > 0 ? (
         <section className="grid gap-[clamp(1.75rem,4vw,3.5rem)] border-t border-border pt-[clamp(1.75rem,4vw,3rem)] md:grid-cols-2">
-          {masterclass.whatYouLearn.length > 0 ? (
+          {whatYouLearn.length > 0 ? (
             <div>
               <h2 className="mb-4 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
                 {t("learnTitle")}
               </h2>
               <ul className="grid gap-2.5">
-                {masterclass.whatYouLearn.map((item) => (
+                {whatYouLearn.map((item) => (
                   <li
                     key={item}
                     className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 text-[0.92rem] leading-[1.55] text-muted-foreground"
@@ -275,13 +290,13 @@ async function DetailContent({ params }: DetailPageProps) {
               </ul>
             </div>
           ) : null}
-          {masterclass.materials.length > 0 ? (
+          {materials.length > 0 ? (
             <div>
               <h2 className="mb-4 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
                 {t("materialsTitle")}
               </h2>
               <ul className="border-t border-border">
-                {masterclass.materials.map((item) => (
+                {materials.map((item) => (
                   <li
                     key={item}
                     className="border-b border-border py-2.5 text-[0.9rem] leading-normal text-muted-foreground"
@@ -296,7 +311,7 @@ async function DetailContent({ params }: DetailPageProps) {
       ) : null}
 
       {masterclass.brief &&
-      (masterclass.brief.howTo || masterclass.brief.files.length > 0) ? (
+      (masterclass.brief.howTo || briefFiles.length > 0) ? (
         <section className="grid gap-5 border border-primary/25 bg-primary/5 p-[clamp(1.2rem,3vw,2rem)]">
           <div className="grid gap-2">
             <h2 className="flex items-center gap-2 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
@@ -304,9 +319,9 @@ async function DetailContent({ params }: DetailPageProps) {
               {t("briefTitle")}
             </h2>
           </div>
-          {masterclass.brief.files.length > 0 ? (
+          {briefFiles.length > 0 ? (
             <ul className="grid gap-2 sm:grid-cols-2">
-              {masterclass.brief.files.map((file) => (
+              {briefFiles.map((file) => (
                 <li key={file.url}>
                   <a
                     href={file.url}

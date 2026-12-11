@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
 import { isSpentCode, isTooManyAttempts } from "~/lib/auth-errors";
-import { safeReturnPath } from "~/lib/return-url";
+import { safeReturnPath, withRedeemFragment } from "~/lib/return-url";
 import {
   authHeadingClass,
   authNoteClass,
@@ -78,7 +78,7 @@ export function OTPForm() {
         return;
       }
       localStorage.removeItem("studio_otp_email");
-      router.push(returnPath);
+      router.push(withRedeemFragment(returnPath));
     } catch {
       setFormError(t("otp.invalidCode"));
     } finally {

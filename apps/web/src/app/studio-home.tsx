@@ -33,7 +33,7 @@ const difficultyLabelKeys = {
 } as const;
 
 const heroImageClass =
-  "relative isolate aspect-[0.92] overflow-hidden rounded-[0.25rem] studio-image-backdrop max-[760px]:aspect-[0.86]";
+  "relative isolate aspect-[0.92] overflow-hidden rounded-studio-xs studio-image-backdrop max-[760px]:aspect-[0.86]";
 const featuredActionButtonClass =
   "grid size-[2.45rem] cursor-pointer [--studio-press-scale:0.96] touch-manipulation place-items-center rounded-full border border-border bg-transparent hover:border-foreground active:bg-muted motion-safe:transition-[scale,background-color,color,border-color] motion-safe:duration-200 motion-safe:ease-(--studio-ease) motion-safe:active:scale-[0.96] motion-safe:active:duration-75 [&_svg]:size-4";
 const catalogPairClass =

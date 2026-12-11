@@ -236,6 +236,8 @@ export interface WatchMasterclass {
   isReleased: boolean;
   releaseAt: Date | null;
   hasFullAccess: boolean;
+  hasMaterialFiles: boolean;
+  hasSupportChat: boolean;
   supportChatUrl: string | null;
   brief: {
     howTo: string;
@@ -338,6 +340,8 @@ export async function getWatchMasterclass(
     isReleased,
     releaseAt: masterclass.releaseAt,
     hasFullAccess,
+    hasMaterialFiles: masterclass.materialFiles.length > 0,
+    hasSupportChat: Boolean(masterclass.supportChatUrl),
     supportChatUrl:
       hasFullAccess && isReleased ? masterclass.supportChatUrl : null,
     brief,

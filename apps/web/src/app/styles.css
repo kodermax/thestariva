@@ -18,6 +18,7 @@
   --color-studio-night: var(--studio-night);
   --color-studio-cream: var(--studio-cream);
   --color-studio-lime: var(--studio-lime);
+  --radius-studio-xs: 0.25rem;
   --font-serif: var(--font-studio-serif), Georgia, serif;
 }
 

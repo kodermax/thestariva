@@ -130,6 +130,7 @@ export async function getAccountDashboardData(
       title: Lesson.title,
       translations: Lesson.translations,
       sortOrder: Lesson.sortOrder,
+      createdAt: Lesson.createdAt,
       free: Lesson.free,
       durationSec: Lesson.durationSec,
       hlsKey: Lesson.hlsKey,
@@ -164,7 +165,11 @@ export async function getAccountDashboardData(
     lessonsByMasterclass.set(lesson.masterclassId, list);
   }
   for (const list of lessonsByMasterclass.values()) {
-    list.sort((a, b) => a.sortOrder - b.sortOrder);
+    list.sort(
+      (a, b) =>
+        a.sortOrder - b.sortOrder ||
+        a.createdAt.getTime() - b.createdAt.getTime(),
+    );
   }
 
   let continueWatching: ContinueWatching | null = null;

@@ -20,7 +20,10 @@ import { StudioProductImage } from "../../studio-home";
 
 type DashboardPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ start?: string | string[] }>;
+  searchParams: Promise<{
+    start?: string | string[];
+    redeem?: string | string[];
+  }>;
 };
 
 export async function generateMetadata({
@@ -65,15 +68,18 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
 
-  const { start } = await searchParams;
+  const { start, redeem } = await searchParams;
   const requestedStart = Array.isArray(start) ? start[0] : start;
+  const requestedRedeem = Array.isArray(redeem) ? redeem[0] : redeem;
   const startSlug =
     requestedStart && /^[a-z0-9-]{1,128}$/.test(requestedStart)
       ? requestedStart
       : undefined;
-  const returnPath = startSlug
-    ? `/dashboard?start=${encodeURIComponent(startSlug)}`
-    : "/dashboard";
+  const returnQuery = new URLSearchParams();
+  if (startSlug) returnQuery.set("start", startSlug);
+  if (requestedRedeem === "1") returnQuery.set("redeem", "1");
+  const returnQueryString = returnQuery.toString();
+  const returnPath = `/dashboard${returnQueryString ? `?${returnQueryString}` : ""}`;
 
   const session = await getSession();
   const user = session?.user;
@@ -149,7 +155,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
         <section aria-labelledby="continue-watching-title">
           <Link
             href={
-              `/dashboard/masterclasses/${encodeURIComponent(continueWatching.slug)}/lessons/${continueWatching.lessonId}` as Route
+              `/dashboard/masterclasses/${encodeURIComponent(continueWatching.slug)}/lessons/${continueWatching.lessonId}?playback=resume` as Route
             }
             className="group grid overflow-hidden border border-border bg-background sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
           >
@@ -342,7 +348,7 @@ function OwnedMasterclassCard({
         <StudioProductImage
           src={masterclass.coverUrl}
           alt={masterclass.title}
-          className="aspect-4/5 rounded-[0.25rem]"
+          className="aspect-4/5 rounded-lg"
           sizes="104px"
         />
         <div className="grid content-start gap-2 py-1">
@@ -412,7 +418,7 @@ function CatalogCard({
         <StudioProductImage
           src={masterclass.coverUrl}
           alt={masterclass.title}
-          className="aspect-4/5 rounded-[0.25rem]"
+          className="aspect-4/5 rounded-lg"
           sizes="104px"
         />
         <div className="grid content-start gap-2 py-1">

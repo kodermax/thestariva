@@ -23,7 +23,8 @@
     "accountMenu": "Menu du compte",
     "settings": "Paramètres du compte",
     "signOut": "Se déconnecter",
-    "signingOut": "Déconnexion…"
+    "signingOut": "Déconnexion…",
+    "signOutFailed": "Impossible de vous déconnecter. Réessayez."
   },
   "Home": {
     "skipToContent": "Aller au contenu",
@@ -417,9 +418,15 @@
     "releaseNotice": "Ce cours sera disponible à partir du {date}. Vous pouvez déjà en voir le contenu.",
     "processingNotice": "Les vidéos sont encore en préparation. Revenez un peu plus tard.",
     "lockedTitle": "Ce cours est verrouillé",
-    "lockedDescription": "Saisissez le code d'accès reçu après votre achat pour débloquer toutes les leçons vidéo, le patron PDF imprimable et le chat d'assistance.",
+    "lockedDescription": "Saisissez le code d'accès reçu après votre achat pour débloquer toutes les leçons vidéo.",
+    "lockedDescriptionFiles": "Saisissez le code d'accès reçu après votre achat pour débloquer toutes les leçons vidéo et les fichiers téléchargeables du cours.",
+    "lockedDescriptionChat": "Saisissez le code d'accès reçu après votre achat pour débloquer toutes les leçons vidéo et le chat d'assistance.",
+    "lockedDescriptionFilesAndChat": "Saisissez le code d'accès reçu après votre achat pour débloquer toutes les leçons vidéo, les fichiers téléchargeables du cours et le chat d'assistance.",
     "previewTitle": "Vous regardez un aperçu gratuit",
-    "previewDescription": "Saisissez votre code d'accès pour débloquer toutes les leçons, le patron PDF imprimable et le chat d'assistance.",
+    "previewDescription": "Saisissez votre code d'accès pour débloquer toutes les leçons.",
+    "previewDescriptionFiles": "Saisissez votre code d'accès pour débloquer toutes les leçons et les fichiers téléchargeables du cours.",
+    "previewDescriptionChat": "Saisissez votre code d'accès pour débloquer toutes les leçons et le chat d'assistance.",
+    "previewDescriptionFilesAndChat": "Saisissez votre code d'accès pour débloquer toutes les leçons, les fichiers téléchargeables du cours et le chat d'assistance.",
     "about": "À propos de ce cours",
     "learnTitle": "Ce que vous allez apprendre",
     "materialsTitle": "Matériel nécessaire",
