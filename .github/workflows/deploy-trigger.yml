@@ -1,0 +1,63 @@
+name: Deploy Trigger.dev tasks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/jobs/**"
+      - "packages/emails/**"
+      - "packages/db/**"
+      - "packages/storage/**"
+      - "packages/config/**"
+      - ".github/workflows/deploy-trigger.yml"
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "deploy" to deploy Trigger.dev tasks to production'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-trigger-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Validate manual confirmation
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "deploy" ]; then
+            echo "::error::Type exactly 'deploy' in the confirmation input."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - name: Setup
+        uses: ./tooling/github/setup
+
+      # The deploy CLI is invoked with --env-file ../../.env; the file must
+      # exist, but real runtime values live in the Trigger.dev environment.
+      - name: Copy env
+        shell: bash
+        run: cp .env.example .env
+
+      - name: Deploy Trigger.dev tasks
+        env:
+          TRIGGER_SECRET_KEY: ${{ secrets.TRIGGER_SECRET_KEY }}
+        run: |
+          if [ -z "$TRIGGER_SECRET_KEY" ]; then
+            echo "::error::Configure the TRIGGER_SECRET_KEY secret in the production environment."
+            exit 1
+          fi
+          bun jobs:deploy
