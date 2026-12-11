@@ -369,5 +369,29 @@
     "notFoundTitle": "Dieser Faden führt ins Leere",
     "notFoundDescription": "Die gesuchte Seite hat sich aufgelöst — vielleicht wurde sie verschoben, vielleicht hat es sie nie gegeben.",
     "backHome": "Zurück zur Startseite"
+  },
+  "Watch": {
+    "metadataTitle": "Meisterkurs ansehen",
+    "backToClass": "Zurück zum Meisterkurs",
+    "backToDashboard": "Mein Studio",
+    "upNext": "Lehrplan",
+    "completed": "Abgeschlossen",
+    "videoUnavailable": "Dieses Video ist noch nicht verfügbar.",
+    "videoProcessing": "Das Video wird noch vorbereitet. Bitte schauen Sie gleich wieder vorbei.",
+    "progressSaveFailed": "Wiedergabeposition konnte nicht gespeichert werden — der Fortschritt kann verloren gehen.",
+    "endTitle": "Lektion abgeschlossen",
+    "upNextIn": "Nächste Lektion startet in {seconds} s",
+    "playNextNow": "Jetzt weiter",
+    "cancelAutoplay": "Hier bleiben",
+    "replay": "Nochmal ansehen",
+    "nextLessonLabel": "Nächste Lektion",
+    "lesson": "Lektion {number}",
+    "freePreview": "kostenlose Vorschau",
+    "locked": "gesperrt",
+    "processing": "Video wird verarbeitet",
+    "lessonsProgress": "{completed} von {total} Lektionen abgeschlossen",
+    "continue": "Fortsetzen",
+    "start": "Beginnen",
+    "curriculum": "Lektionen"
   }
 }

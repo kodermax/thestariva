@@ -369,5 +369,29 @@
     "notFoundTitle": "Эта нить ведёт в никуда",
     "notFoundDescription": "Страница, которую вы ищете, распустилась — возможно, её перенесли, а может, её никогда и не было.",
     "backHome": "На главную"
+  },
+  "Watch": {
+    "metadataTitle": "Просмотр мастер-класса",
+    "backToClass": "К мастер-классу",
+    "backToDashboard": "Моя студия",
+    "upNext": "Программа",
+    "completed": "Пройдено",
+    "videoUnavailable": "Видео пока недоступно.",
+    "videoProcessing": "Видео ещё обрабатывается. Загляните чуть позже.",
+    "progressSaveFailed": "Не удалось сохранить место просмотра — позиция может потеряться.",
+    "endTitle": "Урок завершён",
+    "upNextIn": "Следующий урок начнётся через {seconds} с",
+    "playNextNow": "Смотреть следующий",
+    "cancelAutoplay": "Остаться здесь",
+    "replay": "Смотреть заново",
+    "nextLessonLabel": "Следующий урок",
+    "lesson": "Урок {number}",
+    "freePreview": "бесплатный просмотр",
+    "locked": "закрыто",
+    "processing": "видео обрабатывается",
+    "lessonsProgress": "Пройдено уроков: {completed} из {total}",
+    "continue": "Продолжить",
+    "start": "Начать",
+    "curriculum": "Уроки"
   }
 }

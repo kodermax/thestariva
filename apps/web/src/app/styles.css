@@ -6,7 +6,7 @@
  * styles for data grids, drawers, charts and toasts that no page uses here.
  * Add a file when another kit component is used.
  */
-@source "../../../../packages/ui/src/components/{accordion,badge,toggle,toggle-group,input-otp}.tsx";
+@source "../../../../packages/ui/src/components/{accordion,badge,toggle,toggle-group,input-otp,toast}.tsx";
 
 @theme inline {
   --color-clay: var(--clay);
