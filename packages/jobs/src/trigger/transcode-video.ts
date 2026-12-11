@@ -1,9 +1,6 @@
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk";
 
-import {
-  type TranscodeVideoInput,
-  transcodeLessonVideo,
-} from "../workflows/transcode-pipeline";
+import type { TranscodeVideoInput } from "../workflows/transcode-pipeline";
 
 export type { TranscodeVideoInput };
 
@@ -33,6 +30,9 @@ export const transcodeVideoTask = task({
       );
     }
 
+    const { transcodeLessonVideo } = await import(
+      "../workflows/transcode-pipeline"
+    );
     await transcodeLessonVideo(
       payload.lessonId,
       payload.videoVersion,

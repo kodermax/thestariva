@@ -1,7 +1,5 @@
 import { task } from "@trigger.dev/sdk";
 
-import { syncBoostySales } from "../workflows/boosty-sync";
-
 export const boostySalesSyncTask = task({
   id: "boosty-sales-sync",
   maxDuration: 120,
@@ -13,6 +11,7 @@ export const boostySalesSyncTask = task({
     randomize: true,
   },
   run: async () => {
+    const { syncBoostySales } = await import("../workflows/boosty-sync");
     return await syncBoostySales();
   },
 });
