@@ -328,7 +328,10 @@ function Endscreen({
     if (!nextLesson || cancelled || navigatedRef.current) return;
     if (secondsLeft <= 0) {
       navigatedRef.current = true;
-      router.push(nextLesson.href as never);
+      router.push({
+        pathname: nextLesson.href,
+        query: { autoplay: "1" },
+      });
       return;
     }
     const timeout = window.setTimeout(
@@ -367,7 +370,10 @@ function Endscreen({
                 type="button"
                 onClick={() => {
                   navigatedRef.current = true;
-                  router.push(nextLesson.href as never);
+                  router.push({
+                    pathname: nextLesson.href,
+                    query: { autoplay: "1" },
+                  });
                 }}
                 className="studio-button studio-primary"
               >
@@ -412,11 +418,13 @@ export function LessonPlayer({
   playbackData,
   initialPositionSec,
   playbackMode = "auto",
+  autoPlay = false,
   nextLesson = null,
 }: {
   playbackData: PlaybackData;
   initialPositionSec: number;
   playbackMode?: PlaybackMode;
+  autoPlay?: boolean;
   nextLesson?: {
     href: string;
     title: string;
@@ -441,8 +449,14 @@ export function LessonPlayer({
       completed?: boolean;
     }) => {
       saveChainRef.current = saveChainRef.current.then(async () => {
-        const result = await saveProgressAction(input);
-        if (result.status !== "ok" && !reportFailureRef.current) {
+        let failed = false;
+        try {
+          const result = await saveProgressAction(input);
+          failed = result.status !== "ok";
+        } catch {
+          failed = true;
+        }
+        if (failed && !reportFailureRef.current) {
           reportFailureRef.current = true;
           toast.error(t("progressSaveFailed"));
         }
@@ -493,16 +507,42 @@ export function LessonPlayer({
       if (!video.paused) report();
     }, 10_000);
 
-    video.addEventListener("loadedmetadata", restore, { once: true });
+    if (video.readyState >= 1) {
+      restore();
+    } else {
+      video.addEventListener("loadedmetadata", restore, { once: true });
+    }
     video.addEventListener("pause", paused);
     video.addEventListener("ended", ended, { once: true });
     return () => {
       window.clearInterval(interval);
+      video.removeEventListener("loadedmetadata", restore);
       video.removeEventListener("pause", paused);
       video.removeEventListener("ended", ended);
       report();
     };
   }, [lessonId, initialPositionSec, playbackMode]);
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    const video = videoRef.current;
+    if (!video) return;
+
+    const requestPlayback = () => {
+      void video.play().catch(() => {
+        // The paused player remains visible; the student can start it manually.
+      });
+    };
+
+    if (video.readyState >= 1) {
+      requestPlayback();
+      return;
+    }
+    video.addEventListener("loadedmetadata", requestPlayback, { once: true });
+    return () => {
+      video.removeEventListener("loadedmetadata", requestPlayback);
+    };
+  }, [autoPlay]);
 
   const replay = () => {
     const video = videoRef.current;

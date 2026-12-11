@@ -18,7 +18,10 @@ import { StudioDestination } from "../../../../../../studio-destination";
 
 type WatchPageProps = {
   params: Promise<{ locale: string; slug: string; lessonId: string }>;
-  searchParams: Promise<{ playback?: string | string[] }>;
+  searchParams: Promise<{
+    playback?: string | string[];
+    autoplay?: string | string[];
+  }>;
 };
 
 export async function generateMetadata({
@@ -36,6 +39,11 @@ export async function generateMetadata({
 function parsePlaybackMode(value: string | string[] | undefined): PlaybackMode {
   const mode = Array.isArray(value) ? value[0] : value;
   return mode === "resume" || mode === "replay" ? mode : "auto";
+}
+
+function parseAutoPlay(value: string | string[] | undefined): boolean {
+  const flag = Array.isArray(value) ? value[0] : value;
+  return flag === "1" || flag === "true";
 }
 
 export default function LessonWatchPage({
@@ -64,10 +72,8 @@ function WatchSkeleton() {
 }
 
 async function WatchContent({ params, searchParams }: WatchPageProps) {
-  const [{ locale, slug, lessonId }, { playback }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ locale, slug, lessonId }, { playback, autoplay }] =
+    await Promise.all([params, searchParams]);
   if (!hasLocale(routing.locales, locale)) notFound();
   if (!/^[a-z0-9-]{1,128}$/.test(slug)) notFound();
 
@@ -170,9 +176,11 @@ async function WatchContent({ params, searchParams }: WatchPageProps) {
         <div className="min-w-0">
           {result.status === "ok" ? (
             <LessonPlayer
+              key={lesson.id}
               playbackData={result.playback}
               initialPositionSec={lesson.positionSec}
               playbackMode={parsePlaybackMode(playback)}
+              autoPlay={parseAutoPlay(autoplay)}
               nextLesson={
                 nextLesson?.canWatch
                   ? {

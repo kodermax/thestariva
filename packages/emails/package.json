@@ -28,20 +28,20 @@
     "@radix-ui/colors": "3.0.0",
     "@react-email/components": "1.0.12",
     "@thestariva/config": "workspace:*",
-    "nodemailer": "^10.6.3",
+    "nodemailer": "^10.6.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-email": "6.11.19",
-    "resend": "^6.42.0"
+    "react-email": "6.11.20",
+    "resend": "^6.43.2"
   },
   "devDependencies": {
     "@react-email/preview-server": "5.2.10",
     "@thestariva/tsconfig": "workspace:*",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.10",
     "typescript": "7.0.2"
   }
 }
