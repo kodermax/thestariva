@@ -1,3 +1,4 @@
+import { db } from "@thestariva/db";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
@@ -27,11 +28,26 @@ type WatchPageProps = {
 export async function generateMetadata({
   params,
 }: WatchPageProps): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, lessonId } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Watch" });
+  // The tab title should name the lesson, not a generic "watch" label.
+  // Lesson titles are public catalog data — no access check needed here.
+  const lessonRow = /^[0-9a-f-]{36}$/i.test(lessonId)
+    ? await db.query.Lesson.findFirst({
+        where: (lesson, { eq }) => eq(lesson.id, lessonId),
+        columns: { title: true, translations: true },
+      })
+    : undefined;
+  let title = lessonRow?.title;
+  if (lessonRow && locale !== "en") {
+    const translations = lessonRow.translations as Partial<
+      Record<"fr" | "es" | "ru" | "de", { title?: string }>
+    > | null;
+    title = translations?.[locale as "fr" | "es" | "ru" | "de"]?.title ?? title;
+  }
   return {
-    title: t("metadataTitle"),
+    title: title ?? t("metadataTitle"),
     robots: { index: false, follow: false },
   };
 }
@@ -51,7 +67,7 @@ export default function LessonWatchPage({
   searchParams,
 }: WatchPageProps) {
   return (
-    <StudioDestination>
+    <StudioDestination accountArea>
       <Suspense fallback={<WatchSkeleton />}>
         <WatchContent params={params} searchParams={searchParams} />
       </Suspense>
@@ -120,13 +136,32 @@ async function WatchContent({ params, searchParams }: WatchPageProps) {
     <div className="grid max-w-6xl gap-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="grid gap-3">
-          <Link
-            href={`/dashboard/masterclasses/${masterclass.slug}`}
-            className="studio-text-link"
+          <nav
+            aria-label={t("breadcrumbs")}
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] font-medium text-muted-foreground"
           >
-            <ArrowLeft aria-hidden="true" />
-            {t("backToClass")}
-          </Link>
+            <Link
+              href="/dashboard"
+              className="underline-offset-[0.25em] transition-colors hover:text-foreground hover:underline"
+            >
+              {t("breadcrumbStudio")}
+            </Link>
+            <span aria-hidden="true" className="text-border">
+              /
+            </span>
+            <Link
+              href={`/dashboard/masterclasses/${masterclass.slug}`}
+              className="underline-offset-[0.25em] transition-colors hover:text-foreground hover:underline"
+            >
+              {masterclass.title}
+            </Link>
+            <span aria-hidden="true" className="text-border">
+              /
+            </span>
+            <span aria-current="page" className="text-foreground">
+              {lesson.title}
+            </span>
+          </nav>
           <div>
             <p className="text-[0.85rem] text-muted-foreground">
               {masterclass.title}

@@ -19,7 +19,11 @@
     "homeAria": "{siteName} home",
     "mainNavigation": "Main navigation",
     "myStudio": "My Studio",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "accountMenu": "Account menu",
+    "settings": "Account settings",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
   },
   "Home": {
     "skipToContent": "Skip to content",
@@ -225,7 +229,7 @@
       "placeholder": "K7PX-9M2W",
       "activate": "Activate access",
       "activating": "Activating…",
-      "success": "Access activated. The tutorial is now in your account.",
+      "success": "Access activated. “{title}” is now yours — taking you there…",
       "errors": {
         "invalid": "Enter the full access code.",
         "notFound": "Code not found. Please check the letters and numbers.",
@@ -346,7 +350,23 @@
           "generic": "We could not sign out that session. Please try again."
         }
       }
-    }
+    },
+    "statsCompleted": "Lessons completed",
+    "statsLibrary": "In your library",
+    "continueKicker": "Continue watching",
+    "continueResume": "Resume",
+    "continuePosition": "{position} of {duration}",
+    "progressLabel": "{percent}% completed",
+    "progressLessons": "{completed} of {total} lessons",
+    "completedBadge": "Completed",
+    "startTutorial": "Start",
+    "error": {
+      "title": "Something went wrong",
+      "description": "We could not load this page. Your progress is safe — please try again.",
+      "tryAgain": "Try again",
+      "back": "Back to your Studio"
+    },
+    "supportHelp": "Need help with a tutorial or your account? Write to us — we answer personally."
   },
   "Terms": {
     "metadataTitle": "Terms of Service",
@@ -392,6 +412,25 @@
     "lessonsProgress": "{completed} of {total} lessons completed",
     "continue": "Continue",
     "start": "Start",
-    "curriculum": "Lessons"
+    "curriculum": "Lessons",
+    "progressLabel": "{percent}% completed",
+    "releaseNotice": "This masterclass will be available from {date}. You can already see what is inside.",
+    "processingNotice": "The videos are still being prepared. Please check back a little later.",
+    "lockedTitle": "This masterclass is locked",
+    "lockedDescription": "Enter the access code you received after purchase to unlock all video lessons, the printable PDF pattern and the support chat.",
+    "previewTitle": "You are watching a free preview",
+    "previewDescription": "Enter your access code to unlock all lessons, the printable PDF pattern and the support chat.",
+    "about": "About this masterclass",
+    "learnTitle": "What you will learn",
+    "materialsTitle": "Materials you will need",
+    "briefTitle": "Your pattern and files",
+    "briefHowTo": "How to use the pattern",
+    "supportTitle": "Questions while weaving?",
+    "supportDescription": "As a student you can ask questions in the support chat — we will help you finish your piece.",
+    "supportChat": "Open the support chat",
+    "noLessons": "Lessons will appear here soon.",
+    "breadcrumbStudio": "My Studio",
+    "breadcrumbs": "Breadcrumbs",
+    "autoplayNotice": "The next lesson will start automatically in a few seconds."
   }
 }

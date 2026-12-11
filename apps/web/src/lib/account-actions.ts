@@ -17,7 +17,7 @@ import { getSession } from "~/auth/server";
 
 export type RedeemCodeState =
   | { status: "idle" }
-  | { status: "success" }
+  | { status: "success"; slug: string; title: string }
   | {
       status: "error";
       reason: "invalid" | "notFound" | "conflict" | "unauthorized" | "generic";
@@ -29,12 +29,17 @@ class RedeemError extends Error {
   }
 }
 
+// Codes are issued as `XXXX-XXXX`, but students type them every way:
+// lowercase, without the hyphen, with spaces. Normalize to the stored shape.
 const codeSchema = z
   .string()
   .trim()
   .min(4)
   .max(16)
-  .transform((value) => value.toUpperCase().replace(/\s+/g, ""));
+  .transform((value) => {
+    const raw = value.toUpperCase().replace(/[\s-]+/g, "");
+    return raw.length === 8 ? `${raw.slice(0, 4)}-${raw.slice(4)}` : raw;
+  });
 
 export async function redeemCodeAction(
   _previousState: RedeemCodeState,
@@ -46,6 +51,7 @@ export async function redeemCodeAction(
   const parsed = codeSchema.safeParse(formData.get("code"));
   if (!parsed.success) return { status: "error", reason: "invalid" };
 
+  let unlocked: { slug: string; title: string } | undefined;
   try {
     await db.transaction(async (tx) => {
       const userId = session.user.id;
@@ -109,6 +115,8 @@ export async function redeemCodeAction(
             MasterclassEnrollment.masterclassId,
           ],
         });
+
+      unlocked = { slug: masterclass.slug, title: masterclass.title };
     });
   } catch (error) {
     if (error instanceof RedeemError) {
@@ -119,5 +127,7 @@ export async function redeemCodeAction(
   }
 
   refresh();
-  return { status: "success" };
+  return unlocked
+    ? { status: "success", slug: unlocked.slug, title: unlocked.title }
+    : { status: "error", reason: "generic" };
 }

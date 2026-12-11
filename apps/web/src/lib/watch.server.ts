@@ -193,6 +193,23 @@ export async function getPlayback(
 
 type TranslationLocale = "fr" | "es" | "ru" | "de";
 
+interface MasterclassTranslationFields {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  whatYouLearn?: string[];
+  materials?: string[];
+  briefHowTo?: string;
+}
+
+function materialUrl(key: string) {
+  if (key.startsWith("https://")) return key;
+  // Imported PDFs predate object storage and are still served by the legacy
+  // CDN. New storage-native material delivery should replace this fallback
+  // together with the video migration.
+  return `https://cdn.stariva.ru/${key.replace(/^\/+/, "")}`;
+}
+
 interface WatchLesson {
   id: string;
   number: number;
@@ -211,8 +228,19 @@ export interface WatchMasterclass {
   id: string;
   slug: string;
   title: string;
+  subtitle: string;
+  description: string;
+  coverUrl: string | null;
+  whatYouLearn: string[];
+  materials: string[];
   isReleased: boolean;
+  releaseAt: Date | null;
   hasFullAccess: boolean;
+  supportChatUrl: string | null;
+  brief: {
+    howTo: string;
+    files: { label: string; url: string }[];
+  } | null;
   lessons: WatchLesson[];
 }
 
@@ -277,16 +305,42 @@ export async function getWatchMasterclass(
       ? undefined
       : (
           masterclass.translations as Partial<
-            Record<TranslationLocale, { title?: string }>
+            Record<TranslationLocale, MasterclassTranslationFields>
           >
         )[translationLocale];
+
+  // Paid-only instructions and files are deliberately omitted until the
+  // caller has full access — same rule as the oRPC student API.
+  const brief =
+    hasFullAccess && isReleased
+      ? {
+          howTo: translation?.briefHowTo ?? masterclass.briefHowTo,
+          files: masterclass.materialFiles.map((file) => ({
+            label: file.label,
+            url: materialUrl(file.key),
+          })),
+        }
+      : null;
 
   return {
     id: masterclass.id,
     slug: masterclass.slug,
     title: translation?.title ?? masterclass.title,
+    subtitle: translation?.subtitle ?? masterclass.subtitle,
+    description: translation?.description ?? masterclass.description,
+    coverUrl: masterclass.coverUrl,
+    whatYouLearn: translation?.whatYouLearn?.length
+      ? translation.whatYouLearn
+      : masterclass.whatYouLearn,
+    materials: translation?.materials?.length
+      ? translation.materials
+      : masterclass.materials,
     isReleased,
+    releaseAt: masterclass.releaseAt,
     hasFullAccess,
+    supportChatUrl:
+      hasFullAccess && isReleased ? masterclass.supportChatUrl : null,
+    brief,
     lessons: masterclass.lessons.map((lesson, index) => {
       const progress = progressByLesson.get(lesson.id);
       const canWatch =

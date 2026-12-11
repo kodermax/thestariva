@@ -1,11 +1,19 @@
 "use client";
 
 import { cn } from "@thestariva/ui";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  Settings,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Suspense, useRef } from "react";
-import { useSession } from "~/auth/client";
-import { Link } from "~/i18n/navigation";
+import { Suspense, useRef, useState } from "react";
+import { authClient, useSession } from "~/auth/client";
+import { Link, useRouter } from "~/i18n/navigation";
 import { BrandMark } from "~/lib/brand";
 import { SITE_NAME } from "~/lib/site";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -68,6 +76,116 @@ function StudioNavLinks({
   ));
 }
 
+function HeaderSignOut({
+  className,
+  onNavigate,
+}: {
+  className?: string;
+  onNavigate?: () => void;
+}) {
+  const t = useTranslations("Header");
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  async function signOut() {
+    setLoading(true);
+    try {
+      await authClient.signOut();
+      onNavigate?.();
+      router.push("/");
+      router.refresh();
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={signOut}
+      disabled={loading}
+    >
+      <LogOut aria-hidden="true" className="size-[0.95rem]" />
+      {loading ? t("signingOut") : t("signOut")}
+    </button>
+  );
+}
+
+function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useTranslations("Header");
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  function closeMenu() {
+    if (menu.current?.open) menu.current.open = false;
+  }
+
+  const itemClass =
+    "flex min-h-11 items-center gap-2.5 px-4 text-[0.85rem] font-medium transition-colors hover:bg-muted";
+
+  return (
+    <details
+      ref={menu}
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && menu.current?.open) {
+          event.preventDefault();
+          closeMenu();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          event.currentTarget.open = false;
+        }
+      }}
+    >
+      <summary
+        aria-label={t("accountMenu")}
+        className="studio-button studio-button-sm studio-dark cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+      >
+        {t("myStudio")}{" "}
+        <ChevronDown
+          aria-hidden="true"
+          className="size-[0.9rem] transition-transform [details[open]_&]:rotate-180"
+        />
+      </summary>
+      <div className="absolute right-0 top-[calc(100%+0.5rem)] z-20 grid w-56 overflow-hidden rounded-[0.35rem] border border-border bg-background py-1.5 shadow-[0_1rem_2.25rem_rgb(36_31_25/18%)] motion-safe:animate-[studio-rise_200ms_var(--studio-ease)_both]">
+        <Link
+          className={itemClass}
+          href="/dashboard"
+          transitionTypes={["studio-nav"]}
+          onClick={() => {
+            closeMenu();
+            onNavigate?.();
+          }}
+        >
+          <LayoutGrid aria-hidden="true" className="size-[0.95rem]" />
+          {t("myStudio")}
+        </Link>
+        <Link
+          className={itemClass}
+          href="/dashboard/settings"
+          transitionTypes={["studio-nav"]}
+          onClick={() => {
+            closeMenu();
+            onNavigate?.();
+          }}
+        >
+          <Settings aria-hidden="true" className="size-[0.95rem]" />
+          {t("settings")}
+        </Link>
+        <HeaderSignOut
+          className={cn(itemClass, "w-full text-left")}
+          onNavigate={() => {
+            closeMenu();
+            onNavigate?.();
+          }}
+        />
+      </div>
+    </details>
+  );
+}
+
 function StudioAccountLinks({
   mobile = false,
   onNavigate,
@@ -77,27 +195,62 @@ function StudioAccountLinks({
 }) {
   const t = useTranslations("Header");
   /*
-   * Session state arrives client-side; until it resolves we optimistically
-   * render the sign-in button, so anonymous visitors never see a flash of
-   * the signed-in state.
+   * Session state arrives client-side; while it resolves, render a neutral
+   * placeholder — signed-in students must never see a flash of the
+   * sign-in buttons.
    */
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
   const outlineClass = mobile
     ? "min-h-11 border-white/30 hover:bg-[#323a2f]"
     : "studio-outline";
   const darkClass = mobile
     ? "min-h-11 bg-studio-lime text-studio-night"
     : "studio-dark";
-  return session?.user ? (
-    <Link
-      className={cn("studio-button studio-button-sm", darkClass)}
-      href="/dashboard"
-      transitionTypes={["studio-nav"]}
-      onClick={onNavigate}
-    >
-      {t("myStudio")} <ArrowUpRight aria-hidden="true" />
-    </Link>
-  ) : (
+
+  if (isPending) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          "block h-[2.45rem] animate-pulse rounded-full",
+          mobile ? "col-span-2 w-full bg-white/10" : "w-[7.5rem] bg-muted",
+        )}
+      />
+    );
+  }
+
+  if (session?.user) {
+    if (!mobile) return <AccountMenu onNavigate={onNavigate} />;
+    return (
+      <>
+        <Link
+          className={cn("studio-button studio-button-sm col-span-2", darkClass)}
+          href="/dashboard"
+          transitionTypes={["studio-nav"]}
+          onClick={onNavigate}
+        >
+          {t("myStudio")} <ArrowUpRight aria-hidden="true" />
+        </Link>
+        <Link
+          className={cn("studio-button studio-button-sm", outlineClass)}
+          href="/dashboard/settings"
+          transitionTypes={["studio-nav"]}
+          onClick={onNavigate}
+        >
+          {t("settings")}
+        </Link>
+        <HeaderSignOut
+          className={cn(
+            "studio-button studio-button-sm justify-center",
+            outlineClass,
+          )}
+          onNavigate={onNavigate}
+        />
+      </>
+    );
+  }
+
+  return (
     <>
       <Link
         className={cn("studio-button studio-button-sm", outlineClass)}

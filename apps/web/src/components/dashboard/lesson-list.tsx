@@ -25,7 +25,7 @@ export function LessonList({
   const t = useTranslations("Watch");
 
   return (
-    <div className="space-y-1">
+    <ol className="space-y-1">
       {masterclass.lessons.map((lesson) => {
         const href = lessonHref(masterclass.slug, lesson.id);
         const active = lesson.id === currentLessonId;
@@ -90,7 +90,7 @@ export function LessonList({
         );
 
         return (
-          <div key={lesson.id}>
+          <li key={lesson.id}>
             {lesson.canWatch ? (
               <Link
                 href={href}
@@ -113,9 +113,9 @@ export function LessonList({
                 {content}
               </div>
             )}
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }

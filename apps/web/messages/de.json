@@ -19,7 +19,11 @@
     "homeAria": "{siteName} Startseite",
     "mainNavigation": "Hauptnavigation",
     "myStudio": "Mein Studio",
-    "createAccount": "Konto erstellen"
+    "createAccount": "Konto erstellen",
+    "accountMenu": "Kontomenü",
+    "settings": "Kontoeinstellungen",
+    "signOut": "Abmelden",
+    "signingOut": "Abmelden…"
   },
   "Home": {
     "skipToContent": "Zum Inhalt springen",
@@ -225,7 +229,7 @@
       "placeholder": "K7PX-9M2W",
       "activate": "Zugang aktivieren",
       "activating": "Wird aktiviert…",
-      "success": "Zugang aktiviert. Die Anleitung ist jetzt in deinem Konto.",
+      "success": "Zugang aktiviert. „{title}“ gehört jetzt dir — du wirst weitergeleitet…",
       "errors": {
         "invalid": "Gib den vollständigen Zugangscode ein.",
         "notFound": "Code nicht gefunden. Bitte prüfe die Buchstaben und Zahlen.",
@@ -346,7 +350,23 @@
           "generic": "Wir konnten diese Sitzung nicht abmelden. Bitte versuche es noch einmal."
         }
       }
-    }
+    },
+    "statsCompleted": "Lektionen abgeschlossen",
+    "statsLibrary": "In deiner Bibliothek",
+    "continueKicker": "Weiterschauen",
+    "continueResume": "Fortsetzen",
+    "continuePosition": "{position} von {duration}",
+    "progressLabel": "{percent} % abgeschlossen",
+    "progressLessons": "{completed} von {total} Lektionen",
+    "completedBadge": "Abgeschlossen",
+    "startTutorial": "Starten",
+    "error": {
+      "title": "Etwas ist schiefgelaufen",
+      "description": "Diese Seite konnte nicht geladen werden. Dein Fortschritt ist sicher — bitte versuche es erneut.",
+      "tryAgain": "Erneut versuchen",
+      "back": "Zurück zu deinem Studio"
+    },
+    "supportHelp": "Brauchst du Hilfe zu einem Kurs oder deinem Konto? Schreib uns — wir antworten persönlich."
   },
   "Terms": {
     "metadataTitle": "Nutzungsbedingungen",
@@ -392,6 +412,25 @@
     "lessonsProgress": "{completed} von {total} Lektionen abgeschlossen",
     "continue": "Fortsetzen",
     "start": "Beginnen",
-    "curriculum": "Lektionen"
+    "curriculum": "Lektionen",
+    "progressLabel": "{percent} % abgeschlossen",
+    "releaseNotice": "Dieser Kurs ist ab dem {date} verfügbar. Du kannst dir den Inhalt schon ansehen.",
+    "processingNotice": "Die Videos werden noch vorbereitet. Bitte schau etwas später wieder vorbei.",
+    "lockedTitle": "Dieser Kurs ist gesperrt",
+    "lockedDescription": "Gib den Zugangscode ein, den du nach dem Kauf erhalten hast, um alle Videolektionen, das druckbare PDF-Schnittmuster und den Support-Chat freizuschalten.",
+    "previewTitle": "Du siehst eine kostenlose Vorschau",
+    "previewDescription": "Gib deinen Zugangscode ein, um alle Lektionen, das druckbare PDF-Schnittmuster und den Support-Chat freizuschalten.",
+    "about": "Über diesen Kurs",
+    "learnTitle": "Was du lernen wirst",
+    "materialsTitle": "Benötigte Materialien",
+    "briefTitle": "Dein Schnittmuster und deine Dateien",
+    "briefHowTo": "So verwendest du das Schnittmuster",
+    "supportTitle": "Fragen beim Knüpfen?",
+    "supportDescription": "Als Kursteilnehmerin kannst du im Support-Chat fragen stellen — wir helfen dir, dein Stück fertigzustellen.",
+    "supportChat": "Support-Chat öffnen",
+    "noLessons": "Die Lektionen erscheinen hier in Kürze.",
+    "breadcrumbStudio": "Mein Studio",
+    "breadcrumbs": "Brotkrumen",
+    "autoplayNotice": "Die nächste Lektion startet in wenigen Sekunden automatisch."
   }
 }

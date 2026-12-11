@@ -323,6 +323,13 @@ function Endscreen({
   const [cancelled, setCancelled] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(AUTOPLAY_COUNTDOWN_SEC);
   const navigatedRef = useRef(false);
+  const headingRef = useRef<HTMLParagraphElement>(null);
+
+  // The overlay appears without any user action, so move focus into it —
+  // keyboard and screen-reader users must not be left on a hidden player.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!nextLesson || cancelled || navigatedRef.current) return;
@@ -347,7 +354,11 @@ function Endscreen({
       className="absolute inset-0 z-50 flex items-center justify-center bg-black/82 p-4 backdrop-blur-sm"
     >
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <p className="font-serif text-2xl text-white sm:text-3xl">
+        <p
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-serif text-2xl text-white outline-none sm:text-3xl"
+        >
           {t("endTitle")}
         </p>
         {nextLesson ? (
@@ -361,8 +372,14 @@ function Endscreen({
               </p>
             </div>
             {!cancelled ? (
-              <p className="text-sm text-white/60" aria-live="polite">
-                {t("upNextIn", { seconds: secondsLeft })}
+              <p className="text-sm text-white/60">
+                {/* The ticking number must not be in a live region — it would
+                    re-announce every second. Screen readers get a static
+                    notice instead. */}
+                <span aria-hidden="true">
+                  {t("upNextIn", { seconds: secondsLeft })}
+                </span>
+                <span className="sr-only">{t("autoplayNotice")}</span>
               </p>
             ) : null}
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -503,6 +520,12 @@ export function LessonPlayer({
     };
     const ended = () => report(true);
     const paused = () => report();
+    // Mobile students often leave by closing the tab or switching apps —
+    // neither pause nor the unmount cleanup is guaranteed to run there.
+    const hidden = () => {
+      if (document.visibilityState === "hidden") report();
+    };
+    const pagehide = () => report();
     const interval = window.setInterval(() => {
       if (!video.paused) report();
     }, 10_000);
@@ -514,11 +537,15 @@ export function LessonPlayer({
     }
     video.addEventListener("pause", paused);
     video.addEventListener("ended", ended, { once: true });
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", pagehide);
     return () => {
       window.clearInterval(interval);
       video.removeEventListener("loadedmetadata", restore);
       video.removeEventListener("pause", paused);
       video.removeEventListener("ended", ended);
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", pagehide);
       report();
     };
   }, [lessonId, initialPositionSec, playbackMode]);

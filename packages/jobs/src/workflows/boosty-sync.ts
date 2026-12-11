@@ -163,7 +163,7 @@ async function sendAccessEmail(input: {
         customerName: input.customerName || "maker",
         masterclassTitle: input.masterclassTitle,
         code: input.code,
-        redeemUrl: `${input.websiteUrl}/dashboard`,
+        redeemUrl: `${input.websiteUrl}/dashboard#redeem`,
         locale: "en",
       },
     },

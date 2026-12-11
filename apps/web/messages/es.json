@@ -19,7 +19,11 @@
     "homeAria": "Inicio de {siteName}",
     "mainNavigation": "Navegación principal",
     "myStudio": "Mi estudio",
-    "createAccount": "Crear cuenta"
+    "createAccount": "Crear cuenta",
+    "accountMenu": "Menú de la cuenta",
+    "settings": "Configuración de la cuenta",
+    "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión…"
   },
   "Home": {
     "skipToContent": "Saltar al contenido",
@@ -225,7 +229,7 @@
       "placeholder": "K7PX-9M2W",
       "activate": "Activar acceso",
       "activating": "Activando…",
-      "success": "Acceso activado. El tutorial ya está en tu cuenta.",
+      "success": "Acceso activado. «{title}» ya es tuyo: te llevamos allí…",
       "errors": {
         "invalid": "Introduce el código de acceso completo.",
         "notFound": "Código no encontrado. Revisa las letras y los números.",
@@ -346,7 +350,23 @@
           "generic": "No se pudo cerrar esa sesión. Inténtalo de nuevo."
         }
       }
-    }
+    },
+    "statsCompleted": "Lecciones completadas",
+    "statsLibrary": "En tu biblioteca",
+    "continueKicker": "Seguir viendo",
+    "continueResume": "Continuar",
+    "continuePosition": "{position} de {duration}",
+    "progressLabel": "{percent} % completado",
+    "progressLessons": "{completed} de {total} lecciones",
+    "completedBadge": "Completado",
+    "startTutorial": "Empezar",
+    "error": {
+      "title": "Algo salió mal",
+      "description": "No pudimos cargar esta página. Tu progreso está a salvo — inténtalo de nuevo.",
+      "tryAgain": "Intentar de nuevo",
+      "back": "Volver a tu estudio"
+    },
+    "supportHelp": "¿Necesitas ayuda con un curso o tu cuenta? Escríbenos: respondemos personalmente."
   },
   "Terms": {
     "metadataTitle": "Términos de servicio",
@@ -392,6 +412,25 @@
     "lessonsProgress": "{completed} de {total} lecciones completadas",
     "continue": "Continuar",
     "start": "Empezar",
-    "curriculum": "Lecciones"
+    "curriculum": "Lecciones",
+    "progressLabel": "{percent} % completado",
+    "releaseNotice": "Este curso estará disponible a partir del {date}. Ya puedes ver lo que incluye.",
+    "processingNotice": "Los vídeos aún se están preparando. Vuelve un poco más tarde.",
+    "lockedTitle": "Este curso está bloqueado",
+    "lockedDescription": "Introduce el código de acceso que recibiste tras la compra para desbloquear todas las lecciones en vídeo, el patrón PDF imprimible y el chat de soporte.",
+    "previewTitle": "Estás viendo una vista previa gratuita",
+    "previewDescription": "Introduce tu código de acceso para desbloquear todas las lecciones, el patrón PDF imprimible y el chat de soporte.",
+    "about": "Sobre este curso",
+    "learnTitle": "Lo que aprenderás",
+    "materialsTitle": "Materiales que necesitarás",
+    "briefTitle": "Tu patrón y tus archivos",
+    "briefHowTo": "Cómo usar el patrón",
+    "supportTitle": "¿Dudas mientras tejes?",
+    "supportDescription": "Como estudiante puedes preguntar en el chat de soporte: te ayudaremos a terminar tu pieza.",
+    "supportChat": "Abrir el chat de soporte",
+    "noLessons": "Las lecciones aparecerán aquí pronto.",
+    "breadcrumbStudio": "Mi estudio",
+    "breadcrumbs": "Migas de pan",
+    "autoplayNotice": "La siguiente lección comenzará automáticamente en unos segundos."
   }
 }

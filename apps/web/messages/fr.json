@@ -19,7 +19,11 @@
     "homeAria": "Accueil {siteName}",
     "mainNavigation": "Navigation principale",
     "myStudio": "Mon studio",
-    "createAccount": "Créer un compte"
+    "createAccount": "Créer un compte",
+    "accountMenu": "Menu du compte",
+    "settings": "Paramètres du compte",
+    "signOut": "Se déconnecter",
+    "signingOut": "Déconnexion…"
   },
   "Home": {
     "skipToContent": "Aller au contenu",
@@ -225,7 +229,7 @@
       "placeholder": "K7PX-9M2W",
       "activate": "Activer l’accès",
       "activating": "Activation…",
-      "success": "Accès activé. Le tutoriel est maintenant dans votre compte.",
+      "success": "Accès activé. « {title} » est à vous — redirection…",
       "errors": {
         "invalid": "Saisissez le code d’accès complet.",
         "notFound": "Code introuvable. Vérifiez les lettres et les chiffres.",
@@ -346,7 +350,23 @@
           "generic": "Impossible de déconnecter cette session. Réessayez."
         }
       }
-    }
+    },
+    "statsCompleted": "Leçons terminées",
+    "statsLibrary": "Dans votre bibliothèque",
+    "continueKicker": "Continuer le visionnage",
+    "continueResume": "Reprendre",
+    "continuePosition": "{position} sur {duration}",
+    "progressLabel": "{percent} % terminé",
+    "progressLessons": "{completed} leçons sur {total}",
+    "completedBadge": "Terminé",
+    "startTutorial": "Commencer",
+    "error": {
+      "title": "Une erreur est survenue",
+      "description": "Impossible de charger cette page. Votre progression est en sécurité — veuillez réessayer.",
+      "tryAgain": "Réessayer",
+      "back": "Retour à votre studio"
+    },
+    "supportHelp": "Besoin d'aide avec un cours ou votre compte ? Écrivez-nous — nous répondons personnellement."
   },
   "Terms": {
     "metadataTitle": "Conditions d’utilisation",
@@ -392,6 +412,25 @@
     "lessonsProgress": "{completed} leçons sur {total} terminées",
     "continue": "Continuer",
     "start": "Commencer",
-    "curriculum": "Leçons"
+    "curriculum": "Leçons",
+    "progressLabel": "{percent} % terminé",
+    "releaseNotice": "Ce cours sera disponible à partir du {date}. Vous pouvez déjà en voir le contenu.",
+    "processingNotice": "Les vidéos sont encore en préparation. Revenez un peu plus tard.",
+    "lockedTitle": "Ce cours est verrouillé",
+    "lockedDescription": "Saisissez le code d'accès reçu après votre achat pour débloquer toutes les leçons vidéo, le patron PDF imprimable et le chat d'assistance.",
+    "previewTitle": "Vous regardez un aperçu gratuit",
+    "previewDescription": "Saisissez votre code d'accès pour débloquer toutes les leçons, le patron PDF imprimable et le chat d'assistance.",
+    "about": "À propos de ce cours",
+    "learnTitle": "Ce que vous allez apprendre",
+    "materialsTitle": "Matériel nécessaire",
+    "briefTitle": "Votre patron et vos fichiers",
+    "briefHowTo": "Comment utiliser le patron",
+    "supportTitle": "Des questions pendant le tissage ?",
+    "supportDescription": "En tant qu'élève, vous pouvez poser vos questions dans le chat d'assistance — nous vous aiderons à terminer votre ouvrage.",
+    "supportChat": "Ouvrir le chat d'assistance",
+    "noLessons": "Les leçons apparaîtront ici bientôt.",
+    "breadcrumbStudio": "Mon studio",
+    "breadcrumbs": "Fil d'Ariane",
+    "autoplayNotice": "La leçon suivante commencera automatiquement dans quelques secondes."
   }
 }

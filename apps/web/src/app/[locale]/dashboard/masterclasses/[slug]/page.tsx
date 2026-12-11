@@ -1,4 +1,14 @@
-import { ArrowLeft, Play } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarClock,
+  Check,
+  Clock3,
+  Download,
+  FileText,
+  LockKeyhole,
+  MessageCircle,
+  Play,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -6,10 +16,14 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { LessonList, lessonHref } from "~/components/dashboard/lesson-list";
+import { RedeemCodeForm } from "~/components/dashboard/redeem-code-form";
 import { Link, redirect } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
+import { formatDuration, localizeCatalog } from "~/lib/masterclasses";
+import { getPublishedMasterclasses } from "~/lib/masterclasses.server";
 import { getWatchMasterclass } from "~/lib/watch.server";
 import { StudioDestination } from "../../../../studio-destination";
+import { StudioProductImage } from "../../../../studio-home";
 
 type DetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -18,18 +32,23 @@ type DetailPageProps = {
 export async function generateMetadata({
   params,
 }: DetailPageProps): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "Watch" });
+  // Public catalog data is cached and safe to read here — the tab title
+  // should name the class, not a generic "watch" label.
+  const catalog = await getPublishedMasterclasses();
+  const localized = localizeCatalog(catalog, locale as Locale);
+  const masterclass = localized.find((entry) => entry.slug === slug);
   return {
-    title: t("metadataTitle"),
+    title: masterclass?.title ?? t("metadataTitle"),
     robots: { index: false, follow: false },
   };
 }
 
 export default function DashboardMasterclassPage({ params }: DetailPageProps) {
   return (
-    <StudioDestination>
+    <StudioDestination accountArea>
       <Suspense fallback={<DetailSkeleton />}>
         <DetailContent params={params} />
       </Suspense>
@@ -39,11 +58,19 @@ export default function DashboardMasterclassPage({ params }: DetailPageProps) {
 
 function DetailSkeleton() {
   return (
-    <div className="grid max-w-4xl gap-6" aria-hidden="true">
+    <div className="grid max-w-5xl gap-6" aria-hidden="true">
       <div className="h-24 animate-pulse rounded-[0.35rem] bg-muted" />
       <div className="h-96 animate-pulse rounded-[0.35rem] bg-muted" />
     </div>
   );
+}
+
+function formatReleaseDate(date: Date, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
 }
 
 async function DetailContent({ params }: DetailPageProps) {
@@ -72,48 +99,286 @@ async function DetailContent({ params }: DetailPageProps) {
   const completedCount = masterclass.lessons.filter(
     (lesson) => lesson.completed,
   ).length;
+  const totalLessons = masterclass.lessons.length;
+  const percent =
+    totalLessons === 0 ? 0 : Math.round((completedCount / totalLessons) * 100);
+  const totalDurationSec = masterclass.lessons.reduce(
+    (total, lesson) => total + (lesson.durationSec ?? 0),
+    0,
+  );
   // Continue where the student stopped: the first unfinished watchable
   // lesson, or the first watchable one when everything is done.
   const startLesson =
     masterclass.lessons.find(
       (lesson) => lesson.canWatch && !lesson.completed,
     ) ?? masterclass.lessons.find((lesson) => lesson.canWatch);
+  const watchableCount = masterclass.lessons.filter(
+    (lesson) => lesson.canWatch,
+  ).length;
+  const lockedOut = !masterclass.hasFullAccess && watchableCount === 0;
+  const processingOnly =
+    masterclass.isReleased &&
+    masterclass.hasFullAccess &&
+    totalLessons > 0 &&
+    watchableCount === 0;
 
   return (
-    <div className="grid max-w-4xl gap-[clamp(1.8rem,4vw,3rem)]">
+    <div className="grid max-w-5xl gap-[clamp(2rem,4vw,3.5rem)]">
       <section className="grid gap-4">
-        <Link href="/dashboard" className="studio-text-link">
+        <Link href="/dashboard" className="studio-text-link w-fit">
           <ArrowLeft aria-hidden="true" />
           {t("backToDashboard")}
         </Link>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="grid max-w-2xl gap-2">
+      </section>
+
+      <section className="grid items-start gap-[clamp(1.5rem,4vw,3rem)] md:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
+        <StudioProductImage
+          src={masterclass.coverUrl}
+          alt={masterclass.title}
+          className="aspect-4/5 rounded-[0.25rem] max-md:max-w-72"
+          sizes="(max-width: 768px) 288px, 320px"
+        />
+        <div className="grid content-start gap-5">
+          <div className="grid gap-3">
             <h1 className="studio-destination-title">{masterclass.title}</h1>
-            <p className="text-[0.9rem] text-muted-foreground">
-              {t("lessonsProgress", {
-                completed: completedCount,
-                total: masterclass.lessons.length,
+            {masterclass.subtitle ? (
+              <p className="font-serif text-[clamp(1.1rem,1.8vw,1.4rem)] leading-[1.35] text-foreground/82">
+                {masterclass.subtitle}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.82rem] font-medium text-muted-foreground [&_svg]:size-[0.95rem] [&_svg]:text-brass">
+              <span className="flex items-center gap-1.5">
+                <Play aria-hidden="true" />
+                {t("lessonsProgress", {
+                  completed: completedCount,
+                  total: totalLessons,
+                })}
+              </span>
+              {totalDurationSec > 0 ? (
+                <span className="flex items-center gap-1.5">
+                  <Clock3 aria-hidden="true" />
+                  {formatDuration(totalDurationSec, locale)}
+                </span>
+              ) : null}
+            </div>
+          </div>
+
+          {masterclass.hasFullAccess && totalLessons > 0 ? (
+            <div className="grid gap-2">
+              <div className="flex items-center justify-between text-[0.8rem] text-muted-foreground">
+                <span>{t("progressLabel", { percent })}</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-primary transition-[width]"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
+
+          {startLesson ? (
+            <div>
+              <Link
+                href={lessonHref(masterclass.slug, startLesson.id)}
+                className="studio-button studio-primary"
+              >
+                <Play aria-hidden="true" />
+                {completedCount > 0 ? t("continue") : t("start")}
+              </Link>
+            </div>
+          ) : null}
+
+          {!masterclass.isReleased && masterclass.releaseAt ? (
+            <p className="flex items-start gap-2 rounded-[0.55rem] border border-brass/40 bg-brass/10 px-4 py-3 text-[0.88rem] leading-normal">
+              <CalendarClock
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0 text-brass"
+              />
+              {t("releaseNotice", {
+                date: formatReleaseDate(masterclass.releaseAt, locale),
               })}
             </p>
-          </div>
-          {startLesson ? (
-            <Link
-              href={lessonHref(masterclass.slug, startLesson.id)}
-              className="studio-button studio-primary"
-            >
-              <Play aria-hidden="true" />
-              {completedCount > 0 ? t("continue") : t("start")}
-            </Link>
+          ) : null}
+
+          {processingOnly ? (
+            <p className="rounded-[0.55rem] border border-border bg-muted/70 px-4 py-3 text-[0.88rem] leading-normal text-muted-foreground">
+              {t("processingNotice")}
+            </p>
           ) : null}
         </div>
       </section>
+
+      {lockedOut ? (
+        <section className="grid gap-5 border border-brass/40 bg-muted/60 p-[clamp(1.2rem,3vw,2rem)]">
+          <div className="grid gap-2">
+            <h2 className="flex items-center gap-2 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
+              <LockKeyhole aria-hidden="true" className="size-5 text-brass" />
+              {t("lockedTitle")}
+            </h2>
+            <p className="max-w-2xl text-[0.9rem] leading-[1.6] text-muted-foreground">
+              {t("lockedDescription")}
+            </p>
+          </div>
+          <div className="max-w-md">
+            <RedeemCodeForm />
+          </div>
+        </section>
+      ) : null}
+
+      {!lockedOut && !masterclass.hasFullAccess ? (
+        <section className="grid gap-4 border border-border bg-muted/60 p-[clamp(1.1rem,2.5vw,1.6rem)]">
+          <div className="grid gap-2">
+            <h2 className="font-serif text-[1.35rem] leading-tight font-[560] tracking-[-0.02em]">
+              {t("previewTitle")}
+            </h2>
+            <p className="max-w-2xl text-[0.88rem] leading-[1.6] text-muted-foreground">
+              {t("previewDescription")}
+            </p>
+          </div>
+          <div className="max-w-md">
+            <RedeemCodeForm />
+          </div>
+        </section>
+      ) : null}
+
+      {masterclass.description ? (
+        <section className="grid gap-4 border-t border-border pt-[clamp(1.75rem,4vw,3rem)]">
+          <h2 className="studio-destination-subtitle">{t("about")}</h2>
+          <p className="max-w-3xl leading-[1.7] whitespace-pre-line text-muted-foreground">
+            {masterclass.description}
+          </p>
+        </section>
+      ) : null}
+
+      {masterclass.whatYouLearn.length > 0 ||
+      masterclass.materials.length > 0 ? (
+        <section className="grid gap-[clamp(1.75rem,4vw,3.5rem)] border-t border-border pt-[clamp(1.75rem,4vw,3rem)] md:grid-cols-2">
+          {masterclass.whatYouLearn.length > 0 ? (
+            <div>
+              <h2 className="mb-4 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
+                {t("learnTitle")}
+              </h2>
+              <ul className="grid gap-2.5">
+                {masterclass.whatYouLearn.map((item) => (
+                  <li
+                    key={item}
+                    className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 text-[0.92rem] leading-[1.55] text-muted-foreground"
+                  >
+                    <Check
+                      aria-hidden="true"
+                      className="mt-[0.2rem] size-4 text-primary"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {masterclass.materials.length > 0 ? (
+            <div>
+              <h2 className="mb-4 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
+                {t("materialsTitle")}
+              </h2>
+              <ul className="border-t border-border">
+                {masterclass.materials.map((item) => (
+                  <li
+                    key={item}
+                    className="border-b border-border py-2.5 text-[0.9rem] leading-normal text-muted-foreground"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {masterclass.brief &&
+      (masterclass.brief.howTo || masterclass.brief.files.length > 0) ? (
+        <section className="grid gap-5 border border-primary/25 bg-primary/5 p-[clamp(1.2rem,3vw,2rem)]">
+          <div className="grid gap-2">
+            <h2 className="flex items-center gap-2 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
+              <FileText aria-hidden="true" className="size-5 text-primary" />
+              {t("briefTitle")}
+            </h2>
+          </div>
+          {masterclass.brief.files.length > 0 ? (
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {masterclass.brief.files.map((file) => (
+                <li key={file.url}>
+                  <a
+                    href={file.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-11 items-center justify-between gap-3 rounded-[0.35rem] border border-border bg-background px-4 py-3 text-[0.9rem] font-medium transition-colors hover:border-primary/50 hover:bg-muted/60"
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <FileText
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-primary"
+                      />
+                      <span className="truncate">{file.label}</span>
+                    </span>
+                    <Download
+                      aria-hidden="true"
+                      className="size-4 shrink-0 text-muted-foreground"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {masterclass.brief.howTo ? (
+            <div className="grid gap-2">
+              <h3 className="text-[0.85rem] font-semibold">
+                {t("briefHowTo")}
+              </h3>
+              <p className="max-w-3xl text-[0.9rem] leading-[1.65] whitespace-pre-line text-muted-foreground">
+                {masterclass.brief.howTo}
+              </p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="grid gap-4 border border-border bg-muted/50 p-[clamp(1rem,2.5vw,1.6rem)]">
         <h2 className="font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
           {t("curriculum")}
         </h2>
-        <LessonList masterclass={masterclass} locale={locale} />
+        {totalLessons > 0 ? (
+          <LessonList masterclass={masterclass} locale={locale} />
+        ) : (
+          <p className="text-[0.9rem] text-muted-foreground">
+            {t("noLessons")}
+          </p>
+        )}
       </section>
+
+      {masterclass.supportChatUrl ? (
+        <section className="grid gap-3 border border-border bg-muted/60 p-[clamp(1.2rem,3vw,2rem)]">
+          <div className="grid gap-2">
+            <h2 className="font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
+              {t("supportTitle")}
+            </h2>
+            <p className="max-w-2xl text-[0.9rem] leading-[1.6] text-muted-foreground">
+              {t("supportDescription")}
+            </p>
+          </div>
+          <div>
+            <a
+              href={masterclass.supportChatUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="studio-button studio-outline"
+            >
+              <MessageCircle aria-hidden="true" />
+              {t("supportChat")}
+            </a>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
