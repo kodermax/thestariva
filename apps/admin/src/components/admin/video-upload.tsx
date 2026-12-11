@@ -181,7 +181,7 @@ export function VideoUpload({
       session.completed = true;
 
       if (isActive()) {
-        toast.success("Видео загружено, транскодирование началось");
+        toast.success("Видео загружено, HLS поставлен в очередь обработки");
         await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
         router.refresh();
         onUploaded?.();

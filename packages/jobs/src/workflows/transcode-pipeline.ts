@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
   mkdir,
@@ -257,17 +257,54 @@ function buildAudioFfmpegArgs(inputPath: string, outputDir: string): string[] {
   ];
 }
 
+function appendTail(buffer: string, chunk: Uint8Array, maxLength: number) {
+  return (buffer + Buffer.from(chunk).toString("utf8")).slice(-maxLength);
+}
+
+function runFfmpeg(args: string[]): Promise<void> {
+  const command = ffmpegBinary();
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdoutTail = "";
+    let stderrTail = "";
+    child.stdout?.on("data", (chunk: Uint8Array) => {
+      stdoutTail = appendTail(stdoutTail, chunk, 4096);
+    });
+    child.stderr?.on("data", (chunk: Uint8Array) => {
+      stderrTail = appendTail(stderrTail, chunk, 8192);
+    });
+    child.on("error", reject);
+    child.on("close", (exitCode, signal) => {
+      if (exitCode === 0) {
+        resolve();
+        return;
+      }
+      const error = new Error(
+        `ffmpeg exited with ${signal ? `signal ${signal}` : `code ${exitCode}`}`,
+      ) as Error & {
+        exitCode: number | null;
+        signal: NodeJS.Signals | null;
+        stdout: string;
+        stderr: string;
+      };
+      error.exitCode = exitCode;
+      error.signal = signal;
+      error.stdout = stdoutTail;
+      error.stderr = stderrTail;
+      reject(error);
+    });
+  });
+}
+
 async function encodeVideoRenditions(
   inputPath: string,
   outputDir: string,
   renditions: Rendition[],
 ): Promise<void> {
   await mkdir(outputDir, { recursive: true });
-  await execFileAsync(
-    ffmpegBinary(),
-    buildVideoFfmpegArgs(inputPath, outputDir, renditions),
-    { maxBuffer: 16 * 1024 * 1024 },
-  );
+  await runFfmpeg(buildVideoFfmpegArgs(inputPath, outputDir, renditions));
 }
 
 async function encodeAudioRendition(
@@ -275,11 +312,7 @@ async function encodeAudioRendition(
   outputDir: string,
 ): Promise<void> {
   await mkdir(outputDir, { recursive: true });
-  await execFileAsync(
-    ffmpegBinary(),
-    buildAudioFfmpegArgs(inputPath, outputDir),
-    { maxBuffer: 16 * 1024 * 1024 },
-  );
+  await runFfmpeg(buildAudioFfmpegArgs(inputPath, outputDir));
 }
 
 function baseLanguage(language: string): string {
@@ -533,6 +566,26 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/**
+ * ffmpeg failures are almost useless without the encoder's stderr tail, so
+ * persist enough of it for an admin to distinguish a broken source, a missing
+ * binary, a storage problem and a machine/resource failure.
+ */
+function errorDetails(error: unknown, maxLength = 4000): string {
+  const message = errorMessage(error);
+  const stderr = (error as { stderr?: unknown })?.stderr;
+  const stderrText =
+    typeof stderr === "string"
+      ? stderr.trim()
+      : stderr instanceof Uint8Array
+        ? Buffer.from(stderr).toString("utf8").trim()
+        : "";
+  if (!stderrText || message.includes(stderrText)) {
+    return message.slice(-maxLength);
+  }
+  return `${message}\n${stderrText}`.slice(-maxLength);
+}
+
 function isDurationCompatible(
   videoDurationSec: number | null,
   audioDurationSec: number | null,
@@ -730,6 +783,19 @@ export async function transcodeLessonVideo(
     log("lesson video is already ready", { lessonId, videoVersion });
     return;
   }
+
+  await db
+    .update(Lesson)
+    .set({ videoStatus: "processing", videoError: null })
+    .where(
+      and(
+        eq(Lesson.id, lessonId),
+        eq(Lesson.videoVersion, videoVersion),
+        eq(Lesson.mediaRevision, mediaRevision),
+        ne(Lesson.videoStatus, "ready"),
+      ),
+    );
+
   const workDir = path.join(
     tmpdir(),
     `transcode-${lessonId}-${videoVersion}-${randomUUID()}`,
@@ -754,7 +820,7 @@ export async function transcodeLessonVideo(
     });
     const [failedLesson] = await db
       .update(Lesson)
-      .set({ videoStatus: "failed" })
+      .set({ videoStatus: "failed", videoError: errorDetails(error) })
       .where(
         and(
           eq(Lesson.id, lessonId),
@@ -904,6 +970,7 @@ export async function transcodeLessonVideo(
         .update(Lesson)
         .set({
           videoStatus: "ready",
+          videoError: null,
           hlsKey: masterKey,
           ...(videoDurationSec ? { durationSec: videoDurationSec } : {}),
         })
