@@ -1,7 +1,18 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Badge, Button, toast } from "@thestariva/ui";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  Badge,
+  Button,
+  toast,
+} from "@thestariva/ui";
 import { RotateCcw, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -63,6 +74,8 @@ export function SubtitleTracksManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState("ru");
   const [uploading, setUploading] = useState(false);
+  const [deleteTarget, setDeleteTarget] =
+    useState<LessonSubtitleTrackItem | null>(null);
 
   const start = useMutation(orpc.admin.subtitleTracks.start.mutationOptions());
   const complete = useMutation(
@@ -246,23 +259,7 @@ export function SubtitleTracksManager({
                   size="icon"
                   disabled={deleteTrack.isPending}
                   aria-label={`Удалить субтитры ${languageLabel(track.language)}`}
-                  onClick={async () => {
-                    if (!window.confirm("Удалить эти субтитры?")) return;
-                    try {
-                      await deleteTrack.mutateAsync({
-                        lessonId,
-                        trackId: track.id,
-                      });
-                      toast.success("Субтитры удалены");
-                    } catch (error) {
-                      toast.error(
-                        error instanceof Error
-                          ? error.message
-                          : "Ошибка удаления",
-                      );
-                    }
-                    await invalidate();
-                  }}
+                  onClick={() => setDeleteTarget(track)}
                 >
                   <Trash2 className="size-4" />
                 </Button>
@@ -275,6 +272,49 @@ export function SubtitleTracksManager({
           );
         })}
       </div>
+
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Удалить эти субтитры?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Субтитры «
+              {deleteTarget ? languageLabel(deleteTarget.language) : ""}» будут
+              удалены. Это действие нельзя отменить.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              disabled={deleteTrack.isPending}
+              onClick={async () => {
+                if (!deleteTarget) return;
+                try {
+                  await deleteTrack.mutateAsync({
+                    lessonId,
+                    trackId: deleteTarget.id,
+                  });
+                  toast.success("Субтитры удалены");
+                } catch (error) {
+                  toast.error(
+                    error instanceof Error ? error.message : "Ошибка удаления",
+                  );
+                }
+                setDeleteTarget(null);
+                await invalidate();
+              }}
+            >
+              Удалить
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

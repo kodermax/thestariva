@@ -1,7 +1,18 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Badge, Button, toast } from "@thestariva/ui";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  Badge,
+  Button,
+  toast,
+} from "@thestariva/ui";
 import { RotateCcw, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -70,6 +81,9 @@ export function AudioTracksManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState("ru");
   const [uploading, setUploading] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<LessonAudioTrackItem | null>(
+    null,
+  );
 
   const start = useMutation(orpc.admin.audioTracks.start.mutationOptions());
   const complete = useMutation(
@@ -246,15 +260,7 @@ export function AudioTracksManager({
                 size="icon"
                 disabled={deleteTrack.isPending}
                 aria-label={`Удалить дорожку ${languageLabel(track.language)}`}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Удалить дорожку «${languageLabel(track.language)}»?`,
-                    )
-                  ) {
-                    deleteTrack.mutate({ lessonId, trackId: track.id });
-                  }
-                }}
+                onClick={() => setDeleteTarget(track)}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -265,6 +271,39 @@ export function AudioTracksManager({
           </div>
         ))}
       </div>
+
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Удалить аудиодорожку?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Дорожка «
+              {deleteTarget ? languageLabel(deleteTarget.language) : ""}» будет
+              удалена. Это действие нельзя отменить.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              disabled={deleteTrack.isPending}
+              onClick={() => {
+                if (deleteTarget) {
+                  deleteTrack.mutate({ lessonId, trackId: deleteTarget.id });
+                }
+                setDeleteTarget(null);
+              }}
+            >
+              Удалить
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -107,6 +107,7 @@ export function LessonsManager({
   const [editTitleDe, setEditTitleDe] = useState("");
   const [editFree, setEditFree] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LessonItem | null>(null);
+  const [retryTarget, setRetryTarget] = useState<LessonItem | null>(null);
 
   const invalidate = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: orpc.admin.key() });
@@ -374,15 +375,7 @@ export function LessonsManager({
                   variant="outline"
                   size="sm"
                   disabled={retryTranscode.isPending}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        "Перезапустить обработку HLS? Текущая попытка будет отменена.",
-                      )
-                    ) {
-                      retryTranscode.mutate({ lessonId: lesson.id });
-                    }
-                  }}
+                  onClick={() => setRetryTarget(lesson)}
                 >
                   Перезапустить HLS
                 </Button>
@@ -444,6 +437,37 @@ export function LessonsManager({
               }}
             >
               Удалить
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={retryTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setRetryTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Перезапустить обработку HLS?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Текущая попытка обработки урока «{retryTarget?.title}» будет
+              отменена.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <Button
+              disabled={retryTranscode.isPending}
+              onClick={() => {
+                if (retryTarget) {
+                  retryTranscode.mutate({ lessonId: retryTarget.id });
+                }
+                setRetryTarget(null);
+              }}
+            >
+              Перезапустить
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
