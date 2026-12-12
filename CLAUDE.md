@@ -98,6 +98,12 @@ and run `tsc` by hand, build them first.
 - Biome style: 2 spaces, double quotes, semicolons, trailing commas, 80 cols.
   `packages/ui` and `tooling` are excluded from Biome — don't reformat them.
 - Files kebab-case; components PascalCase; functions camelCase.
+- Keep hand-written source files under ~500 lines: split large components /
+  modules into smaller files instead of growing them. This is a guideline for
+  our own code, not a hard gate — vendored/library code (e.g.
+  `packages/ui/src/components/reui/*`), generated files, and translation/data
+  tables are exempt, as are pre-existing files you are only making a small
+  edit to. Don't shrink a file by adding abstraction that hurts readability.
 - Internal imports use workspace names (`@thestariva/db`, `@thestariva/ui`); inside
   `apps/admin` use the `~/` alias for `src/`.
 - Server Components by default; add `"use client"` only when needed.
