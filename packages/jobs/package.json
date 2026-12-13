@@ -32,7 +32,6 @@
   },
   "devDependencies": {
     "@thestariva/tsconfig": "workspace:*",
-    "@trigger.dev/build": "4.9.7",
     "@types/node": "26.6.12",
     "trigger.dev": "4.9.7",
     "typescript": "7.0.2"

@@ -44,16 +44,13 @@ export const env = createEnv({
     BLOB_PUBLIC_STORE_ID: z.string().optional(),
     BLOB_PUBLIC_READ_WRITE_TOKEN: z.string().optional(),
 
-    // Trigger.dev (background jobs). Unset: @thestariva/jobs runs work inline.
+    // Trigger.dev (background jobs). Unset: email/Boosty work runs inline.
     TRIGGER_SECRET_KEY: z.string().optional(),
     TRIGGER_PROJECT_REF: z.string().optional(),
     TRIGGER_API_URL: z.url().optional(),
-    // `local`: uploads are only marked `processing`; a separately running
-    // worker on the owner's machine transcodes them instead of Trigger.dev.
-    VIDEO_TRANSCODE_MODE: z.enum(["trigger", "local"]).optional(),
 
-    // ffmpeg binaries. Trigger.dev's deployed image provides these through
-    // its ffmpeg build extension; locally the ffmpeg-static packages are used.
+    // ffmpeg binaries. Locally the ffmpeg-static packages are used; these
+    // variables override them when ffmpeg is installed on the worker machine.
     FFMPEG_PATH: z.string().optional(),
     FFPROBE_PATH: z.string().optional(),
 
@@ -115,7 +112,6 @@ export const env = createEnv({
     TRIGGER_SECRET_KEY: process.env.TRIGGER_SECRET_KEY,
     TRIGGER_PROJECT_REF: process.env.TRIGGER_PROJECT_REF,
     TRIGGER_API_URL: process.env.TRIGGER_API_URL,
-    VIDEO_TRANSCODE_MODE: process.env.VIDEO_TRANSCODE_MODE,
     FFMPEG_PATH: process.env.FFMPEG_PATH,
     FFPROBE_PATH: process.env.FFPROBE_PATH,
     BOOSTY_ACCESS_TOKEN: process.env.BOOSTY_ACCESS_TOKEN,

@@ -48,12 +48,6 @@ function ffmpegBinary(): string {
   return binaryPath;
 }
 
-export interface TranscodeVideoInput {
-  lessonId: string;
-  videoVersion: string;
-  mediaRevision?: number;
-}
-
 interface Rendition {
   height: number;
   videoBitrate: string;
@@ -1098,11 +1092,11 @@ async function transcodeLessonVideoAttempt(
 }
 
 /**
- * The actual pipeline, separated from the Trigger.dev wrapper so the inline
- * fallback (`@thestariva/jobs` without a secret key) can run the same code.
- * Attempts for the same uploaded video are serialized with a session-level
- * advisory lock: retries and newer media revisions may overlap in time, and
- * their cleanup must never delete objects another attempt is uploading.
+ * The actual pipeline, kept independent from the queueing layer so the local
+ * worker can run it outside Trigger.dev. Attempts for the same uploaded video
+ * are serialized with a session-level advisory lock: retries and newer media
+ * revisions may overlap in time, and their cleanup must never delete objects
+ * another attempt is uploading.
  */
 export async function transcodeLessonVideo(
   lessonId: string,

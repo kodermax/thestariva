@@ -1,4 +1,3 @@
-import { env } from "@thestariva/config";
 import {
   ActivationCode,
   BoostySale,
@@ -103,15 +102,6 @@ export const overview = adminProcedure.handler(async ({ context }) => {
   ]);
 
   return {
-    mediaPipeline: {
-      mode:
-        env.VIDEO_TRANSCODE_MODE === "local"
-          ? "local"
-          : env.TRIGGER_SECRET_KEY
-            ? "trigger"
-            : "inline",
-      triggerConfigured: Boolean(env.TRIGGER_SECRET_KEY),
-    },
     users: {
       total: userRows[0]?.total ?? 0,
       newLast7Days: userRows[0]?.newLast7Days ?? 0,
