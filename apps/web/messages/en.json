@@ -207,6 +207,11 @@
     "greeting": "Welcome back, {name}",
     "greetingFallback": "Welcome to your Studio",
     "intro": "Your account is ready whether you have bought a tutorial or not. Save your progress, activate a code when you have one, and start with a free tutorial whenever you like.",
+    "nav": {
+      "label": "Account sections",
+      "overview": "My Studio",
+      "settings": "Settings"
+    },
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "signOutFailed": "We couldn't sign you out. Please try again.",

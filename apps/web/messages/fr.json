@@ -207,6 +207,11 @@
     "greeting": "Ravie de vous revoir, {name}",
     "greetingFallback": "Bienvenue dans votre Studio",
     "intro": "Votre compte est prêt, que vous ayez acheté un tutoriel ou non. Gardez votre progression, activez un code quand vous en avez un et commencez avec un tutoriel gratuit quand vous voulez.",
+    "nav": {
+      "label": "Sections du compte",
+      "overview": "Mon studio",
+      "settings": "Paramètres"
+    },
     "signOut": "Se déconnecter",
     "signingOut": "Déconnexion…",
     "signOutFailed": "Impossible de vous déconnecter. Réessayez.",

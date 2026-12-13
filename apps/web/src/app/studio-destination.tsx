@@ -1,6 +1,10 @@
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import {
+  AccountNav,
+  type AccountNavSection,
+} from "~/components/dashboard/account-nav";
 import { Link } from "~/i18n/navigation";
 import { SITE_NAME } from "~/lib/site";
 import { StudioHeader } from "./studio-header";
@@ -10,11 +14,13 @@ export function StudioDestination({
   children,
   backToTutorials = false,
   accountArea = false,
+  accountSection = "overview",
 }: {
   children: ReactNode;
   backToTutorials?: boolean;
   /** Signed-in account pages: they have their own contextual breadcrumbs. */
   accountArea?: boolean;
+  accountSection?: AccountNavSection;
 }) {
   const t = useTranslations("Destination");
 
@@ -24,7 +30,9 @@ export function StudioDestination({
       <StudioPageTransition>
         <main>
           <div className="studio-shell studio-destination pt-[clamp(1.1rem,2.4vw,2rem)] pb-[clamp(3rem,6vw,5.5rem)]">
-            {accountArea ? null : (
+            {accountArea ? (
+              <AccountNav active={accountSection} />
+            ) : (
               <Link
                 className="studio-text-link mb-8"
                 href={backToTutorials ? "/#tutorials" : "/"}

@@ -207,6 +207,11 @@
     "greeting": "Willkommen zurück, {name}",
     "greetingFallback": "Willkommen in deinem Studio",
     "intro": "Dein Konto ist bereit — egal ob du schon eine Anleitung gekauft hast oder nicht. Speichere deinen Fortschritt, aktiviere einen Code, sobald du einen hast, und starte jederzeit mit einer kostenlosen Anleitung.",
+    "nav": {
+      "label": "Kontobereiche",
+      "overview": "Mein Studio",
+      "settings": "Einstellungen"
+    },
     "signOut": "Abmelden",
     "signingOut": "Abmeldung läuft…",
     "signOutFailed": "Wir konnten dich nicht abmelden. Bitte versuche es noch einmal.",

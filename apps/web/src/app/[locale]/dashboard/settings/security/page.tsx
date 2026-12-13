@@ -47,7 +47,7 @@ export default function SecuritySettingsPage({
   params,
 }: SecuritySettingsPageProps) {
   return (
-    <StudioDestination accountArea>
+    <StudioDestination accountArea accountSection="settings">
       <Suspense fallback={<SettingsSkeleton />}>
         <SecuritySettingsContent params={params} />
       </Suspense>
