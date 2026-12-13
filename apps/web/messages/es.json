@@ -207,6 +207,11 @@
     "greeting": "Hola de nuevo, {name}",
     "greetingFallback": "Bienvenida a tu Studio",
     "intro": "Tu cuenta está lista tanto si has comprado un tutorial como si no. Guarda tu progreso, activa un código cuando tengas uno y empieza con un tutorial gratuito cuando quieras.",
+    "nav": {
+      "label": "Secciones de la cuenta",
+      "overview": "Mi estudio",
+      "settings": "Configuración"
+    },
     "signOut": "Cerrar sesión",
     "signingOut": "Cerrando sesión…",
     "signOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",

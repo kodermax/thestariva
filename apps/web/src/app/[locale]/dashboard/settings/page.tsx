@@ -35,7 +35,7 @@ export async function generateMetadata({
 
 export default function AccountSettingsPage({ params }: SettingsPageProps) {
   return (
-    <StudioDestination accountArea>
+    <StudioDestination accountArea accountSection="settings">
       <Suspense fallback={<SettingsSkeleton />}>
         <AccountSettingsContent params={params} />
       </Suspense>
