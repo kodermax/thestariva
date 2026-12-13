@@ -24,30 +24,43 @@ export function StudioDestination({
 }) {
   const t = useTranslations("Destination");
 
+  const backLink = (
+    <Link
+      className="studio-text-link mb-8"
+      href={backToTutorials ? "/#tutorials" : "/"}
+      transitionTypes={["studio-nav"]}
+    >
+      <ArrowLeft aria-hidden="true" />
+      {backToTutorials
+        ? t("backToTutorials")
+        : t("backHome", { siteName: SITE_NAME })}
+    </Link>
+  );
+  const shellClassName =
+    "studio-shell studio-destination pt-[clamp(1.1rem,2.4vw,2rem)] pb-[clamp(3rem,6vw,5.5rem)]";
+
   return (
     <div className="studio min-h-screen bg-background text-foreground">
       <StudioHeader />
-      <StudioPageTransition>
+      {accountArea ? (
         <main>
-          <div className="studio-shell studio-destination pt-[clamp(1.1rem,2.4vw,2rem)] pb-[clamp(3rem,6vw,5.5rem)]">
-            {accountArea ? (
-              <AccountNav active={accountSection} />
-            ) : (
-              <Link
-                className="studio-text-link mb-8"
-                href={backToTutorials ? "/#tutorials" : "/"}
-                transitionTypes={["studio-nav"]}
-              >
-                <ArrowLeft aria-hidden="true" />
-                {backToTutorials
-                  ? t("backToTutorials")
-                  : t("backHome", { siteName: SITE_NAME })}
-              </Link>
-            )}
-            {children}
+          <div className={shellClassName}>
+            <AccountNav active={accountSection} />
+            <StudioPageTransition>
+              <div>{children}</div>
+            </StudioPageTransition>
           </div>
         </main>
-      </StudioPageTransition>
+      ) : (
+        <StudioPageTransition>
+          <main>
+            <div className={shellClassName}>
+              {backLink}
+              {children}
+            </div>
+          </main>
+        </StudioPageTransition>
+      )}
     </div>
   );
 }
