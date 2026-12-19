@@ -92,10 +92,6 @@ describe("admin.stats", () => {
       free: 1,
     });
     expect(overview.lessons.failed).toBe(1);
-    expect(overview.mediaPipeline).toEqual({
-      mode: "local",
-      triggerConfigured: false,
-    });
     expect(overview.activationCodes.unsent).toBe(1);
     expect(overview.boostySales).toMatchObject({
       total: 1,

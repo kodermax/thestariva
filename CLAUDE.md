@@ -163,19 +163,18 @@ and run `tsc` by hand, build them first.
   App code imports only `@thestariva/jobs` (e.g. `dispatchEmail`). Dispatchers
   call `tasks.trigger` with type-only task imports, so Next.js bundles never
   include the task implementations. Without `TRIGGER_SECRET_KEY`,
-  `@thestariva/jobs` runs the work inline. Task inputs must be JSON — emails
-  travel as `TemplateEmail` (`template` + `props`, see
+  `@thestariva/jobs` runs email/Boosty work inline. Task inputs must be JSON:
+  emails travel as `TemplateEmail` (`template` + `props`, see
   `packages/emails/templates.ts`). Deployed Trigger.dev runs execute outside
-  Vercel, so database/storage/email/Boosty env vars must also exist in the
-  Trigger.dev environment. Lesson video transcoding can be diverted from
-  Trigger.dev with `VIDEO_TRANSCODE_MODE=local`: completed uploads remain
-  `processing` as the queue state, and `bun video:worker` on the owner's
-  machine polls Postgres and runs the same ffmpeg pipeline locally. Lesson
-  videos are video-only HLS renditions; the original Russian audio and uploaded
-  MP3 voice-overs become alternate audio renditions, so adding a language
-  reuses the video segments. The worker needs the target environment's
-  `POSTGRES_URL` and R2/S3 credentials; for a separate env file run
-  `bun --env-file=.env.production video:worker`).
+  Vercel, so database/email/Boosty env vars must also exist in the Trigger.dev
+  environment. Lesson video transcoding never runs on Trigger.dev: completed
+  uploads remain `processing` as the queue state, and `bun video:worker` on
+  the owner's machine polls Postgres and runs the ffmpeg pipeline locally.
+  Lesson videos are video-only HLS renditions; the original Russian audio and
+  uploaded MP3 voice-overs become alternate audio renditions, so adding a
+  language reuses the video segments. The worker needs the target
+  environment's `POSTGRES_URL` and R2/S3 credentials; for a separate env file
+  run `bun --env-file=.env.production video:worker`).
 - `@thestariva/api` stays free of the concrete `Auth` type: callers resolve the
   session via `auth.api.getSession` and pass it into `createORPCContext`.
 - **Testing procedures**: `call(procedure, input, { context })` from

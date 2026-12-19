@@ -9,10 +9,10 @@ import { transcodeLessonVideo } from "./workflows/transcode-pipeline";
 /**
  * Local HLS transcode worker.
  *
- * Production can run with VIDEO_TRANSCODE_MODE=local so completing an upload
- * only moves the lesson to `processing`. This process polls that queue state,
- * downloads the source video, runs the normal ffmpeg pipeline on the machine
- * it is started on, uploads the HLS output and marks the lesson ready/failed.
+ * Completing an upload only moves the lesson to `processing`. This process
+ * polls that queue state, downloads the source video, runs the normal ffmpeg
+ * pipeline on the machine it is started on, uploads the HLS output and marks
+ * the lesson ready/failed. Video transcoding never runs on Trigger.dev.
  *
  * Run from the repository root with `bun video:worker`. Use `--once` to drain
  * the currently queued lessons and exit (useful for smoke checks).

@@ -1,4 +1,3 @@
-import { ffmpeg } from "@trigger.dev/build/extensions/core";
 import { defineConfig } from "@trigger.dev/sdk";
 
 // The CLI loads this file through jiti; importing @thestariva/config here makes
@@ -21,12 +20,5 @@ export default defineConfig({
       maxTimeoutInMs: 10_000,
       randomize: true,
     },
-  },
-  build: {
-    // ffmpeg-static/ffprobe-static install platform-specific binaries and are
-    // only the local fallback. Deployed runs use FFMPEG_PATH/FFPROBE_PATH from
-    // the ffmpeg extension below.
-    external: ["ffmpeg-static", "ffprobe-static"],
-    extensions: [ffmpeg({ version: "7" })],
   },
 });

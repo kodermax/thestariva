@@ -105,13 +105,6 @@ function MetricsStrip({ overview }: { overview: Overview }) {
     overview.media.subtitleTracks.uploading;
   const auxMediaProblems =
     overview.media.audioTracks.failed + overview.media.subtitleTracks.failed;
-  const pipelineModeLabel =
-    overview.mediaPipeline.mode === "local"
-      ? "локальный worker"
-      : overview.mediaPipeline.mode === "trigger"
-        ? "Trigger.dev"
-        : "внутри приложения";
-
   const metrics = [
     {
       label: "Пользователи",
@@ -126,7 +119,7 @@ function MetricsStrip({ overview }: { overview: Overview }) {
     {
       label: "HLS готово",
       value: formatNumber(overview.lessons.ready),
-      detail: `в работе: ${formatNumber(hlsInWork)} · ошибки: ${formatNumber(overview.lessons.failed)} · режим: ${pipelineModeLabel}`,
+      detail: `в работе: ${formatNumber(hlsInWork)} · ошибки: ${formatNumber(overview.lessons.failed)} · режим: локальный worker`,
       tone: overview.lessons.failed > 0 ? "problem" : undefined,
     },
     {

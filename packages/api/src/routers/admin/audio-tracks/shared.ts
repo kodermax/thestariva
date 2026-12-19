@@ -55,7 +55,6 @@ export async function queueMediaPackageRebuild(
     .returning({
       id: Lesson.id,
       videoVersion: Lesson.videoVersion,
-      mediaRevision: Lesson.mediaRevision,
     });
 
   if (!lesson?.videoVersion) return "waiting-for-video";
@@ -64,7 +63,6 @@ export async function queueMediaPackageRebuild(
     await dispatchVideoTranscode({
       lessonId: lesson.id,
       videoVersion: lesson.videoVersion,
-      mediaRevision: lesson.mediaRevision,
     });
   } catch (error) {
     logger.error("admin.audio_tracks.media_rebuild_dispatch_failed", error, {

@@ -8,12 +8,12 @@ import { tasks } from "@trigger.dev/sdk";
 
 import type { boostySalesSyncTask } from "./trigger/boosty-sales";
 import type { sendEmailTask } from "./trigger/send-email";
-import type { transcodeVideoTask } from "./trigger/transcode-video";
 
 /**
  * App-facing entry of `@thestariva/jobs`: safe to import whether or not
- * Trigger.dev is configured. Without TRIGGER_SECRET_KEY the same work runs
- * inline, which keeps local development independent of a Trigger.dev account.
+ * Trigger.dev is configured. Without TRIGGER_SECRET_KEY email and Boosty work
+ * runs inline, keeping local development independent of a Trigger.dev account;
+ * video transcoding is always left to the dedicated local worker.
  */
 
 /** Whether background work goes to Trigger.dev (TRIGGER_SECRET_KEY is set). */
@@ -45,62 +45,28 @@ export async function dispatchEmail(message: TemplateEmail): Promise<void> {
 export interface TranscodeVideoInput {
   lessonId: string;
   videoVersion: string;
-  mediaRevision?: number;
 }
 
 /**
- * Queues the HLS transcode of an uploaded lesson video via Trigger.dev, or —
- * without TRIGGER_SECRET_KEY — runs it in this process in the background
- * (local development). With VIDEO_TRANSCODE_MODE=local the database row itself
- * is the queue: `packages/jobs/src/local-transcode-worker.ts` polls it and
- * transcodes on the machine where that worker runs. Fire-and-forget either
- * way: transcoding takes minutes.
+ * Leaves the HLS transcode of an uploaded lesson video to the local worker.
+ * The database row itself is the queue: callers set the lesson to
+ * `processing`, and `packages/jobs/src/local-transcode-worker.ts` polls that
+ * state and transcodes on the machine where it runs. This deliberately never
+ * goes through Trigger.dev: ffmpeg transcoding is too heavy for cloud runs.
  */
 export async function dispatchVideoTranscode(
   input: TranscodeVideoInput,
 ): Promise<void> {
-  if (env.VIDEO_TRANSCODE_MODE === "local") {
-    logger.info("jobs.video_transcode_waiting_for_local_worker", {
-      lessonId: input.lessonId,
-      videoVersion: input.videoVersion,
-    });
-    return;
+  if (!input.lessonId || !input.videoVersion) {
+    throw new Error(
+      "Invalid video transcode input: lessonId and videoVersion are required",
+    );
   }
 
-  if (jobsEnabled) {
-    try {
-      await tasks.trigger<typeof transcodeVideoTask>(
-        "transcode-video",
-        { ...input },
-        {
-          idempotencyKey: `transcode-video/${input.lessonId}/${input.videoVersion}/${input.mediaRevision ?? 0}`,
-        },
-      );
-      return;
-    } catch (error) {
-      logger.warn("jobs.enqueue_failed", {
-        task: "transcode-video",
-        lessonId: input.lessonId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
-
-  const { transcodeLessonVideo } = await import(
-    "./workflows/transcode-pipeline"
-  );
-  // Inline fallback: deliberately not awaited — the upload request must not
-  // block on a multi-minute ffmpeg run.
-  void transcodeLessonVideo(
-    input.lessonId,
-    input.videoVersion,
-    undefined,
-    input.mediaRevision,
-  ).catch((error) =>
-    logger.error("jobs.transcode_inline_failed", error, {
-      lessonId: input.lessonId,
-    }),
-  );
+  logger.info("jobs.video_transcode_waiting_for_local_worker", {
+    lessonId: input.lessonId,
+    videoVersion: input.videoVersion,
+  });
 }
 
 /**
