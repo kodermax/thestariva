@@ -23,7 +23,7 @@ export function AccountNav({ active }: { active: AccountNavSection }) {
 
   return (
     <nav aria-label={t("label")} className="mb-[clamp(1.8rem,4vw,3rem)]">
-      <ul className="flex gap-5 overflow-x-auto border-b border-border sm:gap-7">
+      <ul className="flex flex-wrap gap-x-5 border-b border-border sm:gap-x-7">
         {accountNavItems.map((item) => {
           const isActive = item.key === active;
 
@@ -38,7 +38,7 @@ export function AccountNav({ active }: { active: AccountNavSection }) {
                     ? "border-primary text-foreground"
                     : "text-muted-foreground",
                 )}
-                transitionTypes={["studio-nav"]}
+                transitionTypes={["studio-account-nav"]}
               >
                 <item.icon
                   aria-hidden="true"

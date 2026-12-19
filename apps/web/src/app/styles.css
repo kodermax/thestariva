@@ -261,6 +261,10 @@
   line-height: 1.05;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 /* Base-layer tweaks that need selectors Tailwind can't express inline. */
 .studio {
   & a:focus-visible,
@@ -317,11 +321,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(.studio-page-swap),
+  ::view-transition-group(.studio-account-swap),
   ::view-transition-group(.studio-lesson-arrive) {
     animation: none;
   }
 
-  ::view-transition-old(.studio-page-swap) {
+  ::view-transition-old(.studio-page-swap),
+  ::view-transition-old(.studio-account-swap) {
     animation: studio-page-out 140ms ease-out both;
     mix-blend-mode: normal;
   }
@@ -329,6 +335,11 @@
   ::view-transition-new(.studio-page-swap),
   ::view-transition-new(.studio-lesson-arrive) {
     animation: studio-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(.studio-account-swap) {
+    animation: studio-account-in 220ms ease-out both;
     mix-blend-mode: normal;
   }
 
@@ -358,6 +369,11 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes studio-account-in {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
 }
 
 @keyframes studio-rise {
