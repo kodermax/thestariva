@@ -23,12 +23,12 @@
     "@thestariva/storage": "workspace:*",
     "@thestariva/ui": "workspace:*",
     "@thestariva/web-api": "workspace:*",
-    "@videojs/hlsjs-video": "10.9.0",
-    "@videojs/react": "10.9.0",
-    "better-auth": "1.7.30",
-    "lucide-react": "^1.89.0",
-    "next": "16.5.1",
-    "next-intl": "4.17.2",
+    "@videojs/hlsjs-video": "10.10.0",
+    "@videojs/react": "10.10.0",
+    "better-auth": "1.7.32",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "next-intl": "4.17.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -39,10 +39,10 @@
     "@thestariva/tailwind-config": "workspace:*",
     "@thestariva/tsconfig": "workspace:*",
     "@types/node": "26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

@@ -6,9 +6,7 @@ import { dispatchVideoTranscode } from "@thestariva/jobs";
 type Db = typeof db;
 
 export type MediaPackageRebuildState =
-  | "queued"
-  | "waiting-for-video"
-  | "source-missing";
+  "queued" | "waiting-for-video" | "source-missing";
 
 /**
  * Mark the current media package stale and queue its rebuild when the lesson

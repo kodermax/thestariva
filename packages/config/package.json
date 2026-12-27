@@ -29,11 +29,11 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@opentelemetry/context-async-hooks": "3.1.2",
+    "@opentelemetry/context-async-hooks": "3.2.0",
     "@thestariva/tsconfig": "workspace:*",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
-    "tsdown": "0.23.10",
-    "typescript": "7.0.2"
+    "tsdown": "0.23.13",
+    "typescript": "7.1.2"
   }
 }

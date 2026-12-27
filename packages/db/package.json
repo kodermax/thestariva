@@ -42,21 +42,21 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
     "@thestariva/config": "workspace:*",
-    "@vercel/blob": "2.9.0",
+    "@vercel/blob": "3.0.1",
     "drizzle-orm": "0.45.4",
     "drizzle-zod": "0.8.3",
     "pg": "^8.23.1",
-    "ws": "^8.23.2",
+    "ws": "^8.23.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "@thestariva/tsconfig": "workspace:*",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
     "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.11",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
