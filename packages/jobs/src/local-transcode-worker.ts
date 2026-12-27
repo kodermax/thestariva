@@ -1,10 +1,13 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { logger } from "@thestariva/config";
-import { and, asc, closeDb, db, eq, isNotNull, Lesson } from "@thestariva/db";
-import { isStorageConfigured } from "@thestariva/storage";
+process.env.DB_DRIVER ??= "node";
 
-import { transcodeLessonVideo } from "./workflows/transcode-pipeline";
+const { logger } = await import("@thestariva/config");
+const { and, asc, closeDb, db, eq, isNotNull, Lesson } = await import(
+  "@thestariva/db"
+);
+const { isStorageConfigured } = await import("@thestariva/storage");
+const { transcodeLessonVideo } = await import("./workflows/transcode-pipeline");
 
 /**
  * Local HLS transcode worker.

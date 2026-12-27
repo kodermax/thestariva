@@ -72,7 +72,10 @@ type AdvisoryLockClient = {
     values?: unknown[],
   ) => Promise<{ rows?: Array<Record<string, unknown>> }>;
   end: () => Promise<void>;
+  on: (event: "error", listener: (error: unknown) => void) => unknown;
 };
+
+const ADVISORY_LOCK_KEEP_ALIVE_INTERVAL_MS = 30_000;
 
 function createAdvisoryLockClient(
   directConnectionString?: string,
@@ -109,12 +112,38 @@ export async function withAdvisoryLock<T>(
       key,
     ]);
 
-    let workResult: { ok: true; value: T } | { ok: false; error: unknown };
-    try {
-      workResult = { ok: true, value: await work() };
-    } catch (error) {
-      workResult = { ok: false, error };
-    }
+    type WorkResult = { ok: true; value: T } | { ok: false; error: unknown };
+    let reportClientError: (error: unknown) => void = () => {};
+    const clientErrorResult = new Promise<WorkResult>((resolve) => {
+      reportClientError = (error) => resolve({ ok: false, error });
+      client.on("error", reportClientError);
+    });
+
+    let keepAliveInFlight = false;
+    const keepAliveTimer = setInterval(() => {
+      if (keepAliveInFlight) return;
+      keepAliveInFlight = true;
+      void client
+        .query("select 1")
+        .catch((error) => reportClientError(error))
+        .finally(() => {
+          keepAliveInFlight = false;
+        });
+    }, ADVISORY_LOCK_KEEP_ALIVE_INTERVAL_MS);
+    keepAliveTimer.unref?.();
+
+    const workResultPromise: Promise<WorkResult> = (async () => {
+      try {
+        return { ok: true, value: await work() };
+      } catch (error) {
+        return { ok: false, error };
+      }
+    })();
+    const workResult = await Promise.race([
+      workResultPromise,
+      clientErrorResult,
+    ]);
+    clearInterval(keepAliveTimer);
 
     let unlockError: unknown;
     try {
