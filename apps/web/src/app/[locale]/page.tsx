@@ -127,22 +127,38 @@ export default async function Page({ params }: HomePageProps) {
       <StudioPageTransition>
         <main id="main">
           <section className="studio-hero" aria-labelledby="hero-title">
-            <div className="studio-shell grid items-center gap-[clamp(2rem,4.5vw,5rem)] py-[clamp(2rem,4vw,4.5rem)] max-[760px]:gap-[1.8rem] max-[760px]:pt-8 max-[760px]:pb-6 min-[761px]:grid-cols-[minmax(0,0.92fr)_minmax(0,0.78fr)]">
-              <div>
-                <p className="studio-kicker">{t("kicker")}</p>
+            <div className="studio-shell relative isolate grid overflow-hidden rounded-[2rem] bg-clay min-[761px]:grid-cols-2">
+              <div className="relative self-center px-[clamp(1.4rem,5vw,5rem)] py-[clamp(2rem,4vw,4rem)] min-[761px]:pr-5">
+                <p className="text-sm font-semibold text-primary">
+                  {t("kicker")}
+                </p>
                 <h1
                   id="hero-title"
-                  className="studio-h1 mt-[1.35rem] mb-[1.65rem] max-[760px]:mt-4 max-[760px]:mb-5 max-[760px]:text-[clamp(3.75rem,14vw,6rem)]"
+                  className="studio-title relative my-6 font-serif"
                 >
                   {t("heroTitleStart")}{" "}
-                  <span className="block">{t("heroTitleAccent")}</span>
+                  <span className="block w-fit relative">
+                    {t("heroTitleAccent")}
+                    <svg
+                      aria-hidden="true"
+                      className="absolute left-full top-1/4 z-1 w-[3.4em] pointer-events-none"
+                      viewBox="0 0 380 120"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    >
+                      <path d="M16 74 C86 80 166 12 131 9 C94 6 100 112 162 95 C208 82 246 -3 221 9 C201 18 189 115 275 65 Q310 46 368 54" />
+                      <path d="M16 80 C89 86 175 9 132 3 C86 -3 93 117 163 101 C217 88 256 -9 219 3 C193 13 182 123 278 71 Q311 52 368 60" />
+                    </svg>
+                  </span>
                 </h1>
-                <p className="studio-intro max-w-108 leading-[1.68] max-[760px]:text-base">
+                <p className="max-w-100 leading-relaxed text-foreground/80 min-[1100px]:text-lg">
                   {t("intro")}
                 </p>
                 <div className="mt-[1.8rem] flex flex-wrap items-center gap-x-[1.4rem] gap-y-[0.85rem] max-[760px]:mt-5 max-[760px]:gap-x-[0.85rem] max-[760px]:gap-y-[0.45rem]">
                   <a
-                    className="studio-button studio-primary max-[760px]:min-h-12 max-[760px]:px-[0.9rem]"
+                    className="studio-button studio-dark max-[760px]:min-h-12 max-[760px]:px-[0.9rem]"
                     href="#tutorials"
                   >
                     {t("exploreMasterclasses")} <ArrowDown aria-hidden="true" />
@@ -154,11 +170,11 @@ export default async function Page({ params }: HomePageProps) {
               </div>
               <FeaturedProjects items={catalog} />
             </div>
-            <ul className="studio-shell grid grid-cols-3 border-y border-border py-[1.05rem] text-muted-foreground max-[760px]:grid-cols-1 max-[760px]:py-0">
+            <ul className="studio-shell grid grid-cols-3 gap-3 border-b border-border py-6 text-foreground">
               {trustItems.map(({ icon: Icon, label }) => (
                 <li
                   key={label}
-                  className="flex items-center justify-center gap-[0.65rem] border-border text-[0.8rem] max-[760px]:min-h-[2.65rem] max-[760px]:justify-start max-[760px]:gap-[0.7rem] max-[760px]:border-t max-[760px]:first:border-t-0 min-[761px]:border-s min-[761px]:first:border-s-0 [&_svg]:size-4 [&_svg]:flex-none [&_svg]:text-brass"
+                  className="flex items-center justify-center gap-3 text-center text-sm font-medium max-[760px]:flex-col max-[760px]:justify-start max-[760px]:text-xs max-[760px]:[overflow-wrap:anywhere] [&_svg]:size-5 [&_svg]:flex-none [&_svg]:text-primary"
                   data-studio-reveal=""
                 >
                   <Icon aria-hidden="true" />
@@ -225,7 +241,7 @@ export default async function Page({ params }: HomePageProps) {
             aria-labelledby="about-title"
           >
             <div
-              className="group/about relative isolate aspect-[1.34] overflow-hidden rounded-lg studio-image-backdrop"
+              className="group/about relative isolate aspect-[1.34] overflow-hidden rounded-3xl studio-image-backdrop"
               data-studio-reveal=""
             >
               <StudioImage

@@ -308,18 +308,18 @@ export function StudioHeader() {
 
   return (
     <header
-      className="sticky top-0 z-10 border-b border-border bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-lg [view-transition-name:studio-header]"
+      className="sticky top-0 z-10 border-b border-border [.studio-home_&]:border-transparent [.studio-home_&]:py-1.5 bg-[color-mix(in_srgb,var(--background)_94%,transparent)] backdrop-blur-lg [view-transition-name:studio-header]"
       data-studio-header=""
     >
-      <div className="studio-shell grid min-h-[4.8rem] grid-cols-[1fr_auto_1fr] items-center gap-5 max-[1000px]:relative max-[1000px]:min-h-[4.2rem] max-[1000px]:grid-cols-[minmax(0,1fr)_auto] max-[1000px]:gap-3">
+      <div className="studio-shell grid min-h-[4.8rem] grid-cols-[1fr_auto_auto] items-center gap-5 max-[1100px]:relative max-[1100px]:min-h-[4.2rem] max-[1100px]:grid-cols-[minmax(0,1fr)_auto] max-[1100px]:gap-3">
         <Wordmark className="max-[1000px]:text-[1.38rem]" />
         <nav
           aria-label={t("mainNavigation")}
-          className="flex flex-wrap items-center justify-center gap-[clamp(1.35rem,3vw,2.7rem)] text-[0.82rem] font-[540] text-muted-foreground max-[1000px]:hidden [&_a]:transition-colors [&_a]:duration-200 [&_a:hover]:text-foreground"
+          className="flex flex-wrap items-center justify-center gap-[clamp(1rem,2vw,2rem)] mr-4 text-sm font-semibold max-[1100px]:hidden [&_a:hover]:underline [&_a]:underline-offset-5"
         >
           <StudioNavLinks />
         </nav>
-        <div className="flex items-center justify-self-end gap-[0.45rem] max-[1000px]:hidden">
+        <div className="flex items-center justify-self-end gap-[0.45rem] max-[1100px]:hidden">
           <Suspense fallback={null}>
             <LocaleSwitcher />
           </Suspense>
@@ -327,7 +327,7 @@ export function StudioHeader() {
         </div>
         <details
           ref={menu}
-          className="hidden max-[1000px]:block"
+          className="hidden max-[1100px]:block"
           data-studio-mobile-menu=""
           onKeyDown={(event) => {
             if (event.key === "Escape" && menu.current?.open) {

@@ -49,6 +49,50 @@
   --studio-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.studio-home {
+  --background: #fcfcf8;
+  --foreground: #133b38;
+  --studio-night: var(--foreground);
+  --primary: #245c53;
+  --clay: #f6efb6;
+  --studio-lime: var(--clay);
+  --muted: #eef1ea;
+  --muted-foreground: #53645f;
+  --border: #d6ded8;
+
+  & .studio-button {
+    border-radius: 99rem;
+    padding-inline: 1.25rem;
+  }
+  & .studio-dark:hover {
+    background: var(--primary);
+  }
+  & .studio-title {
+    font-size: min(8.9vw, 8rem);
+    line-height: 0.99;
+    letter-spacing: -0.06em;
+    font-weight: 500;
+    &:is(:lang(fr), :lang(de), :lang(ru)) {
+      font-size: min(6.8vw, 6rem);
+    }
+    @media (max-width: 760px) {
+      font-size: min(17vw, 6rem);
+      &:is(:lang(fr), :lang(de), :lang(ru)) {
+        font-size: min(13vw, 5rem);
+      }
+    }
+  }
+  & :is(.studio-h2, .studio-h3) {
+    font-family: var(--font-geist-sans), sans-serif;
+    font-weight: 650;
+    letter-spacing: -0.05em;
+    line-height: 1.1;
+  }
+  & .studio-h2 {
+    font-size: clamp(2rem, 3.7vw, 3.5rem);
+  }
+}
+
 /* Layout shell: centered column with responsive gutters. */
 @utility studio-shell {
   margin-inline: auto;
