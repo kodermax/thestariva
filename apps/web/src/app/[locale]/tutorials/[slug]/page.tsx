@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
+import { CourseLoading } from "~/app/studio-loading";
 import { languageAlternates, localizedPath } from "~/i18n/metadata";
 import { Link } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
@@ -55,7 +56,7 @@ export async function generateMetadata({
 export default function TutorialPage({ params }: TutorialProps) {
   return (
     <StudioDestination backToTutorials>
-      <Suspense>
+      <Suspense fallback={<CourseLoading />}>
         <TutorialDetails params={params} />
       </Suspense>
     </StudioDestination>

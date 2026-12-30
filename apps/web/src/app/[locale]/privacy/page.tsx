@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { LegalDocument } from "~/app/legal-document";
 import { languageAlternates, localizedPath } from "~/i18n/metadata";
 import { routing } from "~/i18n/routing";
-import { StudioDestination } from "../../studio-destination";
 
 type PrivacyPageProps = {
   params: Promise<{ locale: string }>;
@@ -25,31 +25,6 @@ export async function generateMetadata({
   };
 }
 
-export default async function PrivacyPage() {
-  const t = await getTranslations("Privacy");
-
-  return (
-    <StudioDestination>
-      <section className="grid max-w-xl gap-5">
-        <h1 className="studio-destination-title">{t("title")}</h1>
-        <p className="studio-intro">{t("pending")}</p>
-        <h2 className="studio-destination-subtitle" data-studio-reveal="">
-          {t("usingTitle")}
-        </h2>
-        <p className="studio-intro" data-studio-reveal="">
-          {t("usingBody")}
-        </p>
-        <p className="studio-intro" data-studio-reveal="">
-          {t("paymentsBody")}
-        </p>
-        <p className="studio-intro" data-studio-reveal="">
-          {t("questionsBody")}{" "}
-          <a className="studio-text-link" href="mailto:info@thestariva.com">
-            info@thestariva.com
-          </a>
-          .
-        </p>
-      </section>
-    </StudioDestination>
-  );
+export default function PrivacyPage() {
+  return <LegalDocument page="privacy" />;
 }

@@ -90,10 +90,10 @@ export function StudioMotion() {
           observer.unobserve(target);
           const animation = target.animate(
             [
-              { opacity: 0.6, translate: "0 1rem" },
+              { opacity: 0.8, translate: "0 0.5rem" },
               { opacity: 1, translate: "0 0" },
             ],
-            { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+            { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
           );
           running.add(animation);
           const release = () => {

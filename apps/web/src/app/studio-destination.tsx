@@ -40,9 +40,7 @@ export function StudioDestination({
     "studio-shell studio-destination pt-3 pb-[clamp(3rem,6vw,5.5rem)]";
 
   return (
-    <div
-      className={`studio ${accountArea || backToTutorials ? "studio-learning" : ""} min-h-screen bg-background text-foreground`}
-    >
+    <div className="studio studio-learning min-h-svh bg-background text-foreground">
       <StudioHeader />
       {accountArea ? (
         <main>

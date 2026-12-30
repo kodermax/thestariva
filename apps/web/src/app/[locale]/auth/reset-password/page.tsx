@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { AuthLoading } from "~/app/studio-loading";
 import { ResetPasswordForm } from "~/components/auth/reset-password-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<AuthLoading />}>
       <ResetPasswordForm />
     </Suspense>
   );

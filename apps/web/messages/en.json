@@ -392,6 +392,8 @@
     "questionsBody": "For privacy questions or requests about your information, email"
   },
   "ErrorPages": {
+    "loadFailed": "We couldn’t load this page. Try again in a moment.",
+    "loading": "Loading…",
     "notFoundTitle": "This thread leads nowhere",
     "notFoundDescription": "The page you are looking for has unravelled — it may have been moved, or perhaps it never existed.",
     "backHome": "Back to homepage"

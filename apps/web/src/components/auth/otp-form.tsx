@@ -5,6 +5,7 @@ import { MailCheck } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { AuthLoading } from "~/app/studio-loading";
 import { authClient } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
 import { isSpentCode, isTooManyAttempts } from "~/lib/auth-errors";
@@ -109,7 +110,7 @@ export function OTPForm() {
     }
   }
 
-  if (!email) return null;
+  if (!email) return <AuthLoading />;
 
   return (
     <div className={authPanelClass} data-studio-reveal="">

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { StudioLoading } from "~/app/studio-loading";
 import { getSession } from "~/auth/server";
 import { RedeemCodeForm } from "~/components/dashboard/redeem-code-form";
 import { SignOutButton } from "~/components/dashboard/sign-out-button";
@@ -53,14 +54,16 @@ export default function DashboardPage({
 
 function DashboardSkeleton() {
   return (
-    <div className="grid max-w-6xl gap-8" aria-hidden="true">
-      <div className="h-28 max-w-2xl animate-pulse rounded-[0.35rem] bg-muted" />
-      <div className="h-52 animate-pulse rounded-[0.35rem] bg-muted" />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="h-80 animate-pulse rounded-[0.35rem] bg-muted" />
-        <div className="h-72 animate-pulse rounded-[0.35rem] bg-muted" />
+    <StudioLoading>
+      <div className="grid gap-8">
+        <div className="h-16 max-w-lg rounded-2xl bg-muted" />
+        <div className="h-72 rounded-[2rem] bg-clay" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="h-80 rounded-3xl bg-muted" />
+          <div className="h-72 rounded-3xl bg-muted" />
+        </div>
       </div>
-    </div>
+    </StudioLoading>
   );
 }
 

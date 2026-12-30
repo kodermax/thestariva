@@ -392,6 +392,8 @@
     "questionsBody": "Pour toute question ou demande concernant vos informations, écrivez à"
   },
   "ErrorPages": {
+    "loadFailed": "Impossible de charger cette page. Réessayez dans un instant.",
+    "loading": "Chargement…",
     "notFoundTitle": "Ce fil ne mène nulle part",
     "notFoundDescription": "La page que vous cherchez s’est effilochée — elle a peut-être été déplacée, ou peut-être n’a-t-elle jamais existé.",
     "backHome": "Retour à l’accueil"

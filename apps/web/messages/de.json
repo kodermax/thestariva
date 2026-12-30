@@ -392,6 +392,8 @@
     "questionsBody": "Bei Datenschutzfragen oder Anfragen zu deinen Daten schreib an"
   },
   "ErrorPages": {
+    "loadFailed": "Diese Seite konnte nicht geladen werden. Versuche es gleich noch einmal.",
+    "loading": "Wird geladen…",
     "notFoundTitle": "Dieser Faden führt ins Leere",
     "notFoundDescription": "Die gesuchte Seite hat sich aufgelöst — vielleicht wurde sie verschoben, vielleicht hat es sie nie gegeben.",
     "backHome": "Zurück zur Startseite"

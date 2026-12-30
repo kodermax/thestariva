@@ -1,6 +1,7 @@
 import { ShieldCheck, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { StudioLoading } from "~/app/studio-loading";
 import { Link } from "~/i18n/navigation";
 
 export function SettingsShell({
@@ -81,12 +82,11 @@ export function SettingsCard({
 
 export function SettingsSkeleton() {
   return (
-    <div
-      className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10"
-      aria-hidden="true"
-    >
-      <div className="h-52 animate-pulse rounded-[2rem] bg-clay" />
-      <div className="h-96 animate-pulse rounded-3xl bg-muted" />
-    </div>
+    <StudioLoading>
+      <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+        <div className="h-52 rounded-[2rem] bg-clay" />
+        <div className="h-96 rounded-3xl bg-muted" />
+      </div>
+    </StudioLoading>
   );
 }

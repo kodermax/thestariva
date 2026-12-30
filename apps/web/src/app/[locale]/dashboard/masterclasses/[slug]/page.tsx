@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { StudioLoading } from "~/app/studio-loading";
 import { getSession } from "~/auth/server";
 import { LessonList, lessonHref } from "~/components/dashboard/lesson-list";
 import { RedeemCodeForm } from "~/components/dashboard/redeem-code-form";
@@ -58,10 +59,13 @@ export default function DashboardMasterclassPage({ params }: DetailPageProps) {
 
 function DetailSkeleton() {
   return (
-    <div className="grid max-w-5xl gap-6" aria-hidden="true">
-      <div className="h-24 animate-pulse rounded-[0.35rem] bg-muted" />
-      <div className="h-96 animate-pulse rounded-[0.35rem] bg-muted" />
-    </div>
+    <StudioLoading>
+      <div className="grid gap-6">
+        <div className="h-6 w-32 rounded-full bg-muted" />
+        <div className="h-96 rounded-[2rem] bg-clay" />
+        <div className="h-40 rounded-3xl bg-muted" />
+      </div>
+    </StudioLoading>
   );
 }
 

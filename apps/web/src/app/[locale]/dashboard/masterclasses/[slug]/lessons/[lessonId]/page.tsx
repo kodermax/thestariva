@@ -6,6 +6,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { z } from "zod";
+import { StudioLoading } from "~/app/studio-loading";
 import { getSession } from "~/auth/server";
 import { LessonList, lessonHref } from "~/components/dashboard/lesson-list";
 import {
@@ -81,13 +82,12 @@ export default function LessonWatchPage({
 
 function WatchSkeleton() {
   return (
-    <div
-      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]"
-      aria-hidden="true"
-    >
-      <div className="aspect-video animate-pulse rounded-3xl bg-muted" />
-      <div className="h-96 animate-pulse rounded-3xl bg-muted" />
-    </div>
+    <StudioLoading>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="aspect-video rounded-3xl bg-muted" />
+        <div className="h-96 rounded-3xl bg-muted" />
+      </div>
+    </StudioLoading>
   );
 }
 

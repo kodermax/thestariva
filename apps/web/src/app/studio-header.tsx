@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { authClient, useSession } from "~/auth/client";
 import { Link, useRouter } from "~/i18n/navigation";
 import { BrandMark } from "~/lib/brand";
@@ -224,10 +224,10 @@ function StudioAccountLinks({
    */
   const { data: session, isPending } = useSession();
   const outlineClass = mobile
-    ? "min-h-11 border-white/30 hover:bg-[#323a2f]"
+    ? "min-h-12 border-white/30 hover:bg-white/10"
     : "studio-outline";
   const darkClass = mobile
-    ? "min-h-11 bg-studio-lime text-studio-night"
+    ? "min-h-12 bg-studio-lime text-studio-night"
     : "studio-dark";
 
   if (isPending) {
@@ -299,6 +299,16 @@ export function StudioHeader() {
   const menu = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      if (menu.current?.open && !event.composedPath().includes(menu.current)) {
+        menu.current.open = false;
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
+
   function closeMenu() {
     if (menu.current?.open) {
       menu.current.open = false;
@@ -330,13 +340,20 @@ export function StudioHeader() {
           className="hidden max-[1100px]:block"
           data-studio-mobile-menu=""
           onKeyDown={(event) => {
-            if (event.key === "Escape" && menu.current?.open) {
+            if (
+              !event.defaultPrevented &&
+              event.key === "Escape" &&
+              menu.current?.open
+            ) {
               event.preventDefault();
               closeMenu();
             }
           }}
           onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
+            if (
+              event.relatedTarget &&
+              !event.currentTarget.contains(event.relatedTarget)
+            ) {
               event.currentTarget.open = false;
             }
           }}
@@ -350,16 +367,16 @@ export function StudioHeader() {
             <X aria-hidden="true" className="hidden [details[open]_&]:block" />
           </summary>
           <div
-            className="absolute inset-x-auto right-0 top-[calc(100%+0.55rem)] max-h-[calc(100dvh-6.5rem)] w-[min(100%,25rem)] overflow-auto rounded-[0.35rem] border border-white/12 bg-studio-night p-[clamp(0.9rem,3.8vw,1.35rem)] text-studio-cream shadow-[0_1.15rem_2.5rem_rgb(36_31_25/22%)] [--ring:var(--studio-lime)] motion-safe:animate-[studio-rise_300ms_var(--studio-ease)_both]"
+            className="absolute right-0 top-[calc(100%+0.55rem)] max-h-[calc(100dvh-6.5rem)] w-[min(100%,25rem)] overflow-auto overscroll-contain rounded-3xl bg-studio-night p-5 text-studio-cream shadow-[0_1rem_3rem_rgb(19_59_56/22%)] [--ring:var(--studio-lime)] motion-safe:animate-[studio-menu-in_200ms_var(--studio-ease)_both]"
             data-studio-mobile-panel=""
           >
             <nav aria-label={t("mainNavigation")} className="grid">
               <StudioNavLinks
-                linkClassName="flex min-h-[3.35rem] items-center border-b border-studio-cream/18 font-serif text-[1.38rem] font-[540] tracking-[-0.03em]"
+                linkClassName="flex min-h-14 items-center border-b border-studio-cream/20 text-xl font-semibold tracking-tight hover:text-studio-lime"
                 onNavigate={closeMenu}
               />
             </nav>
-            <div className="mt-[1.15rem] grid grid-cols-2 gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2 [&>*]:col-span-2 [&_.studio-button]:whitespace-normal [&_.studio-button]:text-center">
               <StudioAccountLinks mobile onNavigate={closeMenu} />
               <Suspense fallback={null}>
                 <LocaleSwitcher
