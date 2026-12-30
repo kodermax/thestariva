@@ -26,6 +26,27 @@
     "signingOut": "Signing out…",
     "signOutFailed": "We couldn't sign you out. Please try again."
   },
+  "StudioTools": {
+    "search": "Project or material",
+    "levels": "All skill levels",
+    "saved": "Favorites",
+    "favorite": "Favorite: {title}",
+    "saveHint": "Tap the heart on a project to find it here.",
+    "noResults": "No projects match these filters.",
+    "reset": "Show all projects",
+    "local": "Saved only in this browser on this device.",
+    "failed": "Couldn’t save here. Allow site storage and try again.",
+    "notes": "My bookmarks",
+    "add": "Bookmark",
+    "optional": "Note (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit bookmark",
+    "remove": "Delete bookmark",
+    "confirm": "Delete this bookmark and its note?",
+    "install": "Add to Home Screen",
+    "installHint": "On iPhone or iPad, open this site in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home Screen. Lessons need an internet connection."
+  },
   "Home": {
     "skipToContent": "Skip to content",
     "kicker": "Online macramé masterclasses",

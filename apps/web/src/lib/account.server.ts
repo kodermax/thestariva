@@ -95,7 +95,7 @@ export async function getAccountDashboardData(
         eq(MasterclassEnrollment.masterclassId, Masterclass.id),
       )
       .where(eq(MasterclassEnrollment.userId, userId)),
-    getPublishedMasterclasses(),
+    getPublishedMasterclasses(locale),
   ]);
 
   const localized = localizeCatalog(catalog, locale);

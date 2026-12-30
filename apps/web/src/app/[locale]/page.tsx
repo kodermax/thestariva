@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   CreditCard,
+  Download,
   Mail,
   Ruler,
   Ticket,
@@ -76,6 +77,7 @@ async function VisitorNotice() {
 export default async function Page({ params }: HomePageProps) {
   const { locale } = await params;
   const t = await getTranslations("Home");
+  const tools = await getTranslations("StudioTools");
   const steps = [
     {
       icon: BookOpen,
@@ -105,7 +107,7 @@ export default async function Page({ params }: HomePageProps) {
   ] as const;
 
   const catalog = localizeCatalog(
-    await getPublishedMasterclasses(),
+    await getPublishedMasterclasses(locale as Locale),
     locale as Locale,
   );
 
@@ -308,6 +310,13 @@ export default async function Page({ params }: HomePageProps) {
               </a>
             </nav>
           </div>
+          <details className="mb-5 max-w-xl text-sm [@media(display-mode:standalone)]:hidden">
+            <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-semibold text-studio-lime [&::-webkit-details-marker]:hidden">
+              <Download aria-hidden="true" className="size-4" />
+              {tools("install")}
+            </summary>
+            <p className="leading-relaxed">{tools("installHint")}</p>
+          </details>
           <p
             className="border-t border-white/20 py-4 text-[0.78rem] text-[#e0e0d8]"
             data-studio-reveal=""

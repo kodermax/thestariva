@@ -26,6 +26,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(SITE_URL),
+    appleWebApp: { capable: true, title: SITE_NAME },
     title: {
       default: t("title"),
       template: `%s | ${SITE_NAME}`,
@@ -38,7 +39,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f5f1e8",
+  themeColor: "#fcfcf8",
 };
 
 const studioSans = Manrope({

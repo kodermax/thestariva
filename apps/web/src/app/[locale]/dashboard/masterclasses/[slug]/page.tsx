@@ -17,6 +17,7 @@ import { Suspense } from "react";
 import { StudioLoading } from "~/app/studio-loading";
 import { getSession } from "~/auth/server";
 import { LessonList, lessonHref } from "~/components/dashboard/lesson-list";
+import { MaterialChecklist } from "~/components/dashboard/material-checklist";
 import { RedeemCodeForm } from "~/components/dashboard/redeem-code-form";
 import { Link, redirect } from "~/i18n/navigation";
 import { type Locale, routing } from "~/i18n/routing";
@@ -38,7 +39,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "Watch" });
   // Public catalog data is cached and safe to read here — the tab title
   // should name the class, not a generic "watch" label.
-  const catalog = await getPublishedMasterclasses();
+  const catalog = await getPublishedMasterclasses(locale as Locale);
   const localized = localizeCatalog(catalog, locale as Locale);
   const masterclass = localized.find((entry) => entry.slug === slug);
   return {
@@ -297,21 +298,11 @@ async function DetailContent({ params }: DetailPageProps) {
             </div>
           ) : null}
           {materials.length > 0 ? (
-            <div>
-              <h2 className="mb-4 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
-                {t("materialsTitle")}
-              </h2>
-              <ul className="border-t border-border">
-                {materials.map((item) => (
-                  <li
-                    key={item}
-                    className="border-b border-border py-2.5 text-[0.9rem] leading-normal text-muted-foreground"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <MaterialChecklist
+              userId={user.id}
+              courseId={masterclass.id}
+              materials={materials}
+            />
           ) : null}
         </section>
       ) : null}

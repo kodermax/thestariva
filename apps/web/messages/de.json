@@ -26,6 +26,27 @@
     "signingOut": "Abmelden…",
     "signOutFailed": "Wir konnten dich nicht abmelden. Bitte versuche es noch einmal."
   },
+  "StudioTools": {
+    "search": "Projekt oder Material",
+    "levels": "Alle Stufen",
+    "saved": "Favoriten",
+    "favorite": "Favorit: {title}",
+    "saveHint": "Tippe auf das Herz bei einem Projekt, um es hier zu finden.",
+    "noResults": "Keine Projekte entsprechen diesen Filtern.",
+    "reset": "Alle Projekte anzeigen",
+    "local": "Nur in diesem Browser auf diesem Gerät gespeichert.",
+    "failed": "Speichern nicht möglich. Erlaube das Speichern von Websitedaten und versuche es erneut.",
+    "notes": "Lesezeichen",
+    "add": "Markieren",
+    "optional": "Notiz (optional)",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "edit": "Lesezeichen bearbeiten",
+    "remove": "Lesezeichen löschen",
+    "confirm": "Dieses Lesezeichen samt Notiz löschen?",
+    "install": "Zum Startbildschirm hinzufügen",
+    "installHint": "Öffne die Seite auf dem iPhone oder iPad in Safari und tippe auf „Teilen“ und „Zum Home-Bildschirm“. Wähle auf Android im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“. Für die Lektionen brauchst du Internet."
+  },
   "Home": {
     "skipToContent": "Zum Inhalt springen",
     "kicker": "Online-Makramee-Meisterklassen",

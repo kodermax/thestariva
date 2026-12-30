@@ -6,7 +6,7 @@ import { SITE_URL } from "~/lib/site";
 
 /** Public, indexable routes only — `/dashboard` and `/login` are utility pages. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const masterclasses = await getPublishedMasterclasses();
+  const masterclasses = await getPublishedMasterclasses("en");
   return routing.locales.flatMap((locale) => [
     {
       url: `${SITE_URL}${localizedPath(locale)}`,

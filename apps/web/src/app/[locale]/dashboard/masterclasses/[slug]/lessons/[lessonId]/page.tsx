@@ -162,7 +162,8 @@ async function WatchContent({ params, searchParams }: WatchPageProps) {
         <div className="min-w-0">
           {result.status === "ok" ? (
             <LessonPlayer
-              key={lesson.id}
+              key={`${user.id}:${lesson.id}`}
+              userId={user.id}
               playbackData={result.playback}
               initialPositionSec={lesson.positionSec}
               playbackMode={parsePlaybackMode(playback)}

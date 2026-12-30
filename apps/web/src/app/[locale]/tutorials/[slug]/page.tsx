@@ -32,7 +32,7 @@ async function tutorialFromParams(params: TutorialProps["params"]) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   if (!/^[a-z0-9-]{1,128}$/.test(slug)) notFound();
-  const raw = await getPublishedMasterclass(slug);
+  const raw = await getPublishedMasterclass(slug, locale as Locale);
   if (!raw) notFound();
   return { locale, tutorial: localizeMasterclass(raw, locale as Locale) };
 }

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "~/i18n/navigation";
 import type { PlaybackData } from "~/lib/watch.server";
 import { saveProgressAction } from "~/lib/watch-actions";
+import { LessonNotes } from "./lesson-notes";
 
 import "@videojs/react/video/skin.css";
 
@@ -432,12 +433,14 @@ function Endscreen({
 }
 
 export function LessonPlayer({
+  userId,
   playbackData,
   initialPositionSec,
   playbackMode = "auto",
   autoPlay = false,
   nextLesson = null,
 }: {
+  userId: string;
   playbackData: PlaybackData;
   initialPositionSec: number;
   playbackMode?: PlaybackMode;
@@ -609,6 +612,12 @@ export function LessonPlayer({
           <PlaybackPreferences key={`rate-${playbackData.url}`} />
         </VideoPlayer>
       </I18nProvider>
+      <LessonNotes
+        userId={userId}
+        lessonId={lessonId}
+        videoRef={videoRef}
+        dismissEndscreen={() => setEnded(false)}
+      />
     </div>
   );
 }

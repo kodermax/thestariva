@@ -26,6 +26,27 @@
     "signingOut": "Déconnexion…",
     "signOutFailed": "Impossible de vous déconnecter. Réessayez."
   },
+  "StudioTools": {
+    "search": "Projet ou matériel",
+    "levels": "Tous les niveaux",
+    "saved": "Favoris",
+    "favorite": "Favori : {title}",
+    "saveHint": "Touchez le cœur sur un projet pour le retrouver ici.",
+    "noResults": "Aucun projet ne correspond à ces filtres.",
+    "reset": "Voir tous les projets",
+    "local": "Enregistré uniquement dans ce navigateur sur cet appareil.",
+    "failed": "Enregistrement impossible. Autorisez le stockage des données du site et réessayez.",
+    "notes": "Mes repères",
+    "add": "Marquer",
+    "optional": "Note (facultative)",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier le repère",
+    "remove": "Supprimer le repère",
+    "confirm": "Supprimer ce repère et sa note ?",
+    "install": "Ajouter à l’écran d’accueil",
+    "installHint": "Sur iPhone ou iPad, ouvrez le site dans Safari, touchez Partager, puis Sur l’écran d’accueil. Sur Android, ouvrez le menu du navigateur et choisissez Installer l’application ou Ajouter à l’écran d’accueil. Les leçons nécessitent une connexion internet."
+  },
   "Home": {
     "skipToContent": "Aller au contenu",
     "kicker": "Masterclass de macramé en ligne",

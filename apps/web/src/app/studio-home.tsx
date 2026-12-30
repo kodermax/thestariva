@@ -12,7 +12,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Clock3,
+  Heart,
   ImageOff,
+  Search,
   X,
 } from "lucide-react";
 import Image, { type ImageProps } from "next/image";
@@ -25,6 +27,7 @@ import {
   formatDuration,
   formatPrice,
 } from "~/lib/masterclasses";
+import { useDeviceSelection } from "~/lib/use-device-list";
 
 const difficultyLabelKeys = {
   beginner: "difficultyBeginner",
@@ -232,7 +235,26 @@ export function FeaturedProjects({ items }: { items: CatalogMasterclass[] }) {
 
 export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
   const t = useTranslations("Home");
+  const tools = useTranslations("StudioTools");
   const locale = useLocale();
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState("");
+  const [free, setFree] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const favorites = useDeviceSelection("favorites");
+  const search = query.trim().toLocaleLowerCase(locale);
+  const results = items.filter(
+    (item) =>
+      (!level || item.level === level) &&
+      (!free || item.priceCents === 0) &&
+      (!saved || favorites.selected.has(item.slug)) &&
+      (!search ||
+        [item.title, item.subtitle, item.description, ...item.materials].some(
+          (text) => text.toLocaleLowerCase(locale).includes(search),
+        )),
+  );
+  const filterClass =
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-semibold hover:border-primary aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background";
 
   return (
     <section
@@ -251,17 +273,103 @@ export function TutorialGrid({ items }: { items: CatalogMasterclass[] }) {
           className="py-[0.35rem] text-[0.85rem] text-muted-foreground"
           role="status"
         >
-          {t("masterclassCount", { count: items.length })}
+          {t("masterclassCount", { count: results.length })}
         </p>
       </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <label className="flex min-h-12 min-w-0 basis-full items-center gap-3 rounded-full bg-muted px-4 focus-within:ring-2 focus-within:ring-ring md:flex-1">
+          <Search className="size-5 shrink-0" aria-hidden="true" />
+          <input
+            type="search"
+            className="w-full min-w-0 text-base outline-none placeholder:text-muted-foreground"
+            aria-label={tools("search")}
+            placeholder={tools("search")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <select
+          aria-label={tools("levels")}
+          className="min-h-12 max-w-full rounded-full border border-border bg-background px-4 text-base max-sm:w-full"
+          value={level}
+          onChange={(event) => setLevel(event.target.value)}
+        >
+          <option value="">{tools("levels")}</option>
+          {Object.entries(difficultyLabelKeys).map(([value, key]) => (
+            <option key={value} value={value}>
+              {t(key)}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className={filterClass}
+          aria-pressed={free}
+          onClick={() => setFree(!free)}
+        >
+          {t("priceFree")}
+        </button>
+        <button
+          type="button"
+          className={filterClass}
+          aria-pressed={saved}
+          onClick={() => setSaved(!saved)}
+        >
+          <Heart className="size-4" aria-hidden="true" />
+          {tools("saved")}
+        </button>
+      </div>
+      {favorites.failed && (
+        <p role="alert" className="mb-4 text-sm text-red-800">
+          {tools("failed")}
+        </p>
+      )}
+      {saved && (
+        <p className="mb-4 text-sm text-muted-foreground">{tools("local")}</p>
+      )}
+      {!results.length && items.length > 0 && (
+        <div className="grid justify-items-center gap-4 rounded-3xl bg-muted p-8 text-center">
+          <p>
+            {saved && !items.some((item) => favorites.selected.has(item.slug))
+              ? tools("saveHint")
+              : tools("noResults")}
+          </p>
+          <button
+            type="button"
+            className="studio-button studio-dark"
+            onClick={() => {
+              setQuery("");
+              setFree(false);
+              setSaved(false);
+              setLevel("");
+            }}
+          >
+            {tools("reset")}
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-x-[clamp(1.25rem,2.5vw,2.2rem)] gap-y-[clamp(2.75rem,5vw,4.5rem)] min-[581px]:grid-cols-2 min-[861px]:grid-cols-3">
-        {items.map((tutorial) => {
+        {results.map((tutorial) => {
+          const favorite = favorites.selected.has(tutorial.slug);
           return (
             <article
               className="studio-card group/card relative flex flex-col [--studio-press-scale:0.986] has-focus-visible:outline-2 has-focus-visible:outline-offset-5 has-focus-visible:outline-ring motion-safe:has-[.studio-card-link:active]:scale-[0.986] motion-safe:has-[.studio-card-link:active]:duration-90"
               key={tutorial.slug}
               data-studio-reveal=""
             >
+              <button
+                type="button"
+                aria-label={tools("favorite", { title: tutorial.title })}
+                aria-pressed={favorite}
+                onClick={() => favorites.toggle(tutorial.slug)}
+                className="absolute right-3 top-3 z-1 grid size-11 place-items-center rounded-full bg-background shadow-sm hover:bg-clay aria-pressed:bg-clay"
+              >
+                <Heart
+                  className="size-5"
+                  fill={favorite ? "currentColor" : "none"}
+                  aria-hidden="true"
+                />
+              </button>
               <figure>
                 <ViewTransition
                   name={`studio-cover-${tutorial.slug}`}

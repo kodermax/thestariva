@@ -23,7 +23,7 @@ export async function generateImageMetadata({
 }) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return [];
-  const raw = await getPublishedMasterclass(slug);
+  const raw = await getPublishedMasterclass(slug, locale as Locale);
   if (!raw) return [];
   const tutorial = localizeMasterclass(raw, locale as Locale);
 
@@ -50,7 +50,7 @@ async function renderCard(
   freeLabel: string,
 ): Promise<ArrayBuffer | null> {
   "use cache";
-  const raw = await getPublishedMasterclass(slug);
+  const raw = await getPublishedMasterclass(slug, locale as Locale);
   if (!raw) return null;
   const tutorial = localizeMasterclass(raw, locale);
 
@@ -178,7 +178,7 @@ export default async function OpenGraphImage({
   const t = await getTranslations({ locale, namespace: "Tutorial" });
   const tHome = await getTranslations({ locale, namespace: "Home" });
   const slug = await id;
-  const raw = await getPublishedMasterclass(slug);
+  const raw = await getPublishedMasterclass(slug, locale as Locale);
   const levelLabels = {
     beginner: tHome("difficultyBeginner"),
     intermediate: tHome("difficultyIntermediate"),

@@ -26,6 +26,27 @@
     "signingOut": "Cerrando sesión…",
     "signOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo."
   },
+  "StudioTools": {
+    "search": "Proyecto o material",
+    "levels": "Todos los niveles",
+    "saved": "Favoritos",
+    "favorite": "Favorito: {title}",
+    "saveHint": "Toca el corazón de un proyecto para verlo aquí.",
+    "noResults": "No hay proyectos que coincidan con estos filtros.",
+    "reset": "Ver todos los proyectos",
+    "local": "Solo se guarda en este navegador y dispositivo.",
+    "failed": "No se pudo guardar. Permite que el sitio guarde datos e inténtalo de nuevo.",
+    "notes": "Mis marcadores",
+    "add": "Marcar",
+    "optional": "Nota (opcional)",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar marcador",
+    "remove": "Eliminar marcador",
+    "confirm": "¿Eliminar este marcador y su nota?",
+    "install": "Añadir a la pantalla de inicio",
+    "installHint": "En iPhone o iPad, abre el sitio en Safari y toca Compartir y Añadir a pantalla de inicio. En Android, abre el menú del navegador y elige Instalar aplicación o Añadir a pantalla de inicio. Las lecciones requieren conexión a internet."
+  },
   "Home": {
     "skipToContent": "Saltar al contenido",
     "kicker": "Clases magistrales de macramé en línea",
