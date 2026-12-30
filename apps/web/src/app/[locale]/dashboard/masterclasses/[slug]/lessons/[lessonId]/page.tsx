@@ -82,11 +82,11 @@ export default function LessonWatchPage({
 function WatchSkeleton() {
   return (
     <div
-      className="grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]"
       aria-hidden="true"
     >
-      <div className="aspect-video animate-pulse rounded-[0.35rem] bg-muted" />
-      <div className="h-96 animate-pulse rounded-[0.35rem] bg-muted" />
+      <div className="aspect-video animate-pulse rounded-3xl bg-muted" />
+      <div className="h-96 animate-pulse rounded-3xl bg-muted" />
     </div>
   );
 }
@@ -137,81 +137,28 @@ async function WatchContent({ params, searchParams }: WatchPageProps) {
   const nextLesson = masterclass.lessons[lessonIndex + 1];
 
   return (
-    <div className="grid max-w-6xl gap-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="grid gap-3">
-          <nav
-            aria-label={t("breadcrumbs")}
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] font-medium text-muted-foreground"
-          >
-            <Link
-              href="/dashboard"
-              className="underline-offset-[0.25em] transition-colors hover:text-foreground hover:underline"
-            >
-              {t("breadcrumbStudio")}
-            </Link>
-            <span aria-hidden="true" className="text-border">
-              /
-            </span>
-            <Link
-              href={`/dashboard/masterclasses/${masterclass.slug}`}
-              className="underline-offset-[0.25em] transition-colors hover:text-foreground hover:underline"
-            >
-              {masterclass.title}
-            </Link>
-            <span aria-hidden="true" className="text-border">
-              /
-            </span>
-            <span aria-current="page" className="text-foreground">
-              {lesson.title}
-            </span>
-          </nav>
-          <div>
-            <p className="text-[0.85rem] text-muted-foreground">
-              {masterclass.title}
-            </p>
-            <h1 className="studio-destination-subtitle mt-1">{lesson.title}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-[0.85rem] text-muted-foreground">
-              <span>{t("lesson", { number: lesson.number })}</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {lesson.durationSec
-                  ? formatDuration(lesson.durationSec, locale)
-                  : "—"}
-              </span>
-              {lesson.completed ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] text-primary-foreground">
-                  <CheckCircle2 className="size-3" aria-hidden="true" />
-                  {t("completed")}
-                </span>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {previousLesson?.canWatch ? (
-            <Link
-              href={lessonHref(masterclass.slug, previousLesson.id)}
-              className="studio-button studio-button-sm studio-outline"
-            >
-              <ArrowLeft aria-hidden="true" />
-              {t("lesson", { number: previousLesson.number })}
-            </Link>
-          ) : null}
-          {nextLesson?.canWatch ? (
-            <Link
-              href={lessonHref(masterclass.slug, nextLesson.id)}
-              className="studio-button studio-button-sm studio-primary"
-            >
-              {t("lesson", { number: nextLesson.number })}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-4">
+      <nav
+        aria-label={t("breadcrumbs")}
+        className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] font-medium text-muted-foreground"
+      >
+        <Link
+          href="/dashboard"
+          className="underline-offset-[0.25em] transition-colors hover:text-foreground hover:underline"
+        >
+          {t("breadcrumbStudio")}
+        </Link>
+        <span aria-hidden="true" className="text-border">
+          /
+        </span>
+        <Link
+          href={`/dashboard/masterclasses/${masterclass.slug}`}
+          className="underline-offset-[0.25em] transition-colors hover:text-foreground hover:underline"
+        >
+          {masterclass.title}
+        </Link>
+      </nav>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
           {result.status === "ok" ? (
             <LessonPlayer
@@ -230,12 +177,49 @@ async function WatchContent({ params, searchParams }: WatchPageProps) {
               }
             />
           ) : (
-            <div className="flex aspect-video w-full items-center justify-center rounded-[0.35rem] bg-muted p-6 text-center text-[0.9rem] text-muted-foreground">
+            <div className="flex aspect-video w-full items-center justify-center rounded-3xl bg-studio-night p-6 text-center text-studio-cream">
               {result.status === "processing"
                 ? t("videoProcessing")
                 : t("videoUnavailable")}
             </div>
           )}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="grid gap-1">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                <span>{t("lesson", { number: lesson.number })}</span>
+                {lesson.durationSec ? (
+                  <span>{formatDuration(lesson.durationSec, locale)}</span>
+                ) : null}
+                {lesson.completed ? (
+                  <span className="inline-flex items-center gap-1 text-primary">
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    {t("completed")}
+                  </span>
+                ) : null}
+              </div>
+              <h1 className="studio-destination-subtitle">{lesson.title}</h1>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {previousLesson?.canWatch ? (
+                <Link
+                  href={lessonHref(masterclass.slug, previousLesson.id)}
+                  className="studio-button studio-button-sm studio-outline"
+                >
+                  <ArrowLeft aria-hidden="true" />
+                  {t("lesson", { number: previousLesson.number })}
+                </Link>
+              ) : null}
+              {nextLesson?.canWatch ? (
+                <Link
+                  href={lessonHref(masterclass.slug, nextLesson.id)}
+                  className="studio-button studio-button-sm studio-dark"
+                >
+                  {t("nextLessonLabel")}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              ) : null}
+            </div>
+          </div>
           {lesson.description ? (
             <p className="mt-5 max-w-3xl leading-[1.65] whitespace-pre-line text-muted-foreground">
               {lesson.description}
@@ -243,10 +227,17 @@ async function WatchContent({ params, searchParams }: WatchPageProps) {
           ) : null}
         </div>
 
-        <aside className="grid content-start gap-4 border border-border bg-muted/60 p-4 sm:p-5">
-          <h2 className="font-serif text-[1.35rem] leading-tight font-[560] tracking-[-0.02em]">
+        <aside className="grid content-start gap-3 rounded-3xl bg-muted p-3">
+          <h2 className="px-3 pt-2 text-xl font-bold tracking-tight">
             {t("upNext")}
           </h2>
+          <p className="px-3 pb-1 text-sm text-muted-foreground">
+            {t("lessonsProgress", {
+              completed: masterclass.lessons.filter((item) => item.completed)
+                .length,
+              total: masterclass.lessons.length,
+            })}
+          </p>
           <LessonList
             masterclass={masterclass}
             currentLessonId={lesson.id}

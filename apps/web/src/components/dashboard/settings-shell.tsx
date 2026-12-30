@@ -1,4 +1,4 @@
-import { ArrowLeft, ShieldCheck, UserRound } from "lucide-react";
+import { ShieldCheck, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "~/i18n/navigation";
@@ -16,22 +16,22 @@ export function SettingsShell({
 }) {
   const t = useTranslations("Dashboard.settings");
   const itemClass = (selected: boolean) =>
-    `flex min-h-11 items-center gap-2 rounded-full border px-4 text-[0.84rem] font-semibold transition-colors duration-150 ${
+    `flex min-h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
       selected
-        ? "border-foreground bg-foreground text-background"
-        : "border-border bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground"
-    } [&_svg]:size-4`;
+        ? "bg-foreground text-background"
+        : "bg-background/60 hover:bg-background"
+    } [&_svg]:size-4 [&_svg]:shrink-0`;
 
   return (
-    <div className="grid max-w-4xl gap-[clamp(2rem,4vw,3.25rem)]">
-      <div className="grid gap-6 border-b border-border pb-[clamp(1.8rem,4vw,3rem)]">
-        <Link className="studio-text-link w-fit" href="/dashboard">
-          <ArrowLeft aria-hidden="true" /> {t("backToDashboard")}
-        </Link>
-        <div className="grid max-w-2xl gap-4">
-          <p className="studio-kicker">{t("kicker")}</p>
-          <h1 className="studio-destination-title">{title}</h1>
-          <p className="studio-intro">{description}</p>
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
+      <div className="grid gap-6 rounded-[2rem] bg-clay p-[clamp(1.25rem,3vw,2.75rem)] lg:sticky lg:top-24">
+        <div className="@container grid max-w-2xl gap-4">
+          <h1 className="text-balance font-serif text-[clamp(1.75rem,12cqi,3.5rem)] font-medium leading-[1.08] tracking-[-0.045em]">
+            {title}
+          </h1>
+          <p className="text-[0.95rem] leading-relaxed text-foreground/80">
+            {description}
+          </p>
         </div>
         <nav aria-label={t("navigationLabel")} className="flex flex-wrap gap-2">
           <Link
@@ -65,9 +65,9 @@ export function SettingsCard({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-5 border border-border bg-muted/60 p-[clamp(1.2rem,3vw,2rem)]">
+    <section className="grid min-w-0 grid-cols-1 gap-6 rounded-3xl bg-muted p-[clamp(1.15rem,3vw,2.25rem)]">
       <div className="grid gap-2">
-        <h2 className="font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
+        <h2 className="text-2xl font-semibold leading-tight tracking-tight">
           {title}
         </h2>
         <p className="max-w-2xl text-[0.9rem] leading-[1.6] text-muted-foreground">
@@ -81,9 +81,12 @@ export function SettingsCard({
 
 export function SettingsSkeleton() {
   return (
-    <div className="grid max-w-4xl gap-8" aria-hidden="true">
-      <div className="h-36 animate-pulse rounded-[0.35rem] bg-muted" />
-      <div className="h-96 animate-pulse rounded-[0.35rem] bg-muted" />
+    <div
+      className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10"
+      aria-hidden="true"
+    >
+      <div className="h-52 animate-pulse rounded-[2rem] bg-clay" />
+      <div className="h-96 animate-pulse rounded-3xl bg-muted" />
     </div>
   );
 }

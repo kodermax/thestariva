@@ -114,7 +114,7 @@ export function OTPForm() {
   return (
     <div className={authPanelClass} data-studio-reveal="">
       <div className={authHeadingClass}>
-        <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
+        <div className="grid size-14 place-items-center rounded-full bg-clay text-primary [&_svg]:size-6">
           <MailCheck aria-hidden="true" />
         </div>
         <h1 className={authTitleClass}>{t("otp.title")}</h1>
@@ -130,6 +130,7 @@ export function OTPForm() {
       >
         {formError && <FormError>{formError}</FormError>}
         <InputOTP
+          containerClassName="w-full min-w-0"
           maxLength={OTP_LENGTH}
           value={otp}
           onChange={(value) => {
@@ -140,12 +141,12 @@ export function OTPForm() {
           autoComplete="one-time-code"
           aria-label={t("otp.label")}
         >
-          <InputOTPGroup className="w-full justify-center gap-2">
+          <InputOTPGroup className="grid w-full grid-cols-6 gap-1.5 sm:gap-3">
             {OTP_SLOTS.map((slot, index) => (
               <InputOTPSlot
                 key={slot}
                 index={index}
-                className="h-[3.4rem] w-[2.85rem] rounded-[0.55rem] border border-border bg-white text-[1.3rem] font-semibold first:rounded-[0.55rem] last:rounded-[0.55rem] data-[active=true]:border-ring data-[active=true]:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ring)_22%,transparent)] data-[active=true]:ring-0"
+                className="h-14 w-full rounded-xl border border-foreground/30 bg-white text-xl font-semibold tabular-nums first:rounded-xl last:rounded-xl data-[active=true]:border-ring data-[active=true]:bg-clay data-[active=true]:ring-ring/20"
               />
             ))}
           </InputOTPGroup>

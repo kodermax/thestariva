@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound, Mail } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -26,6 +27,8 @@ import {
 } from "./shared";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const methodClass =
+  "flex min-h-11 items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-clay aria-pressed:text-foreground [&_svg]:size-4 [&_svg]:shrink-0";
 
 type Notice = { kind: "success" | "error"; text: string };
 
@@ -198,28 +201,28 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
         )
       ) : null}
 
-      <div className="flex items-center gap-[0.9rem] text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground before:flex-1 before:border-t before:content-[''] after:flex-1 after:border-t after:content-['']">
+      <div className="flex items-center gap-4 text-sm text-muted-foreground before:flex-1 before:border-t after:flex-1 after:border-t">
         {t("orUseEmail")}
       </div>
 
       {canUsePassword && (
-        <fieldset className="grid grid-cols-2 gap-[0.18rem] rounded-full border border-border bg-muted p-1">
+        <fieldset className="grid min-w-0 grid-cols-2 gap-1 rounded-full bg-muted p-1">
           <legend className="sr-only">{t("orUseEmail")}</legend>
           <button
             type="button"
-            className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+            className={methodClass}
             aria-pressed={method === "code"}
             onClick={() => setMethod("code")}
           >
-            {t("methodCode")}
+            <Mail aria-hidden="true" /> {t("methodCode")}
           </button>
           <button
             type="button"
-            className="min-h-[2.4rem] rounded-full text-[0.8rem] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+            className={methodClass}
             aria-pressed={method === "password"}
             onClick={() => setMethod("password")}
           >
-            {t("methodPassword")}
+            <KeyRound aria-hidden="true" /> {t("methodPassword")}
           </button>
         </fieldset>
       )}
@@ -242,8 +245,11 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               aria-invalid={!!emailError}
+              aria-describedby={emailError ? "email-error" : undefined}
             />
-            <FieldError>{emailError}</FieldError>
+            <FieldError role="alert" id="email-error">
+              {emailError}
+            </FieldError>
           </div>
           <SubmitButton loading={loading}>
             {loading
@@ -274,27 +280,33 @@ export function UnifiedAuthForm({ mode }: { mode: "signin" | "signup" }) {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               aria-invalid={!!emailError}
+              aria-describedby={emailError ? "email-error" : undefined}
             />
-            <FieldError>{emailError}</FieldError>
+            <FieldError role="alert" id="email-error">
+              {emailError}
+            </FieldError>
           </div>
           <div className={authFieldClass}>
-            <label className={authFieldLabelClass} htmlFor="auth-password">
-              {t("password")}
+            <div className={authFieldLabelClass}>
+              <label htmlFor="auth-password">{t("password")}</label>
               <Link
-                className="text-[0.75rem] font-medium text-muted-foreground hover:text-primary hover:underline hover:underline-offset-[0.3em]"
+                className="text-sm font-medium text-primary underline underline-offset-4"
                 href="/auth/forgot-password"
               >
                 {t("forgotPassword")}
               </Link>
-            </label>
+            </div>
             <PasswordInput
               id="auth-password"
               value={password}
               onChange={setPassword}
               autoComplete="current-password"
               invalid={!!passwordError}
+              describedBy={passwordError ? "password-error" : undefined}
             />
-            <FieldError>{passwordError}</FieldError>
+            <FieldError role="alert" id="password-error">
+              {passwordError}
+            </FieldError>
           </div>
           <SubmitButton loading={loading}>
             {loading ? t("signingIn") : t("signIn")}

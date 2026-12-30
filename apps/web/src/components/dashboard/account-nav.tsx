@@ -22,31 +22,25 @@ export function AccountNav({ active }: { active: AccountNavSection }) {
   const t = useTranslations("Dashboard.nav");
 
   return (
-    <nav aria-label={t("label")} className="mb-[clamp(1.8rem,4vw,3rem)]">
-      <ul className="flex flex-wrap gap-x-5 border-b border-border sm:gap-x-7">
+    <nav aria-label={t("label")} className="mb-5">
+      <ul className="inline-flex max-w-full flex-wrap rounded-3xl bg-muted p-1">
         {accountNavItems.map((item) => {
           const isActive = item.key === active;
 
           return (
-            <li key={item.href} className="-mb-px shrink-0">
+            <li key={item.href}>
               <Link
                 href={item.href}
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 border-b-2 border-transparent px-0.5 text-[0.86rem] font-semibold whitespace-nowrap transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none",
+                  "flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors sm:px-5",
                   isActive
-                    ? "border-primary text-foreground"
-                    : "text-muted-foreground",
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
                 transitionTypes={["studio-account-nav"]}
               >
-                <item.icon
-                  aria-hidden="true"
-                  className={cn(
-                    "size-4",
-                    isActive ? "text-primary" : "text-muted-foreground",
-                  )}
-                />
+                <item.icon aria-hidden="true" className="size-4 shrink-0" />
                 {t(item.key)}
               </Link>
             </li>

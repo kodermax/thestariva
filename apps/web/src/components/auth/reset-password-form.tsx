@@ -72,7 +72,7 @@ export function ResetPasswordForm() {
     return (
       <div className={authPanelClass} data-studio-reveal="">
         <div className={authHeadingClass}>
-          <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
+          <div className="grid size-14 place-items-center rounded-full bg-clay text-primary [&_svg]:size-6">
             <ShieldAlert aria-hidden="true" />
           </div>
           <h1 className={authTitleClass}>{t("reset.invalidLinkTitle")}</h1>
@@ -107,11 +107,16 @@ export function ResetPasswordForm() {
             onChange={setPassword}
             autoComplete="new-password"
             invalid={!!passwordError}
+            describedBy="reset-help"
           />
           {passwordError ? (
-            <FieldError>{passwordError}</FieldError>
+            <FieldError id="reset-help" role="alert">
+              {passwordError}
+            </FieldError>
           ) : (
-            <p className="text-xs text-muted-foreground">{t("passwordHint")}</p>
+            <p id="reset-help" className="text-sm text-muted-foreground">
+              {t("passwordHint")}
+            </p>
           )}
         </div>
         <div className={authFieldClass}>
@@ -124,8 +129,11 @@ export function ResetPasswordForm() {
             onChange={setConfirmPassword}
             autoComplete="new-password"
             invalid={!!confirmError}
+            describedBy={confirmError ? "confirm-error" : undefined}
           />
-          <FieldError>{confirmError}</FieldError>
+          <FieldError id="confirm-error" role="alert">
+            {confirmError}
+          </FieldError>
         </div>
         <SubmitButton loading={loading}>
           {loading ? t("reset.saving") : t("reset.submit")}

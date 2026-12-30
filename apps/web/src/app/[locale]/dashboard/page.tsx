@@ -107,48 +107,29 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
   }
 
   return (
-    <div className="grid max-w-6xl gap-[clamp(2.5rem,5vw,4.5rem)]">
-      <section className="grid gap-6 border-b border-border pb-[clamp(2rem,4vw,3.5rem)]">
-        <div className="flex flex-wrap items-start justify-between gap-5">
+    <div className="grid grid-cols-1 gap-[clamp(1.5rem,3vw,3rem)]">
+      <section>
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="grid max-w-2xl gap-4">
-            <p className="studio-kicker">{t("kicker")}</p>
             <h1 className="studio-destination-title">
               {firstName
                 ? t("greeting", { name: firstName })
                 : t("greetingFallback")}
             </h1>
-            <p className="studio-intro">{t("intro")}</p>
+            {!continueWatching && !owned.length && (
+              <p className="studio-intro">{t("intro")}</p>
+            )}
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               className="studio-button studio-button-sm studio-outline"
-              href="/dashboard/settings"
+              href="#redeem"
             >
-              {t("settingsLink")}
+              {t("redeem.title")}
             </Link>
             <SignOutButton />
           </div>
         </div>
-        <dl className="grid max-w-2xl grid-cols-2 gap-4 text-[0.88rem] sm:grid-cols-3">
-          <div className="border-t border-border pt-3">
-            <dt className="text-muted-foreground">{t("statsOwned")}</dt>
-            <dd className="mt-1 font-serif text-[2rem] leading-none font-[560]">
-              {totals.ownedCount}
-            </dd>
-          </div>
-          <div className="border-t border-border pt-3">
-            <dt className="text-muted-foreground">{t("statsCompleted")}</dt>
-            <dd className="mt-1 font-serif text-[2rem] leading-none font-[560]">
-              {totals.completedLessons}
-            </dd>
-          </div>
-          <div className="border-t border-border pt-3 max-sm:col-span-2">
-            <dt className="text-muted-foreground">{t("statsLibrary")}</dt>
-            <dd className="mt-1 font-serif text-[2rem] leading-none font-[560]">
-              {formatDuration(totals.libraryDurationSec, locale)}
-            </dd>
-          </div>
-        </dl>
       </section>
 
       {continueWatching ? (
@@ -157,13 +138,15 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
             href={
               `/dashboard/masterclasses/${encodeURIComponent(continueWatching.slug)}/lessons/${continueWatching.lessonId}?playback=resume` as Route
             }
-            className="group grid overflow-hidden border border-border bg-background sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]"
+            className="group grid overflow-hidden rounded-[2rem] bg-clay sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
           >
             <StudioProductImage
               src={continueWatching.coverUrl}
               alt={continueWatching.title}
-              className="aspect-4/5 max-sm:aspect-video sm:h-full"
-              sizes="(min-width: 640px) 256px, 100vw"
+              preload
+              className="max-sm:aspect-video sm:h-full"
+              imageClassName="object-cover"
+              sizes="(min-width: 640px) 40vw, 100vw"
             />
             <div className="grid content-center gap-4 p-[clamp(1.25rem,3vw,2.25rem)]">
               <p className="studio-kicker">{t("continueKicker")}</p>
@@ -180,7 +163,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
               </div>
               <div className="grid max-w-md gap-2">
                 <div
-                  className="h-1 overflow-hidden rounded-full bg-muted"
+                  className="h-2 overflow-hidden rounded-full bg-foreground/15"
                   role="progressbar"
                   aria-valuenow={continueWatching.percent}
                   aria-valuemin={0}
@@ -212,7 +195,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
                 </p>
               </div>
               <div>
-                <span className="studio-button studio-dark studio-button-sm">
+                <span className="studio-button studio-dark">
                   <Play aria-hidden="true" className="size-[0.95rem]" />
                   {t("continueResume")}
                 </span>
@@ -222,8 +205,25 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
         </section>
       ) : null}
 
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="grid gap-5 max-lg:order-2">
+      {!!owned.length && (
+        <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+          {[
+            [t("statsOwned"), totals.ownedCount],
+            [t("statsCompleted"), totals.completedLessons],
+            [
+              t("statsLibrary"),
+              formatDuration(totals.libraryDurationSec, locale),
+            ],
+          ].map(([label, value]) => (
+            <div key={label} className="flex items-baseline gap-2">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="text-lg font-bold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div className="grid gap-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="studio-destination-subtitle">{t("ownedTitle")}</h2>
@@ -237,7 +237,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
           </div>
 
           {owned.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {owned.map((masterclass) => (
                 <OwnedMasterclassCard
                   key={masterclass.slug}
@@ -258,7 +258,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
               ))}
             </div>
           ) : (
-            <div className="grid gap-4 border border-border bg-muted/60 p-[clamp(1.2rem,3vw,2rem)]">
+            <div className="grid gap-4 rounded-3xl bg-clay p-[clamp(1.2rem,3vw,2rem)]">
               <h3 className="font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
                 {t("emptyTitle")}
               </h3>
@@ -276,7 +276,7 @@ async function AccountContent({ params, searchParams }: DashboardPageProps) {
 
         <aside
           id="redeem"
-          className="grid scroll-mt-24 gap-4 border border-border bg-muted/70 p-[clamp(1.1rem,2.5vw,1.5rem)] max-lg:order-1 lg:sticky lg:top-24"
+          className={`grid scroll-mt-24 gap-4 rounded-3xl bg-muted p-[clamp(1.1rem,2.5vw,1.5rem)] lg:sticky lg:top-24 ${requestedRedeem === "1" || !owned.length ? "max-lg:order-first" : ""}`}
         >
           <div className="grid gap-2">
             <h2 className="font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
@@ -340,7 +340,7 @@ function OwnedMasterclassCard({
   const { progress } = masterclass;
   const href = `/dashboard/masterclasses/${encodeURIComponent(masterclass.slug)}`;
   return (
-    <article className="grid overflow-hidden border border-border bg-background">
+    <article className="grid overflow-hidden rounded-3xl border border-border transition-colors hover:border-primary">
       <Link
         href={href as Route}
         className="group grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 p-4"
@@ -357,7 +357,7 @@ function OwnedMasterclassCard({
           </h3>
           <div className="mt-auto grid gap-1.5 pt-2">
             <div
-              className="h-1 overflow-hidden rounded-full bg-muted"
+              className="h-2 overflow-hidden rounded-full bg-muted"
               role="progressbar"
               aria-valuenow={progress.percent}
               aria-valuemin={0}
@@ -410,7 +410,7 @@ function CatalogCard({
   locale: string;
 }) {
   return (
-    <article className="grid overflow-hidden border border-border bg-background">
+    <article className="grid overflow-hidden rounded-3xl border border-border transition-colors hover:border-primary">
       <Link
         href={href as Route}
         className="group grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 p-4"

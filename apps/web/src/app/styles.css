@@ -49,7 +49,8 @@
   --studio-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.studio-home {
+.studio-home,
+.studio-learning {
   --background: #fcfcf8;
   --foreground: #133b38;
   --studio-night: var(--foreground);
@@ -59,6 +60,10 @@
   --muted: #eef1ea;
   --muted-foreground: #53645f;
   --border: #d6ded8;
+  --brass: #306c60;
+  --ring: #267765;
+  --clay-hover: #ece191;
+  --input: var(--border);
 
   & .studio-button {
     border-radius: 99rem;
@@ -82,7 +87,7 @@
       }
     }
   }
-  & :is(.studio-h2, .studio-h3) {
+  & :is(.studio-h2, .studio-h3, .studio-destination-subtitle) {
     font-family: var(--font-geist-sans), sans-serif;
     font-weight: 650;
     letter-spacing: -0.05em;
@@ -90,6 +95,24 @@
   }
   & .studio-h2 {
     font-size: clamp(2rem, 3.7vw, 3.5rem);
+  }
+}
+
+.studio-learning {
+  & .studio-destination {
+    overflow-wrap: anywhere;
+  }
+  & .studio-destination-title {
+    font-size: clamp(2.15rem, 4.4vw, 4.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+  }
+  & .studio-destination-subtitle {
+    font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+  }
+  & .studio-button-sm {
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
   }
 }
 

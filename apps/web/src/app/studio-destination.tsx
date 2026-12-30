@@ -26,7 +26,7 @@ export function StudioDestination({
 
   const backLink = (
     <Link
-      className="studio-text-link mb-8"
+      className="studio-text-link mb-3 min-h-11"
       href={backToTutorials ? "/#tutorials" : "/"}
       transitionTypes={["studio-nav"]}
     >
@@ -37,10 +37,12 @@ export function StudioDestination({
     </Link>
   );
   const shellClassName =
-    "studio-shell studio-destination pt-[clamp(1.1rem,2.4vw,2rem)] pb-[clamp(3rem,6vw,5.5rem)]";
+    "studio-shell studio-destination pt-3 pb-[clamp(3rem,6vw,5.5rem)]";
 
   return (
-    <div className="studio min-h-screen bg-background text-foreground">
+    <div
+      className={`studio ${accountArea || backToTutorials ? "studio-learning" : ""} min-h-screen bg-background text-foreground`}
+    >
       <StudioHeader />
       {accountArea ? (
         <main>

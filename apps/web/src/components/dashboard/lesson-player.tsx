@@ -351,9 +351,9 @@ function Endscreen({
   return (
     <div
       data-interactive="true"
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/82 p-4 backdrop-blur-sm"
+      className="absolute inset-0 z-50 flex overflow-y-auto bg-studio-night/95 p-4 backdrop-blur-sm [--ring:var(--clay)]"
     >
-      <div className="flex max-w-md flex-col items-center gap-4 text-center">
+      <div className="m-auto flex max-w-md flex-col items-center gap-3 text-center">
         <p
           ref={headingRef}
           tabIndex={-1}
@@ -364,7 +364,7 @@ function Endscreen({
         {nextLesson ? (
           <>
             <div className="space-y-1">
-              <p className="text-xs tracking-wide text-brass uppercase">
+              <p className="text-sm font-semibold text-clay">
                 {t("nextLessonLabel")}
               </p>
               <p className="line-clamp-2 font-medium text-white/90">
@@ -372,7 +372,7 @@ function Endscreen({
               </p>
             </div>
             {!cancelled ? (
-              <p className="text-sm text-white/60">
+              <p className="text-sm text-white/85">
                 {/* The ticking number must not be in a live region — it would
                     re-announce every second. Screen readers get a static
                     notice instead. */}
@@ -392,7 +392,7 @@ function Endscreen({
                     query: { autoplay: "1" },
                   });
                 }}
-                className="studio-button studio-primary"
+                className="studio-button bg-clay text-studio-night hover:bg-clay-hover"
               >
                 <ListVideo aria-hidden="true" />
                 {t("playNextNow")}
@@ -410,7 +410,7 @@ function Endscreen({
               <button
                 type="button"
                 onClick={() => setCancelled(true)}
-                className="text-sm text-white/55 underline-offset-4 hover:text-white hover:underline"
+                className="min-h-11 text-sm text-white underline underline-offset-4 hover:text-clay"
               >
                 {t("cancelAutoplay")}
               </button>
@@ -583,11 +583,13 @@ export function LessonPlayer({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-[0.35rem] border border-black/30 bg-black shadow-2xl">
+    <div className="relative [--media-accent-color:var(--clay)] [--media-accent-text-color:var(--studio-night)] [--media-font-family:var(--font-geist-sans)] [--media-border-radius:1rem] [--media-focus-ring-color:var(--primary)] sm:[--media-border-radius:1.5rem]">
       <Toaster />
       <I18nProvider locale={locale}>
         <VideoPlayer>
-          <VideoSkin className="aspect-video w-full">
+          <VideoSkin
+            className={`aspect-video w-full ${ended ? "min-h-96" : ""}`}
+          >
             <LessonMedia playbackData={playbackData} videoRef={videoRef} />
             {ended ? (
               <Endscreen

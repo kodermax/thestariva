@@ -53,7 +53,7 @@ export function LessonList({
               <span className="flex flex-wrap items-center gap-2">
                 <span
                   className={cn(
-                    "font-medium",
+                    "font-semibold leading-snug",
                     dark ? "text-white" : "text-foreground",
                   )}
                 >
@@ -96,22 +96,20 @@ export function LessonList({
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex gap-3 rounded-[0.35rem] p-3 transition-colors",
+                  "flex gap-3 rounded-2xl p-3 transition-colors",
                   active
                     ? dark
                       ? "bg-white/12"
-                      : "bg-muted"
+                      : "bg-clay"
                     : dark
                       ? "hover:bg-white/8"
-                      : "hover:bg-muted/70",
+                      : "hover:bg-background",
                 )}
               >
                 {content}
               </Link>
             ) : (
-              <div className="flex gap-3 rounded-[0.35rem] p-3 opacity-70">
-                {content}
-              </div>
+              <div className="flex gap-3 p-3">{content}</div>
             )}
           </li>
         );

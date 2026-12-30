@@ -73,14 +73,14 @@ function SessionRow({
     <li className="grid gap-3 border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-background text-muted-foreground [&_svg]:size-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-background text-primary [&_svg]:size-5">
             <Icon aria-hidden="true" />
           </span>
           <div className="grid min-w-0 gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-[0.92rem] font-semibold">{item.device}</h3>
               {item.current ? (
-                <span className="rounded-full border border-primary/30 bg-primary/8 px-2 py-0.5 text-[0.7rem] font-semibold text-primary">
+                <span className="rounded-full bg-clay px-3 py-1 text-xs font-semibold text-foreground">
                   {t("current")}
                 </span>
               ) : null}

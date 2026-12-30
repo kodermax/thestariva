@@ -62,7 +62,7 @@ export function ForgotPasswordForm() {
     return (
       <div className={authPanelClass} data-studio-reveal="">
         <div className={authHeadingClass}>
-          <div className="grid size-12 place-items-center rounded-full bg-muted text-primary [&_svg]:size-[1.4rem]">
+          <div className="grid size-14 place-items-center rounded-full bg-clay text-primary [&_svg]:size-6">
             <MailCheck aria-hidden="true" />
           </div>
           <h1 className={authTitleClass}>{t("forgot.sentTitle")}</h1>
@@ -101,8 +101,11 @@ export function ForgotPasswordForm() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             aria-invalid={!!emailError}
+            aria-describedby={emailError ? "forgot-error" : undefined}
           />
-          <FieldError>{emailError}</FieldError>
+          <FieldError id="forgot-error" role="alert">
+            {emailError}
+          </FieldError>
         </div>
         <SubmitButton loading={loading}>
           {loading ? t("sending") : t("forgot.submit")}

@@ -159,7 +159,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                 <StudioProductImage
                   src={tutorial.coverUrl}
                   alt={tutorial.title}
-                  className="aspect-4/5 rounded-studio-xs"
+                  className="mx-auto aspect-4/5 max-h-[70svh] rounded-3xl max-[760px]:max-h-[46svh]"
                   imageClassName="motion-safe:transition-transform motion-safe:duration-650 motion-safe:ease-(--studio-ease)"
                   sizes="(max-width: 760px) 94vw, (max-width: 1360px) 42vw, 560px"
                   preload
@@ -198,31 +198,13 @@ async function TutorialDetails({ params }: TutorialProps) {
                   </li>
                 ) : null}
               </ul>
-              <dl className="studio-lesson-facts" data-studio-reveal="">
-                {[
-                  [t("cord"), tutorial.material],
-                  [t("measurements"), t("measurementsValue")],
-                  [t("access"), t("accessValue")],
-                ].map(([term, value]) => (
-                  <div
-                    key={term}
-                    className="grid grid-cols-[minmax(5.75rem,0.7fr)_minmax(0,1.3fr)] gap-2 border-b border-border py-[0.75rem] text-[0.88rem]"
-                  >
-                    <dt className="text-muted-foreground">{term}</dt>
-                    <dd className="font-[560]">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div
-                className="grid gap-4 border border-border bg-muted/70 p-[clamp(1rem,2.4vw,1.5rem)]"
-                data-studio-reveal=""
-              >
+              <div className="grid gap-4 rounded-3xl bg-clay p-[clamp(1.25rem,2.4vw,1.75rem)]">
                 <div className="flex flex-wrap items-center justify-between gap-[0.8rem]">
                   <p className="font-serif text-[clamp(2rem,3vw,2.7rem)] leading-none font-[560] tracking-[-0.03em]">
                     {price}
                   </p>
                   <a
-                    className="studio-button studio-dark"
+                    className="studio-button studio-dark max-sm:w-full"
                     href={purchaseUrl}
                     target={externalCheckout ? "_blank" : undefined}
                     rel={externalCheckout ? "noopener noreferrer" : undefined}
@@ -249,12 +231,27 @@ async function TutorialDetails({ params }: TutorialProps) {
               </div>
               <Link
                 className="studio-text-link"
-                href="/dashboard"
+                href="/dashboard?redeem=1#redeem"
                 transitionTypes={["studio-nav"]}
                 data-studio-reveal=""
               >
                 {t("alreadyHaveCode")} <ArrowUpRight aria-hidden="true" />
               </Link>
+              <dl>
+                {[
+                  [t("cord"), tutorial.material],
+                  [t("measurements"), t("measurementsValue")],
+                  [t("access"), t("accessValue")],
+                ].map(([term, value]) => (
+                  <div
+                    key={term}
+                    className="grid grid-cols-[minmax(5.75rem,0.7fr)_minmax(0,1.3fr)] gap-2 border-b border-border py-3 text-sm"
+                  >
+                    <dt className="text-muted-foreground">{term}</dt>
+                    <dd className="font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
 
@@ -325,7 +322,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                     className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-border py-4"
                     data-studio-reveal=""
                   >
-                    <span className="font-serif text-[1.3rem] leading-none text-brass">
+                    <span className="grid size-10 place-items-center rounded-full bg-clay text-sm font-semibold tabular-nums">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
@@ -372,7 +369,7 @@ async function TutorialDetails({ params }: TutorialProps) {
                 <StudioProductImage
                   src={detailImage}
                   alt={tutorial.title}
-                  className="aspect-4/5 rounded-studio-xs min-[761px]:w-[86%] min-[761px]:justify-self-center"
+                  className="aspect-4/5 rounded-3xl min-[761px]:w-[86%] min-[761px]:justify-self-center"
                   sizes="(max-width: 760px) 94vw, 480px"
                 />
               ) : null}
@@ -409,7 +406,7 @@ async function TutorialDetails({ params }: TutorialProps) {
             </div>
           </section>
 
-          <section className="mt-[clamp(4rem,7vw,7rem)] mb-[clamp(1rem,3vw,2rem)] grid gap-6 bg-studio-night p-[clamp(1.5rem,4vw,3rem)] text-studio-cream [--ring:var(--studio-lime)] min-[761px]:grid-cols-[minmax(0,1fr)_auto] min-[761px]:items-center">
+          <section className="mt-[clamp(4rem,7vw,7rem)] mb-[clamp(1rem,3vw,2rem)] grid gap-6 rounded-[2rem] bg-studio-night p-[clamp(1.5rem,4vw,3rem)] text-studio-cream [--ring:var(--studio-lime)] min-[761px]:grid-cols-[minmax(0,1fr)_auto] min-[761px]:items-center">
             <div>
               <h2 className="studio-destination-subtitle">{t("readyTitle")}</h2>
               <p className="mt-3 max-w-[38rem] leading-[1.7] text-[#c9c1b3]">

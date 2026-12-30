@@ -139,7 +139,7 @@ async function DetailContent({ params }: DetailPageProps) {
     : [];
 
   return (
-    <div className="grid max-w-5xl gap-[clamp(2rem,4vw,3.5rem)]">
+    <div className="grid grid-cols-1 gap-[clamp(1.25rem,3vw,2.5rem)]">
       <section className="grid gap-4">
         <Link href="/dashboard" className="studio-text-link w-fit">
           <ArrowLeft aria-hidden="true" />
@@ -147,14 +147,16 @@ async function DetailContent({ params }: DetailPageProps) {
         </Link>
       </section>
 
-      <section className="grid items-start gap-[clamp(1.5rem,4vw,3rem)] md:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
+      <section className="grid overflow-hidden rounded-[2rem] bg-clay md:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
         <StudioProductImage
           src={masterclass.coverUrl}
           alt={masterclass.title}
-          className="aspect-4/5 rounded-lg max-md:max-w-72"
-          sizes="(max-width: 768px) 288px, 320px"
+          preload
+          className="max-md:aspect-video md:min-h-80"
+          imageClassName="object-cover"
+          sizes="(max-width: 768px) 100vw, 36vw"
         />
-        <div className="grid content-start gap-5">
+        <div className="grid content-center gap-5 p-[clamp(1.25rem,4vw,3.5rem)]">
           <div className="grid gap-3">
             <h1 className="studio-destination-title">{masterclass.title}</h1>
             {masterclass.subtitle ? (
@@ -184,7 +186,7 @@ async function DetailContent({ params }: DetailPageProps) {
               <div className="flex items-center justify-between text-[0.8rem] text-muted-foreground">
                 <span>{t("progressLabel", { percent })}</span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-2 overflow-hidden rounded-full bg-foreground/15">
                 <div
                   className="h-full rounded-full bg-primary transition-[width]"
                   style={{ width: `${percent}%` }}
@@ -197,7 +199,7 @@ async function DetailContent({ params }: DetailPageProps) {
             <div>
               <Link
                 href={lessonHref(masterclass.slug, startLesson.id)}
-                className="studio-button studio-primary"
+                className="studio-button studio-dark"
               >
                 <Play aria-hidden="true" />
                 {completedCount > 0 ? t("continue") : t("start")}
@@ -226,7 +228,7 @@ async function DetailContent({ params }: DetailPageProps) {
       </section>
 
       {lockedOut ? (
-        <section className="grid gap-5 border border-brass/40 bg-muted/60 p-[clamp(1.2rem,3vw,2rem)]">
+        <section className="grid gap-5 rounded-3xl bg-muted p-[clamp(1.2rem,3vw,2rem)]">
           <div className="grid gap-2">
             <h2 className="flex items-center gap-2 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
               <LockKeyhole aria-hidden="true" className="size-5 text-brass" />
@@ -243,7 +245,7 @@ async function DetailContent({ params }: DetailPageProps) {
       ) : null}
 
       {!lockedOut && !masterclass.hasFullAccess ? (
-        <section className="grid gap-4 border border-border bg-muted/60 p-[clamp(1.1rem,2.5vw,1.6rem)]">
+        <section className="grid gap-4 rounded-3xl bg-muted p-[clamp(1.1rem,2.5vw,1.6rem)]">
           <div className="grid gap-2">
             <h2 className="font-serif text-[1.35rem] leading-tight font-[560] tracking-[-0.02em]">
               {t("previewTitle")}
@@ -312,7 +314,7 @@ async function DetailContent({ params }: DetailPageProps) {
 
       {masterclass.brief &&
       (masterclass.brief.howTo || briefFiles.length > 0) ? (
-        <section className="grid gap-5 border border-primary/25 bg-primary/5 p-[clamp(1.2rem,3vw,2rem)]">
+        <section className="grid gap-5 rounded-3xl bg-primary/5 p-[clamp(1.2rem,3vw,2rem)]">
           <div className="grid gap-2">
             <h2 className="flex items-center gap-2 font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
               <FileText aria-hidden="true" className="size-5 text-primary" />
@@ -358,7 +360,7 @@ async function DetailContent({ params }: DetailPageProps) {
         </section>
       ) : null}
 
-      <section className="grid gap-4 border border-border bg-muted/50 p-[clamp(1rem,2.5vw,1.6rem)]">
+      <section className="grid gap-4 rounded-3xl bg-muted p-[clamp(1rem,2.5vw,1.6rem)]">
         <h2 className="font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
           {t("curriculum")}
         </h2>
@@ -372,7 +374,7 @@ async function DetailContent({ params }: DetailPageProps) {
       </section>
 
       {masterclass.supportChatUrl ? (
-        <section className="grid gap-3 border border-border bg-muted/60 p-[clamp(1.2rem,3vw,2rem)]">
+        <section className="grid gap-3 rounded-3xl bg-muted p-[clamp(1.2rem,3vw,2rem)]">
           <div className="grid gap-2">
             <h2 className="font-serif text-[1.55rem] leading-tight font-[560] tracking-[-0.02em]">
               {t("supportTitle")}

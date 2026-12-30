@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { type ReactNode, Suspense } from "react";
 import { getSession } from "~/auth/server";
 import { redirect } from "~/i18n/navigation";
+import { LocaleSwitcher } from "../../locale-switcher";
 import { Wordmark } from "../../studio-header";
 
 /**
@@ -21,21 +23,37 @@ export default async function AuthLayout({
   const { locale } = await params;
 
   return (
-    <div className="studio min-h-screen bg-background text-foreground">
-      <div className="grid min-h-screen grid-rows-[auto_1fr]">
-        <header className="studio-shell flex min-h-[4.65rem] items-center justify-between border-b border-border">
+    <div className="studio studio-learning min-h-svh bg-background text-foreground">
+      <div className="studio-shell grid min-h-svh grid-rows-[auto_1fr] pb-8">
+        <header className="relative z-10 flex min-h-20 items-center justify-between gap-2 lg:min-h-24">
           <Wordmark />
-        </header>
-        <main className="flex items-start justify-center py-[clamp(2.5rem,7vh,5.5rem)]">
-          {/*
-           * The "already signed in" check reads the session at request time,
-           * so it streams in behind its own boundary instead of holding the
-           * static forms back.
-           */}
           <Suspense fallback={null}>
-            <RedirectIfSignedIn locale={locale} />
+            <LocaleSwitcher triggerClassName="min-h-11" />
           </Suspense>
-          {children}
+        </header>
+        <main className="grid grid-cols-1 items-center gap-8 self-start md:self-center min-[900px]:grid-cols-[0.92fr_1.08fr]">
+          <div className="hidden self-stretch rounded-[2rem] bg-clay p-[clamp(1.5rem,3vw,3rem)] min-[900px]:grid">
+            <div className="relative min-h-[clamp(30rem,68svh,48rem)] overflow-hidden rounded-b-2xl rounded-t-full">
+              <Image
+                src="/images/woven-lantern-cover.webp"
+                alt=""
+                fill
+                sizes="(max-width: 899px) 1px, (max-width: 1400px) 40vw, 520px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+          <div className="mx-auto w-full min-w-0 max-w-[26rem] py-5 sm:py-8">
+            {/*
+             * The "already signed in" check reads the session at request time,
+             * so it streams in behind its own boundary instead of holding the
+             * static forms back.
+             */}
+            <Suspense fallback={null}>
+              <RedirectIfSignedIn locale={locale} />
+            </Suspense>
+            {children}
+          </div>
         </main>
       </div>
     </div>
